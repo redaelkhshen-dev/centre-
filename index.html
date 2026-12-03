@@ -78,7 +78,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical
 tr:last-child td{border-bottom:0}
 tr:hover td{background:rgba(217,172,63,.04)}
 .nm b{display:block}.nm small{color:var(--muted);font-size:12px}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .b-green{background:rgba(52,199,123,.15);color:var(--green)}
 .b-red{background:rgba(239,90,90,.15);color:var(--red)}
 .b-amber{background:rgba(240,180,41,.15);color:var(--amber)}
@@ -89,14 +89,13 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .empty{padding:50px;text-align:center;color:var(--muted)}
 #overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;width:100%;max-width:560px;padding:22px}
-.modal.wide{max-width:760px}
 .modal h3{font-size:19px;margin-bottom:16px;color:var(--gold)}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fg .full{grid-column:1/-1}
 .fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
 .mfoot{display:flex;gap:10px;justify-content:flex-start;margin-top:18px}
 .qrbox{background:#fff;padding:12px;border-radius:14px;display:inline-block}
-.qrbox img{display:block}
+.qrbox img,.qrbox canvas{display:block;max-width:100%;height:auto}
 .prof{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .prof .info{flex:1;min-width:200px}
 .prof .info h4{font-size:20px;margin-bottom:6px}
@@ -253,8 +252,46 @@ details.grp .gbody{padding:0 14px 12px}
 .wi small{color:var(--muted)}.wi b{color:var(--gold)}
 .wempty{color:#5f584a;text-align:center;padding:10px 0}
 @media(max-width:900px){.week{grid-template-columns:1fr}.ggrid{grid-template-columns:1fr}}
+.modal.wide{max-width:840px}
+.phero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border-radius:22px;background:linear-gradient(120deg,rgba(201,160,58,.38),rgba(110,84,19,.12) 75%);border:1px solid #8a6a1c;margin-bottom:16px}
+.phero .av{width:72px;height:72px;font-size:32px;border:3px solid rgba(255,255,255,.18)}
+.phero h3{margin:0 0 8px;color:var(--text);font-size:22px;line-height:1.4}
+.phero .tags{display:flex;gap:6px;flex-wrap:wrap}
+.pacts{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pacts .ib{width:40px;height:40px;font-size:17px;background:rgba(0,0,0,.35)}
+.pgrid{display:grid;grid-template-columns:230px 1fr;gap:16px;margin-bottom:16px}
+.pqr{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pqr b{font-size:18px;letter-spacing:1px}.pqr small{color:var(--muted);font-size:12px;line-height:1.7}
+.pqr .qrbox{padding:10px}
+.pdet{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.pcell{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pcell>span{color:var(--muted);font-size:12px}.pcell b{font-size:14px;word-break:break-word}
+.pcell.full{grid-column:1/-1}
+.pcell .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcell .ib{width:30px;height:30px;font-size:13px;text-decoration:none;color:inherit}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-bottom:16px}
+.pst{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.pst b{display:block;font-size:21px}.pst small{color:var(--muted);font-size:12px}
+.pst.red b{color:var(--red)}.pst.green b{color:var(--green)}
+.ptabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.ptabs button{background:none;border:0;padding:10px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.ptabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
+.mc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2);display:flex;flex-direction:column;gap:6px}
+.mc.paid{border-color:rgba(52,199,123,.5);background:rgba(52,199,123,.08)}
+.mc.due{border-color:rgba(239,90,90,.45);background:rgba(239,90,90,.07)}
+.mc .mt{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mc small{color:var(--muted);font-size:12px}
+.alist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:4px 14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:8px;background:var(--muted)}
+.dot.g{background:var(--green)}.dot.r{background:var(--red)}
+@media(max-width:700px){.pgrid,.pdet{grid-template-columns:1fr}.pacts{margin-inline-start:0;width:100%}.phero h3{font-size:19px}}
 #printArea{display:none}
-.pcard{border:1px solid #000;border-radius:10px;padding:10px;text-align:center;color:#000;background:#fff;page-break-inside:avoid}
+.pcard{border:1.5px solid #222;border-radius:14px;overflow:hidden;text-align:center;color:#000;background:#fff;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pc-head{background:#111;color:#e7c15a;padding:7px 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800}
+.pc-head img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid #e7c15a}
+.pc-body{padding:10px 8px 12px}
+.pc-grp{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;background:#f3e3b0;color:#4a3a08;font-size:11px;font-weight:700}
 .pcard h4{font-size:13px;margin-bottom:4px}.pcard b{display:block;font-size:15px;margin:6px 0 2px}.pcard small{font-size:11px;display:block}
 .pcard .qrbox{padding:4px;margin-top:4px}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px}body{background:#fff}}
@@ -879,20 +916,44 @@ async function delStudent(id){
     await b.commit(); closeModal(); toast('تم الحذف','ok');
   }catch(e){ toast('تعذر الحذف: '+e.code,'err'); }
 }
+function ptabHtml(id){
+  const s=S.students.find(x=>x.id===id); if(!s) return '';
+  if(S.ui.ptab==='att'){
+    const att=Object.values(S.att).filter(a=>a.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
+    return `<div class="alist">${att.slice(0,80).map(a=>`<div class="line"><span><i class="dot ${a.status==='present'?'g':'r'}"></i>${a.status==='present'?'حاضر':'غائب'} — ${esc(a.day)}</span><small style="color:var(--muted)">${esc(a.date)} ${esc(a.time||'')}</small></div>`).join('')||'<div class="empty" style="padding:30px">لا يوجد سجل حضور بعد</div>'}</div>`;
+  }
+  const months=monthsFrom(s.startMonth).reverse();
+  return `<div class="mgrid">${months.map(m=>{ const p=S.pays[id+'_'+m];
+    return p?`<div class="mc paid"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-green">مدفوع</span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${esc(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
+      :`<div class="mc due"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
+}
+function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
 function openStudent(id){
   const s=S.students.find(x=>x.id===id); if(!s) return;
-  const d=duesOf(s);
-  const months=monthsFrom(s.startMonth).reverse();
-  const att=Object.values(S.att).filter(a=>a.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
-  const pc=att.filter(a=>a.status==='present').length, ac=att.length-pc;
-  openModal(`<h3>ملف الطالب</h3>
-    <div class="prof"><div><div class="qrbox" id="qrHolder"></div></div><div class="info"><h4>${esc(s.name)}</h4>
-      <p>الكود: <b dir="ltr">${esc(s.code)}</b><br>${esc(s.stage)} — ${esc(s.grade)}${groupOf(s)?'<br>🗂️ '+esc(groupText(groupOf(s))):''}<br>واتساب: <span dir="ltr">${esc(s.phone||'-')}</span> • ولي الأمر: <span dir="ltr">${esc(s.parentPhone||'-')}</span><br>
-      الاشتراك: ${money(feeOf(s))}${planOf(s)?' ('+esc(planOf(s).name)+')':''} • الحالة: ${s.status==='active'?'نشط':'موقوف'}<br>حضور: ${pc} • غياب: ${ac} • مستحق: <b style="color:${d.total?'var(--red)':'var(--green)'}">${money(d.total)}</b></p>
-      <div class="acts-cell" style="margin-top:8px"><button class="btn sm" onclick="downloadQR()">⬇️ تحميل QR</button><button class="btn sm" onclick="printCards([S.students.find(x=>x.id==='${id}')])">🖨️ طباعة الكارت</button><button class="btn sm" onclick="studentForm('${id}')">✏️ تعديل</button><button class="btn sm red" onclick="delStudent('${id}')">🗑️ حذف</button></div></div></div>
-    <div class="two"><div class="sec"><h5>الشهور</h5>${months.map(m=>{const p=S.pays[id+'_'+m];return `<div class="line"><span>${monthLabel(m)}</span>${p?`<span><span class="badge b-green">${money(p.amount)}</span> <small style="color:var(--muted)">${p.day} ${p.date}</small> <button class="btn sm red" onclick="unpay('${id}','${m}',true)">×</button></span>`:`<button class="btn sm gold" onclick="askPay('${id}','${m}',true)">دفع</button>`}</div>`}).join('')||'<div class="empty">—</div>'}</div>
-    <div class="sec"><h5>سجل الحضور والغياب</h5>${att.slice(0,60).map(a=>`<div class="line"><span>${a.status==='present'?'✅ حاضر':'🚫 غائب'}</span><small style="color:var(--muted)">${a.day} ${a.date}</small></div>`).join('')||'<div class="empty">لا يوجد سجل</div>'}</div></div>
-    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+  if(!S.ui.ptab) S.ui.ptab='months';
+  const d=duesOf(s), g=groupOf(s), p=planOf(s), c=stCls(s), mNow=ym(new Date());
+  const att=Object.values(S.att).filter(a=>a.studentId===id);
+  const pc=att.filter(a=>a.status==='present').length, ac=att.length-pc, pcm=att.filter(a=>a.status==='present'&&a.date.startsWith(mNow)).length;
+  const months=monthsFrom(s.startMonth), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
+  const tel=v=>String(v||'').replace(/[^\d+]/g,'');
+  const contact=(label,v)=>`<div class="pcell"><span>${label}</span><div class="row"><b dir="ltr">${esc(v||'—')}</b>${v?`<span style="display:flex;gap:5px"><button class="ib" title="واتساب" onclick="wa('${esc(v)}','')">💬</button><a class="ib" title="اتصال" href="tel:${esc(tel(v))}">📞</a></span>`:''}</div></div>`;
+  openModal(`<div class="phero"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div>
+      <div style="min-width:0;flex:1"><h3>${esc(s.name)}</h3><div class="tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div></div>
+      <div class="pacts"><button class="ib" title="تعديل" onclick="studentForm('${id}')">✏️</button><button class="ib" title="حذف" onclick="delStudent('${id}')">🗑️</button><button class="ib" title="إغلاق" onclick="closeModal()">✕</button></div></div>
+    <div class="pgrid">
+      <div class="pqr"><div class="qrbox" id="qrHolder"></div><b dir="ltr">#${esc(s.code)}</b><small>كود الطالب لتسجيل الحضور والدفع بالكاميرا</small>
+        <div class="acts-cell" style="justify-content:center"><button class="btn sm" onclick="downloadQR()">⬇️ تحميل</button><button class="btn sm" onclick="printCards([S.students.find(x=>x.id==='${id}')])">🖨️ طباعة الكارت</button></div></div>
+      <div class="pdet">
+        ${contact('واتساب الطالب',s.phone)}${contact('رقم ولي الأمر',s.parentPhone)}
+        <div class="pcell full"><span>المجموعة</span>${g?`<div class="row"><b>${esc(g.name)}</b><b style="color:var(--gold)">🕒 ${esc(groupTime(g))}</b></div><div class="dchips">${WEEK.map(x=>`<span class="dchip ${(g.days||[]).includes(x)?'on':''}">${shortDay(x)}</span>`).join('')}</div>`:`<b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
+        <div class="pcell"><span>الاشتراك الشهري</span><b>${money(feeOf(s))}</b><small style="color:var(--muted)">${p?esc(p.name):'السعر الافتراضي'}</small></div>
+        <div class="pcell"><span>بداية الاشتراك</span><b>${s.startMonth?monthLabel(s.startMonth):'—'}</b><small style="color:var(--muted)">${months.length} شهر حتى الآن</small></div>
+        ${s.notes?`<div class="pcell full"><span>ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
+      </div></div>
+    <div class="pstats"><div class="pst green"><b>${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst"><b>${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''}"><b>${ac}</b><small>غياب</small></div>
+      <div class="pst"><b dir="ltr">${paidN} / ${months.length}</b><small>شهور مدفوعة</small></div><div class="pst ${d.total?'red':'green'}"><b>${money(d.total)}</b><small>${d.months.length?d.months.length+' شهر مستحق':'لا مستحقات'}</small></div></div>
+    <div class="ptabs"><button data-t="months" class="${S.ui.ptab==='months'?'on':''}" onclick="setPTab('months','${id}')">💰 الشهور والمدفوعات</button><button data-t="att" class="${S.ui.ptab==='att'?'on':''}" onclick="setPTab('att','${id}')">✅ سجل الحضور</button></div>
+    <div id="ptabbody">${ptabHtml(id)}</div>`,true);
   makeQR($('#qrHolder'),qrText(s),170);
 }
 function downloadQR(){
@@ -900,7 +961,7 @@ function downloadQR(){
 }
 function printCards(list){
   if(!list.length){ toast('لا يوجد طلاب للطباعة','err'); return; }
-  const pa=$('#printArea'); pa.innerHTML=sorted(list).map((s,i)=>`<div class="pcard"><h4>${esc(S.settings.centerName)}</h4><div class="qrbox" id="pq${i}"></div><b>${esc(s.name)}</b><small>${esc(s.grade)}</small><small>كود: ${esc(s.code)}</small></div>`).join('');
+  const pa=$('#printArea'); pa.innerHTML=sorted(list).map((s,i)=>`<div class="pcard"><div class="pc-head"><img src="logo.jpg" alt=""><span>${esc(S.settings.centerName)}</span></div><div class="pc-body"><div class="qrbox" id="pq${i}"></div><b>${esc(s.name)}</b><small>${esc(s.stage)} — ${esc(s.grade)}</small>${groupOf(s)?`<span class="pc-grp">${esc(groupOf(s).name)} • ${esc((groupOf(s).days||[]).map(shortDay).join('، '))}</span>`:''}<small dir="ltr" style="font-weight:700;margin-top:4px">#${esc(s.code)}</small></div></div>`).join('');
   sorted(list).forEach((s,i)=>makeQR($('#pq'+i),qrText(s),120));
   setTimeout(()=>window.print(),400);
 }
