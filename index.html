@@ -64,6 +64,7 @@ main{flex:1;min-width:0}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .frow input,.frow select{width:auto;min-width:160px}
+.frow .seg{margin-inline-start:auto}
 .search{flex:1;min-width:220px!important}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .tw{overflow-x:auto}
@@ -111,6 +112,31 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .scanres.err{border-color:var(--red);background:rgba(239,90,90,.1)}
 .scanres.info{border-color:var(--amber);background:rgba(240,180,41,.1)}
 .scanres b{font-size:18px;display:block;margin-bottom:4px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0;color:#1a1405;background:#9a917c}
+.av.s0{background:#7fb5f0}.av.s1{background:#f0c36a}.av.s2{background:#c49af0}
+.who{display:flex;align-items:center;gap:12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(154,145,124,.18);color:var(--muted)}
+.tag.s0{background:rgba(90,169,239,.15);color:#7fb5f0}.tag.s1{background:rgba(240,195,106,.15);color:#f0c36a}.tag.s2{background:rgba(196,154,240,.15);color:#c49af0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:8px 13px;font-size:14px;font-weight:600}
+.seg button.on{background:linear-gradient(135deg,#f4d98a,var(--gold));color:#1a1405}
+.cnt{background:rgba(255,255,255,.1);border-radius:999px;padding:1px 8px;font-size:12px;margin-inline-start:6px}
+.chip.on .cnt{background:rgba(0,0,0,.15)}
+.ghead td{background:var(--panel2);font-weight:700;color:var(--gold);padding:10px 14px;border-bottom:1px solid var(--line)}
+.ghead small{color:var(--muted);font-weight:600;margin-inline-start:10px}
+.gtitle{font-weight:700;color:var(--gold);margin:18px 2px 10px;display:flex;align-items:center;gap:10px}
+.gtitle small{color:var(--muted);font-weight:600}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.scard:hover{border-color:var(--gold2)}
+.scard .rw{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.scard .rw b{color:var(--text)}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.plan:hover{border-color:var(--gold2)}
+.plan h4{font-size:17px}.plan .amt{font-size:32px;font-weight:800;color:var(--gold)}.plan .amt small{font-size:14px;color:var(--muted);font-weight:600}
+.plan.def{border-style:dashed}
+.resetf{color:var(--muted);font-size:13px;background:none;border:0;text-decoration:underline}
 #printArea{display:none}
 .pcard{border:1px solid #000;border-radius:10px;padding:10px;text-align:center;color:#000;background:#fff;page-break-inside:avoid}
 .pcard h4{font-size:13px;margin-bottom:4px}.pcard b{display:block;font-size:15px;margin:6px 0 2px}.pcard small{font-size:11px;display:block}
@@ -226,7 +252,7 @@ function makeQR(el,text,size=170){ el.innerHTML=''; new QRCode(el,{text,width:si
 const qrText = s => `${s.code}|${s.name}|${s.grade||''}`;
 
 /* ---------- الحالة ---------- */
-const S = { students:[], att:{}, pays:{}, settings:{defaultFee:200, centerName:'إدارة سنتر مسيو رضا الخشن'},
+const S = { students:[], att:{}, pays:{}, plans:{}, ui:{group:true,layout:'table',sort:'grade'}, settings:{defaultFee:200, centerName:'إدارة سنتر مسيو رضا الخشن'},
   view:'students', f:{q:'',stage:'',grade:'',status:''}, attDate:ymd(new Date()), payMonth:ym(new Date()),
   scan:{mode:'att', month:ym(new Date()), amount:''}, scanLog:[] };
 let unsubs=[];
@@ -248,6 +274,7 @@ function listen(){
   unsubs.push(db.collection('students').onSnapshot(sn=>{ S.students=sn.docs.map(d=>({id:d.id,...d.data()})); refresh(); },e=>toast('خطأ في تحميل الطلاب: '+e.code,'err')));
   unsubs.push(db.collection('attendance').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.att=o; refresh(); }));
   unsubs.push(db.collection('payments').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.pays=o; refresh(); }));
+  unsubs.push(db.collection('plans').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.plans=o; refresh(); },e=>toast('خطأ في تحميل الأسعار: '+e.code,'err')));
   unsubs.push(db.collection('settings').doc('main').onSnapshot(d=>{ if(d.exists) S.settings={...S.settings,...d.data()}; $('#centerName').textContent=S.settings.centerName; refresh(); }));
 }
 function stopListen(){ unsubs.forEach(u=>u()); unsubs=[]; }
@@ -260,19 +287,21 @@ function sorted(list){
 function filtered(list,useStatus=true){
   const {q,stage,grade,status}=S.f; const qq=q.trim().toLowerCase();
   return sorted(list.filter(s=>
-    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!useStatus||!status||s.status===status) &&
+    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:s.status===status)) &&
     (!qq || (s.name||'').toLowerCase().includes(qq) || (s.phone||'').includes(qq) || (s.code||'').includes(qq))));
 }
 function duesOf(s){
   if(s.status!=='active') return {months:[],total:0,fee:0};
-  const fee=Number(s.fee)||Number(S.settings.defaultFee)||0;
+  const fee=feeOf(s);
   const months=monthsFrom(s.startMonth).filter(m=>!S.pays[s.id+'_'+m]);
   return {months,total:months.length*fee,fee};
 }
-const feeOf = s => Number(s.fee)||Number(S.settings.defaultFee)||0;
+const feeOf = s => { const p=s.planId&&S.plans[s.planId]; return p?(Number(p.amount)||0):(Number(s.fee)||Number(S.settings.defaultFee)||0); };
+const planOf = s => (s.planId&&S.plans[s.planId])||null;
+const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'كل المراحل والصفوف');
 
 /* ---------- التنقل ---------- */
-const NAV=[['overview','📊','نظرة عامة'],['students','👥','الطلاب'],['attendance','✅','الحضور والغياب'],['payments','💰','المدفوعات'],['dues','⚠️','المستحقات'],['scan','📷','ماسح QR']];
+const NAV=[['overview','📊','نظرة عامة'],['students','👥','الطلاب'],['plans','🏷️','أسعار الشهور'],['attendance','✅','الحضور والغياب'],['payments','💰','المدفوعات'],['dues','⚠️','المستحقات'],['scan','📷','ماسح QR']];
 function renderNav(){
   $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${n[1]}</span>${n[2]}</button>`).join('');
 }
@@ -292,6 +321,117 @@ function filterBar(showStatus){
     </div></div>`;
 }
 function setStage(x){ S.f.stage=x; S.f.grade=''; render(); }
+
+
+/* ---------- أدوات صفحة الطلاب ---------- */
+const stCls = s => 's'+(stageIdx(s.stage)>=0?stageIdx(s.stage):'x');
+function lastAttMap(){ const m={}; Object.values(S.att).forEach(a=>{ if(a.status==='present'&&(!m[a.studentId]||a.date>m[a.studentId])) m[a.studentId]=a.date; }); return m; }
+function sortList(list){
+  const k=S.ui.sort, a=[...list];
+  if(k==='name') a.sort((x,y)=>(x.name||'').localeCompare(y.name||'','ar'));
+  else if(k==='dues') a.sort((x,y)=>duesOf(y).total-duesOf(x).total);
+  else if(k==='newest') a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));
+  return a;
+}
+function setUi(k,v){ S.ui[k]=v; render(); }
+function setF(k,v){ S.f[k]=v; if(k==='stage') S.f.grade=''; render(); }
+function resetF(){ S.f={q:'',stage:'',grade:'',status:''}; render(); }
+function studentsBar(){
+  const all=S.students, st=Object.keys(STAGES);
+  const scoped=S.f.stage?all.filter(s=>s.stage===S.f.stage):all;
+  const chip=(on,fn,label,n)=>`<button class="chip ${on?'on':''}" onclick="${fn}">${label}<span class="cnt">${n}</span></button>`;
+  const hasF=S.f.q||S.f.stage||S.f.grade||S.f.status;
+  return `<div class="filters">
+    <div class="frow"><input class="search" id="fq" placeholder="🔎 ابحث بالاسم أو رقم الواتس أو الكود" value="${esc(S.f.q)}" oninput="S.f.q=this.value;refreshList()">
+      <select onchange="setUi('sort',this.value)"><option value="grade" ${S.ui.sort==='grade'?'selected':''}>ترتيب: المرحلة والصف</option><option value="name" ${S.ui.sort==='name'?'selected':''}>ترتيب: الاسم</option><option value="dues" ${S.ui.sort==='dues'?'selected':''}>ترتيب: الأعلى مستحقات</option><option value="newest" ${S.ui.sort==='newest'?'selected':''}>ترتيب: الأحدث</option></select>
+      <div class="seg"><button class="${S.ui.group?'on':''}" onclick="setUi('group',!S.ui.group)" title="تجميع حسب المرحلة والصف">☰ تجميع</button></div>
+      <div class="seg"><button class="${S.ui.layout==='table'?'on':''}" onclick="setUi('layout','table')" title="جدول">☰</button><button class="${S.ui.layout==='grid'?'on':''}" onclick="setUi('layout','grid')" title="كروت">▦</button></div></div>
+    <div class="frow"><span class="fl">الحالة</span>
+      ${chip(!S.f.status,"setF('status','')",'الكل',scoped.length)}
+      ${chip(S.f.status==='active',"setF('status','active')",'نشط',scoped.filter(s=>s.status==='active').length)}
+      ${chip(S.f.status==='stopped',"setF('status','stopped')",'موقوف',scoped.filter(s=>s.status==='stopped').length)}
+      ${chip(S.f.status==='owing',"setF('status','owing')",'عليه مستحقات',scoped.filter(s=>duesOf(s).months.length).length)}</div>
+    <div class="frow"><span class="fl">المرحلة</span>
+      ${chip(!S.f.stage,"setF('stage','')",'كل المراحل',all.length)}
+      ${st.map(x=>chip(S.f.stage===x,`setF('stage','${x}')`,x,all.filter(s=>s.stage===x).length)).join('')}</div>
+    ${S.f.stage?`<div class="frow"><span class="fl">الصف</span>
+      ${chip(!S.f.grade,"setF('grade','')",'كل الصفوف',scoped.length)}
+      ${gradesOf(S.f.stage).map(g=>chip(S.f.grade===g,`setF('grade','${g}')`,g,scoped.filter(s=>s.grade===g).length)).join('')}</div>`:''}
+    ${hasF?'<div class="frow"><button class="resetf" onclick="resetF()">✖ مسح الفلاتر</button></div>':''}
+  </div>`;
+}
+function stuRow(s,cnt,last){
+  const d=duesOf(s), p=planOf(s), c=stCls(s);
+  return `<tr><td><div class="who"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
+    <td dir="ltr" style="text-align:right">${esc(s.phone||'-')}<br><small style="color:var(--muted)">${s.parentPhone?'ولي الأمر: '+esc(s.parentPhone):''}</small></td>
+    <td><span class="tag ${c}">${esc(s.stage)}</span><br><small style="color:var(--muted)">${esc(s.grade)}</small></td>
+    <td><b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'السعر الافتراضي'}</small></td>
+    <td><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></td>
+    <td>${cnt[s.id]||0} يوم<br><small style="color:var(--muted)">${last[s.id]?'آخر حضور: '+last[s.id]:'لم يحضر بعد'}</small></td>
+    <td>${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:(s.status==='active'?'<span class="badge b-green">مسدد</span>':'—')}</td>
+    <td>${stuActs(s)}</td></tr>`;
+}
+function stuActs(s){
+  return `<div class="acts-cell"><button class="ib" title="الملف و QR" onclick="openStudent('${s.id}')">👁️</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">✏️</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">💬</button><button class="ib" title="حذف" onclick="delStudent('${s.id}')">🗑️</button></div>`;
+}
+function stuCard(s,cnt,last){
+  const d=duesOf(s), p=planOf(s), c=stCls(s);
+  return `<div class="scard"><div class="who"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm" style="flex:1;min-width:0"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
+    <div><span class="tag ${c}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span></div>
+    <div class="rw"><span>واتساب</span><b dir="ltr">${esc(s.phone||'-')}</b></div>
+    <div class="rw"><span>الاشتراك</span><b>${money(feeOf(s))}${p?' • '+esc(p.name):''}</b></div>
+    <div class="rw"><span>حضور الشهر</span><b>${cnt[s.id]||0} يوم</b></div>
+    <div class="rw"><span>المستحق</span>${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:'<span class="badge b-green">مسدد</span>'}</div>
+    ${stuActs(s)}</div>`;
+}
+function groupList(list){
+  const m=new Map();
+  list.forEach(s=>{ const k=s.stage+'|'+s.grade; if(!m.has(k)) m.set(k,{stage:s.stage,grade:s.grade,items:[]}); m.get(k).items.push(s); });
+  return [...m.values()].sort((a,b)=>stageIdx(a.stage)-stageIdx(b.stage)||gradesOf(a.stage).indexOf(a.grade)-gradesOf(b.stage).indexOf(b.grade));
+}
+
+/* ---------- أسعار الشهور ---------- */
+let planDraftStage='';
+function planForm(id){
+  const p=id?S.plans[id]:{name:'',amount:'',stage:'',grade:'',notes:''};
+  planDraftStage=p.stage||'';
+  openModal(`<h3>${id?'تعديل سعر':'إضافة سعر شهري'}</h3><div class="fg">
+    <div class="full"><label>اسم السعر * (مثال: اشتراك شهري - ثانوية عامة)</label><input id="pName" value="${esc(p.name)}"></div>
+    <div><label>السعر الشهري (جنيه) *</label><input id="pAmount" type="number" min="0" value="${esc(p.amount)}"></div>
+    <div><label>المرحلة</label><select id="pStage" onchange="planStageChange()"><option value="">كل المراحل</option>${Object.keys(STAGES).map(x=>`<option ${p.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="full"><label>الصف</label><select id="pGrade"></select></div>
+    <div class="full"><label>ملاحظات</label><input id="pNotes" value="${esc(p.notes)}"></div></div>
+    <div class="mfoot"><button class="btn gold" onclick="savePlan('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+  planStageChange(p.grade);
+}
+function planStageChange(sel){
+  const st=$('#pStage').value, el=$('#pGrade');
+  el.innerHTML='<option value="">'+(st?'كل صفوف '+st:'كل الصفوف')+'</option>'+gradesOf(st).map(g=>`<option ${g===sel?'selected':''}>${g}</option>`).join('');
+  el.disabled=!st;
+}
+async function savePlan(id){
+  const name=$('#pName').value.trim(), amount=$('#pAmount').value;
+  if(!name||amount===''||Number(amount)<0){ toast('أدخل اسم السعر والمبلغ','err'); return; }
+  const data={name,amount:Number(amount),stage:$('#pStage').value,grade:$('#pGrade').value,notes:$('#pNotes').value.trim()};
+  try{
+    if(id){
+      const b=db.batch(); b.set(db.collection('plans').doc(id),data,{merge:true});
+      S.students.filter(x=>x.planId===id).forEach(x=>b.update(db.collection('students').doc(x.id),{fee:data.amount}));
+      await b.commit(); toast('تم تحديث السعر وتطبيقه على الطلاب المرتبطين','ok');
+    } else { data.createdAt=Date.now(); await db.collection('plans').add(data); toast('تمت إضافة السعر','ok'); }
+    closeModal();
+  }catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
+}
+async function delPlan(id){
+  const p=S.plans[id]; if(!p) return;
+  const n=S.students.filter(x=>x.planId===id).length;
+  if(!confirm(`حذف السعر «${p.name}»؟${n?`\nيوجد ${n} طالب مرتبطون به، وسيحتفظون بنفس السعر الحالي (${p.amount} ج) كسعر مخصص.`:''}`)) return;
+  try{
+    const b=db.batch(); b.delete(db.collection('plans').doc(id));
+    S.students.filter(x=>x.planId===id).forEach(x=>b.update(db.collection('students').doc(x.id),{planId:'',fee:Number(p.amount)}));
+    await b.commit(); toast('تم حذف السعر','ok');
+  }catch(e){ toast('تعذر الحذف: '+e.code,'err'); }
+}
 
 /* ---------- العروض ---------- */
 const V={
@@ -317,29 +457,40 @@ const V={
     }
   },
   students:{
-    head:()=>banner('👥','إدارة الطلاب','تسجيل الطلاب وتصنيفهم حسب المرحلة والصف',
-      `<button class="btn dark" onclick="exportCSV()">📄 نسخة Excel</button><button class="btn dark" onclick="printCards(filtered(S.students))">🖨️ طباعة كروت QR</button><button class="btn white" onclick="studentForm()">＋ إضافة طالب</button>`)+filterBar(true),
+    head:()=>banner('👥','إدارة الطلاب','تسجيل الطلاب وتصنيفهم حسب المرحلة والصف، ومتابعة الاشتراكات والمستحقات',
+      `<button class="btn dark" onclick="exportCSV()">📄 نسخة Excel</button><button class="btn dark" onclick="printCards(filtered(S.students))">🖨️ طباعة كروت QR</button><button class="btn white" onclick="studentForm()">＋ إضافة طالب</button>`)+studentsBar(),
     body:()=>{
-      const list=filtered(S.students);
+      const all=S.students, list=sortList(filtered(S.students));
       const cnt={}; Object.values(S.att).forEach(a=>{ if(a.status==='present'&&a.date.startsWith(ym(new Date()))) cnt[a.studentId]=(cnt[a.studentId]||0)+1; });
-      const all=S.students;
+      const last=lastAttMap();
+      const owing=all.filter(s=>duesOf(s).months.length), owed=owing.reduce((a,s)=>a+duesOf(s).total,0);
       const stats=`<div class="stats">
         <div class="stat"><div><b>${all.length}</b><span>إجمالي الطلاب</span></div><div class="si">👥</div></div>
-        <div class="stat"><div><b>${all.filter(s=>s.status==='active').length}</b><span>نشط</span></div><div class="si">✅</div></div>
-        <div class="stat"><div><b>${all.filter(s=>s.status==='stopped').length}</b><span>موقوف</span></div><div class="si">⏸️</div></div>
-        <div class="stat"><div><b>${list.length}</b><span>نتيجة البحث</span></div><div class="si">🔎</div></div></div>`;
-      if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب. اضغط «إضافة طالب» للبدء.</div></div>';
-      return stats+`<div class="card tw"><table><thead><tr><th>الطالب</th><th>الكود</th><th>الواتساب</th><th>المرحلة / الصف</th><th>الحالة</th><th>حضور الشهر</th><th>المستحق</th><th>إجراءات</th></tr></thead><tbody>
-      ${list.map(s=>{const d=duesOf(s);return `<tr>
-        <td class="nm"><b>${esc(s.name)}</b><small>${esc(s.notes||'')}</small></td>
-        <td dir="ltr" style="text-align:right">${esc(s.code)}</td>
-        <td dir="ltr" style="text-align:right">${esc(s.phone||'-')}</td>
-        <td>${esc(s.stage)}<br><small style="color:var(--muted)">${esc(s.grade)}</small></td>
-        <td><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></td>
-        <td>${cnt[s.id]||0} يوم</td>
-        <td>${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:'<span class="badge b-green">مسدد</span>'}</td>
-        <td><div class="acts-cell"><button class="ib" title="الملف" onclick="openStudent('${s.id}')">👁️</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">✏️</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">💬</button><button class="ib" title="حذف" onclick="delStudent('${s.id}')">🗑️</button></div></td></tr>`}).join('')}
-      </tbody></table></div>`;
+        <div class="stat"><div><b>${all.filter(s=>s.status==='active').length}</b><span>نشط • ${all.filter(s=>s.status==='stopped').length} موقوف</span></div><div class="si">✅</div></div>
+        <div class="stat"><div><b>${owing.length}</b><span>طلاب عليهم مستحقات</span></div><div class="si">⚠️</div></div>
+        <div class="stat"><div><b>${money(owed)}</b><span>إجمالي المستحقات</span></div><div class="si">💰</div></div></div>`;
+      const info=`<div style="color:var(--muted);font-size:13px;margin:0 2px 10px">عرض ${list.length} من ${all.length} طالب</div>`;
+      if(!list.length) return stats+info+`<div class="card"><div class="empty">${all.length?'لا توجد نتائج مطابقة للفلاتر.':'لا يوجد طلاب. اضغط «إضافة طالب» للبدء.'}</div></div>`;
+      const head='<thead><tr><th>الطالب</th><th>الواتساب / ولي الأمر</th><th>المرحلة / الصف</th><th>الاشتراك</th><th>الحالة</th><th>الحضور</th><th>المستحق</th><th>إجراءات</th></tr></thead>';
+      const groups=S.ui.group?groupList(list):[{items:list}];
+      const gh=g=>g.stage?`${esc(g.stage)} — ${esc(g.grade)}<small>${g.items.length} طالب • مستحق ${money(g.items.reduce((a,s)=>a+duesOf(s).total,0))}</small>`:'';
+      if(S.ui.layout==='grid')
+        return stats+info+groups.map(g=>(g.stage?`<div class="gtitle">${gh(g)}</div>`:'')+`<div class="sgrid">${g.items.map(s=>stuCard(s,cnt,last)).join('')}</div>`).join('');
+      return stats+info+`<div class="card tw"><table>${head}<tbody>${groups.map(g=>(g.stage?`<tr class="ghead"><td colspan="8">${gh(g)}</td></tr>`:'')+g.items.map(s=>stuRow(s,cnt,last)).join('')).join('')}</tbody></table></div>`;
+    }
+  },
+  plans:{
+    head:()=>banner('🏷️','أسعار الشهور','أضف أسعار الاشتراك الشهري لكل مرحلة وصف — وتظهر تلقائيًا عند إضافة أو تعديل أي طالب',
+      '<button class="btn dark" onclick="openSettings()">⚙️ السعر الافتراضي</button><button class="btn white" onclick="planForm()">＋ إضافة سعر</button>'),
+    body:()=>{
+      const list=Object.values(S.plans).sort((a,b)=>(stageIdx(a.stage)<0?-1:stageIdx(a.stage))-(stageIdx(b.stage)<0?-1:stageIdx(b.stage))||gradesOf(a.stage).indexOf(a.grade)-gradesOf(b.stage).indexOf(b.grade)||(a.name||'').localeCompare(b.name||'','ar'));
+      const def=`<div class="plan def"><h4>السعر الافتراضي</h4><div class="amt">${money(S.settings.defaultFee)}<small> / شهر</small></div><div style="color:var(--muted);font-size:13px">يُطبَّق على الطالب الذي لم يُحدَّد له سعر.</div><div class="acts-cell"><button class="btn sm" onclick="openSettings()">✏️ تعديل</button></div></div>`;
+      if(!list.length) return `<div class="plans">${def}</div><div class="card" style="margin-top:14px"><div class="empty">لا توجد أسعار مضافة بعد. اضغط «إضافة سعر» لتحديد أسعار الشهور لكل مرحلة وصف.</div></div>`;
+      return `<div class="plans">${list.map(p=>{const n=S.students.filter(s=>s.planId===p.id).length;return `<div class="plan"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${esc(p.name)}</h4><span class="tag ${p.stage?'s'+stageIdx(p.stage):''}">${esc(planScope(p))}</span></div>
+        <div class="amt">${money(p.amount)}<small> / شهر</small></div>
+        ${p.notes?`<div style="color:var(--muted);font-size:13px">${esc(p.notes)}</div>`:''}
+        <div style="color:var(--muted);font-size:13px">👥 ${n} طالب مشترك</div>
+        <div class="acts-cell"><button class="btn sm" onclick="planForm('${p.id}')">✏️ تعديل</button><button class="btn sm red" onclick="delPlan('${p.id}')">🗑️ حذف</button></div></div>`}).join('')}${def}</div>`;
     }
   },
   attendance:{
@@ -427,27 +578,48 @@ function refresh(){ if(S.view==='scan') return; if(S.view==='overview') render()
 function nextCode(){ let max=1000; S.students.forEach(s=>{const n=parseInt(s.code); if(n>max) max=n;}); return String(max+1); }
 function studentForm(id){
   const s=id?S.students.find(x=>x.id===id):{stage:'',grade:'',status:'active',startMonth:ym(new Date())};
+  curPlan=s.planId?s.planId:((id&&s.fee!==''&&s.fee!=null)?'__custom':'');
   openModal(`<h3>${id?'تعديل بيانات طالب':'إضافة طالب'}</h3><div class="fg">
     <div class="full"><label>اسم الطالب *</label><input id="fName" value="${esc(s.name)}"></div>
     <div><label>رقم واتساب الطالب</label><input id="fPhone" dir="ltr" value="${esc(s.phone)}"></div>
     <div><label>رقم ولي الأمر</label><input id="fPar" dir="ltr" value="${esc(s.parentPhone)}"></div>
     <div><label>المرحلة *</label><select id="fStage" onchange="fillGrades()"><option value="">اختر</option>${Object.keys(STAGES).map(x=>`<option ${s.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div><label>الصف *</label><select id="fGrade"></select></div>
-    <div><label>الرسوم الشهرية (فارغ = الافتراضي ${S.settings.defaultFee})</label><input id="fFee" type="number" value="${esc(s.fee)}"></div>
+    <div><label>الصف *</label><select id="fGrade" onchange="fillPlans()"></select></div>
+    <div><label>سعر الاشتراك الشهري</label><select id="fPlan" onchange="planChange()"></select></div>
+    <div id="feeWrap" style="display:none"><label>السعر المخصص (جنيه)</label><input id="fFee" type="number" min="0" value="${esc(s.planId?'':s.fee)}"></div>
     <div><label>بداية الاشتراك (شهر)</label><input id="fStart" type="month" value="${esc(s.startMonth||ym(new Date()))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
     <div><label>ملاحظات</label><input id="fNotes" value="${esc(s.notes)}"></div></div>
     <div class="mfoot"><button class="btn gold" onclick="saveStudent('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
   fillGrades(s.grade);
 }
+let curPlan='';
 function fillGrades(sel){
   const st=$('#fStage').value; $('#fGrade').innerHTML='<option value="">اختر</option>'+gradesOf(st).map(g=>`<option ${g===sel?'selected':''}>${g}</option>`).join('');
+  fillPlans();
+}
+function fillPlans(){
+  const el=$('#fPlan'); if(!el) return;
+  const keep=el.value||curPlan, st=$('#fStage').value, gr=$('#fGrade').value;
+  const ok=Object.values(S.plans).filter(p=>p.id===keep||((!p.stage||p.stage===st)&&(!p.grade||p.grade===gr)))
+    .sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  el.innerHTML=`<option value="">السعر الافتراضي (${money(S.settings.defaultFee)})</option>`+ok.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.amount)}</option>`).join('')+'<option value="__custom">سعر مخصص…</option>';
+  el.value=[...el.options].some(o=>o.value===keep)?keep:'';
+  planChange();
+}
+function planChange(){ const w=$('#feeWrap'); if(w) w.style.display=$('#fPlan').value==='__custom'?'block':'none'; }
+function feeData(){
+  const v=$('#fPlan').value;
+  if(v==='__custom'){ const f=$('#fFee').value; if(f===''||Number(f)<0) return null; return {planId:'',fee:Number(f)}; }
+  if(v&&S.plans[v]) return {planId:v,fee:Number(S.plans[v].amount)};
+  return {planId:'',fee:''};
 }
 async function saveStudent(id){
   const name=$('#fName').value.trim(), stage=$('#fStage').value, grade=$('#fGrade').value;
   if(!name||!stage||!grade){ toast('أكمل الاسم والمرحلة والصف','err'); return; }
+  const fd=feeData(); if(!fd){ toast('أدخل السعر المخصص','err'); return; }
   const data={name,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
-    fee:$('#fFee').value===''?'':Number($('#fFee').value),startMonth:$('#fStart').value||ym(new Date()),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
+    ...fd,startMonth:$('#fStart').value||ym(new Date()),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
     else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
@@ -472,7 +644,7 @@ function openStudent(id){
   openModal(`<h3>ملف الطالب</h3>
     <div class="prof"><div><div class="qrbox" id="qrHolder"></div></div><div class="info"><h4>${esc(s.name)}</h4>
       <p>الكود: <b dir="ltr">${esc(s.code)}</b><br>${esc(s.stage)} — ${esc(s.grade)}<br>واتساب: <span dir="ltr">${esc(s.phone||'-')}</span> • ولي الأمر: <span dir="ltr">${esc(s.parentPhone||'-')}</span><br>
-      الرسوم: ${money(feeOf(s))} • الحالة: ${s.status==='active'?'نشط':'موقوف'}<br>حضور: ${pc} • غياب: ${ac} • مستحق: <b style="color:${d.total?'var(--red)':'var(--green)'}">${money(d.total)}</b></p>
+      الاشتراك: ${money(feeOf(s))}${planOf(s)?' ('+esc(planOf(s).name)+')':''} • الحالة: ${s.status==='active'?'نشط':'موقوف'}<br>حضور: ${pc} • غياب: ${ac} • مستحق: <b style="color:${d.total?'var(--red)':'var(--green)'}">${money(d.total)}</b></p>
       <div class="acts-cell" style="margin-top:8px"><button class="btn sm" onclick="downloadQR()">⬇️ تحميل QR</button><button class="btn sm" onclick="printCards([S.students.find(x=>x.id==='${id}')])">🖨️ طباعة الكارت</button><button class="btn sm" onclick="studentForm('${id}')">✏️ تعديل</button><button class="btn sm red" onclick="delStudent('${id}')">🗑️ حذف</button></div></div></div>
     <div class="two"><div class="sec"><h5>الشهور</h5>${months.map(m=>{const p=S.pays[id+'_'+m];return `<div class="line"><span>${monthLabel(m)}</span>${p?`<span><span class="badge b-green">${money(p.amount)}</span> <small style="color:var(--muted)">${p.day} ${p.date}</small> <button class="btn sm red" onclick="unpay('${id}','${m}',true)">×</button></span>`:`<button class="btn sm gold" onclick="askPay('${id}','${m}',true)">دفع</button>`}</div>`}).join('')||'<div class="empty">—</div>'}</div>
     <div class="sec"><h5>سجل الحضور والغياب</h5>${att.slice(0,60).map(a=>`<div class="line"><span>${a.status==='present'?'✅ حاضر':'🚫 غائب'}</span><small style="color:var(--muted)">${a.day} ${a.date}</small></div>`).join('')||'<div class="empty">لا يوجد سجل</div>'}</div></div>
