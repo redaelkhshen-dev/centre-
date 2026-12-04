@@ -936,19 +936,23 @@ const V={
     head:()=>banner('✅','الحضور والغياب','تسجيل حضور وغياب الطلاب بالتاريخ واليوم',
       `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
     body:()=>{
-      const list=filtered(S.students).filter(s=>s.status==='active'); const d=S.attDate;
+      const all=filtered(S.students).filter(s=>s.status==='active'); const d=S.attDate;
       const rec=s=>S.att[s.id+'_'+d];
-      const p=list.filter(s=>(rec(s)||{}).status==='present').length, a=list.filter(s=>(rec(s)||{}).status==='absent').length;
+      const stOf=s=>(rec(s)||{}).status||'none';
+      const p=all.filter(s=>stOf(s)==='present').length, a=all.filter(s=>stOf(s)==='absent').length;
+      const tab=S.attTab||'all';
+      const list=tab==='all'?all:all.filter(s=>stOf(s)===(tab==='none'?'none':tab));
+      const tabs=`<div class="frow" style="margin:0 0 12px">`+[['all','الكل',all.length],['present','الحاضرون',p],['absent','الغائبون',a],['none','لم يُسجَّلوا',all.length-p-a]].map(([k,l,n])=>`<button class="chip ${tab===k?'on':''}" onclick="S.attTab='${k}';render()">${l} <span class="cnt">${n}</span></button>`).join('')+`</div>`;
       const stats=`<div class="stats"><div class="stat"><div><b>${p}</b><span>حاضر</span></div><div class="si">✅</div></div>
         <div class="stat"><div><b>${a}</b><span>غائب</span></div><div class="si">🚫</div></div>
         <div class="stat"><div><b>${list.length-p-a}</b><span>لم يُسجَّل</span></div><div class="si">⏳</div></div>
-        <div class="stat"><div><b>${dayOf(d)}</b><span>${d}</span></div><div class="si">📅</div></div></div>`;
-      if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
+        <div class="stat"><div><b>${dayOf(d)}</b><span>${dateAr(d)}</span></div><div class="si">📅</div></div></div>`+tabs;
+      if(!list.length) return stats+'<div class="card"><div class="empty">'+(tab==='present'?'لا يوجد طلاب حاضرون':tab==='absent'?'لا يوجد طلاب غائبون':tab==='none'?'تم تسجيل كل الطلاب':'لا يوجد طلاب')+' في '+dateArFull(d)+'</div></div>';
       return stats+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
         return srow(s,{status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?'حاضر':st==='absent'?'غائب':'لم يُسجَّل'}</span>`,
           meta:[['اليوم',r?esc(r.day):dayOf(d)],['الوقت',r?esc(r.time||'—'):'—',st==='present'?'ok':st==='absent'?'bad':'']],
-          acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}`}); },
-        items=>{ const k=items.filter(s=>(rec(s)||{}).status==='present').length; return `حاضر ${k} من ${items.length}`; });
+          acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}${st==='absent'&&(s.parentPhone||s.phone)?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(s.parentPhone||s.phone)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:''}`}); },
+        items=>{ const k=items.filter(s=>stOf(s)==='present').length, g=items.filter(s=>stOf(s)==='absent').length; return tab==='absent'?`غائب ${g} من ${items.length}`:`حاضر ${k} • غائب ${g}`; });
     }
   },
   payments:{
