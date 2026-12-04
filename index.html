@@ -453,6 +453,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #themeBtn:hover svg.i{transform:rotate(25deg) scale(1.12)}
 @media(min-width:901px){.side{display:flex;flex-direction:column}}
 .sdiv{height:1px;background:var(--line);margin:10px 6px 8px}
+.av{overflow:hidden;position:relative}
+.av svg{width:100%;height:100%;display:block}
+.av.mk{overflow:visible}
+.badge{display:inline-flex;align-items:center;gap:5px}
+.badge svg.i{width:14px;height:14px;stroke-width:3}
+.badge.b-green svg.i{animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
+.gsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gsel button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;cursor:pointer;transition:.15s}
+.gsel button .av{width:38px;height:38px;background:#e8dcc0}
+.gsel button.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg));color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 16%,transparent)}
+.gsel.err button{border-color:var(--red)}
 </style>
 </head>
 <body>
@@ -724,7 +735,7 @@ function studentsBar(){
 }
 function stuRow(s,cnt,last){
   const d=duesOf(s), p=planOf(s), c=stCls(s);
-  return `<tr><td><div class="who"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
+  return `<tr><td><div class="who"><div class="av ${c}">${avIn(s)}</div><div class="nm"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
     <td dir="ltr" style="text-align:right">${esc(s.phone||'-')}<br><small style="color:var(--muted)">${s.parentPhone?'ولي الأمر: '+esc(s.parentPhone):''}</small></td>
     <td><span class="tag ${c}">${esc(s.stage)}</span><br><small style="color:var(--muted)">${esc(s.grade)}</small>${gLine(s)}</td>
     <td>${feeOf(s)?`<b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'بدون خطة'}</small>`:'<span class="badge b-amber">بدون سعر</span>'}</td>
@@ -738,7 +749,7 @@ function stuActs(s){
 }
 function stuCard(s,cnt,last){
   const d=duesOf(s), p=planOf(s), c=stCls(s), g=groupOf(s);
-  return `<div class="scard ${c}"><div class="sr-id"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
+  return `<div class="scard ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
     <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${(g||s.groupName)?`<span class="tag grp">${esc(g?g.name:s.groupName)}</span>`:''}</div>
     ${g?`<div class="sched">${ic('cal')}<span>${esc((g.days||[]).map(shortDay).join('، '))} • ${esc(groupTime(g))}</span></div>`:''}
     <div class="mgrid2"><div class="mchip"><small>الاشتراك</small><b>${feeOf(s)?money(feeOf(s)):'بدون سعر'}</b></div>
@@ -748,9 +759,12 @@ function stuCard(s,cnt,last){
     <div class="sr-act">${stuIcons(s)}</div></div>`;
 }
 function stuIcons(s){ return `<button class="ib" title="الملف و QR" onclick="openStudent('${s.id}')">${ic('eye')}</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">${ic('edit')}</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">${ic('msg')}</button><button class="ib danger" title="حذف" onclick="delStudent('${s.id}')">${ic('trash')}</button>`; }
+const AV_BOY='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 40c0-9 6-13 15-13s15 4 15 13z" fill="#2f6fb5"/><path d="M16 26h8v4l-4 3-4-3z" fill="#f2c9a0"/><circle cx="20" cy="16" r="7.2" fill="#fbd9b5"/><path d="M12.6 15.5C12.2 9 15.6 6 20 6s7.8 3 7.4 9.5c-1.2-3-3.8-4.6-7.4-4.6s-6.2 1.600-7.400 4.600z" fill="#3a2716"/><circle cx="17.3" cy="17" r=".9" fill="#3a2716"/><circle cx="22.7" cy="17" r=".9" fill="#3a2716"/><path d="M17.700 20.200q2.300 1.700 4.600 0" stroke="#b5654a" stroke-width="1" fill="none" stroke-linecap="round"/></svg>';
+const AV_GIRL='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10.500 16C9.800 8 13.500 4.500 20 4.500S30.200 8 29.500 16c-.2 5 1 9 2.500 11-3 1.500-6 1.500-8 0H16c-2 1.500-5 1.500-8 0 1.500-2 2.700-6 2.500-11z" fill="#3a2716"/><path d="M5 40c0-9 6-13 15-13s15 4 15 13z" fill="#d9548a"/><path d="M16 26h8v4l-4 3-4-3z" fill="#f2c9a0"/><circle cx="20" cy="16.500" r="7" fill="#fbd9b5"/><path d="M13 15c.8-5 3.400-7 7-7s6.200 2 7 7c-2.600-1.800-4.600-2.600-7-2.600S15.600 13.200 13 15z" fill="#3a2716"/><circle cx="17.300" cy="17.500" r=".9" fill="#3a2716"/><circle cx="22.700" cy="17.500" r=".9" fill="#3a2716"/><path d="M17.700 20.700q2.300 1.700 4.600 0" stroke="#b5654a" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="29" cy="9" r="2.600" fill="#ff7eb0"/></svg>';
+const avIn = s => s.gender==='male'?AV_BOY:s.gender==='female'?AV_GIRL:esc((s.name||'?').trim().charAt(0));
 function srow(s,o){
   const c=stCls(s), g=groupOf(s), gn=g?g.name:s.groupName;
-  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
+  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
     <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${gn?`<span class="tag grp">${esc(gn)}</span>`:''}</div>
     <div class="sr-meta">${(o.meta||[]).map(m=>`<div class="mchip ${m[2]||''}"><small>${m[0]}</small><b>${m[1]}</b></div>`).join('')}</div>
     <div class="sr-act">${o.acts||''}</div>${o.extra?`<div class="sr-extra">${o.extra}</div>`:''}</div>`;
@@ -976,7 +990,7 @@ const V={
         <div class="stat"><div><b>${dayOf(d)}</b><span>${dateAr(d)}</span></div><div class="si">📅</div></div></div>`+tabs;
       if(!list.length) return stats+'<div class="card"><div class="empty">'+(tab==='present'?'لا يوجد طلاب حاضرون':tab==='absent'?'لا يوجد طلاب غائبون':tab==='none'?'تم تسجيل كل الطلاب':'لا يوجد طلاب')+' في '+dateArFull(d)+'</div></div>';
       return stats+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
-        return srow(s,{status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?'حاضر':st==='absent'?'غائب':'لم يُسجَّل'}</span>`,
+        return srow(s,{status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?ic('check')+'حاضر':st==='absent'?ic('close')+'غائب':'لم يُسجَّل'}</span>`,
           meta:[['اليوم',r?esc(r.day):dayOf(d)],['الوقت',r?esc(r.time||'—'):'—',st==='present'?'ok':st==='absent'?'bad':'']],
           acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}${st==='absent'&&(s.parentPhone||s.phone)?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(s.parentPhone||s.phone)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:''}`}); },
         items=>{ const k=items.filter(s=>stOf(s)==='present').length, g=items.filter(s=>stOf(s)==='absent').length; return tab==='absent'?`غائب ${g} من ${items.length}`:`حاضر ${k} • غائب ${g}`; });
@@ -1057,6 +1071,9 @@ function studentForm(id){
     <div class="full"><label>اسم الطالب *</label><input id="fName" value="${esc(s.name)}"></div>
     <div><label>رقم واتساب الطالب</label><input id="fPhone" dir="ltr" value="${esc(s.phone)}"></div>
     <div><label>رقم ولي الأمر</label><input id="fPar" dir="ltr" value="${esc(s.parentPhone)}"></div>
+    <div class="full"><label>النوع *</label><div class="gsel" id="fGender" data-v="${esc(s.gender||'')}">
+      <button type="button" data-v="male" class="${s.gender==='male'?'on':''}" onclick="setGender('male')"><span class="av">${AV_BOY}</span>ذكر</button>
+      <button type="button" data-v="female" class="${s.gender==='female'?'on':''}" onclick="setGender('female')"><span class="av">${AV_GIRL}</span>أنثى</button></div></div>
     <div><label>المرحلة *</label><select id="fStage" onchange="fillGrades()"><option value="">اختر</option>${Object.keys(STAGES).map(x=>`<option ${s.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup"></select></div>
@@ -1103,11 +1120,13 @@ function feeData(){
   if(v&&S.plans[v]) return {planId:v,fee:Number(S.plans[v].amount)};
   return null;
 }
+function setGender(v){ const g=$('#fGender'); g.dataset.v=v; g.classList.remove('err'); g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 async function saveStudent(id){
   const name=$('#fName').value.trim(), stage=$('#fStage').value, grade=$('#fGrade').value;
   if(!name||!stage||!grade){ toast('أكمل الاسم والمرحلة والصف','err'); return; }
+  const gender=$('#fGender').dataset.v; if(!gender){ $('#fGender').classList.add('err'); toast('اختر نوع الطالب (ذكر / أنثى)','err'); return; }
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
-  const data={name,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
+  const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
     ...fd,...groupData(),startMonth:$('#fStart').value||ym(new Date()),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
@@ -1145,7 +1164,7 @@ function openStudent(id){
   const months=monthsFrom(s.startMonth), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
   const tel=v=>String(v||'').replace(/[^\d+]/g,'');
   const contact=(label,v)=>`<div class="pcell"><span>${label}</span><div class="row"><b dir="ltr">${esc(v||'—')}</b>${v?`<span style="display:flex;gap:5px"><button class="ib" title="واتساب" onclick="wa('${esc(v)}','')">${ic('msg')}</button><a class="ib" title="اتصال" href="tel:${esc(tel(v))}">${ic('phone')}</a></span>`:''}</div></div>`;
-  openModal(`<div class="phero"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div>
+  openModal(`<div class="phero"><div class="av ${c}">${avIn(s)}</div>
       <div style="min-width:0;flex:1"><h3>${esc(s.name)}</h3><div class="tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div></div>
       <div class="pacts"><button class="ib" title="تعديل" onclick="studentForm('${id}')">${ic('edit')}</button><button class="ib danger" title="حذف" onclick="delStudent('${id}')">${ic('trash')}</button><button class="ib" title="إغلاق" onclick="closeModal()">${ic('close')}</button></div></div>
     <div class="pgrid">
@@ -1284,7 +1303,7 @@ function renderResult(){
   const el=$('#scanres'); if(!el) return; const r=S.scan.res;
   if(!r){ el.className='scanres idle'; el.innerHTML=`<span class="big">${ic('scan')}</span><b>وجّه الكاميرا نحو كود الطالب</b><div style="font-size:13px;margin-top:4px">سيظهر هنا اسم الطالب ومرحلته ونتيجة التسجيل</div>`; return; }
   const s=r.sid&&S.students.find(x=>x.id===r.sid); el.className='scanres '+r.type;
-  el.innerHTML=(s?`<div class="rtop"><div class="av ${stCls(s)}">${esc((s.name||'?').trim().charAt(0))}</div><div style="min-width:0"><div class="rname">${esc(s.name)}</div><div><span class="tag ${stCls(s)}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span> <span class="tag" dir="ltr">#${esc(s.code)}</span></div></div></div>`:'')
+  el.innerHTML=(s?`<div class="rtop"><div class="av ${stCls(s)}">${avIn(s)}</div><div style="min-width:0"><div class="rname">${esc(s.name)}</div><div><span class="tag ${stCls(s)}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span> <span class="tag" dir="ltr">#${esc(s.code)}</span></div></div></div>`:'')
     +`<div class="rmsg">${r.msg}</div>${r.extra?`<div style="color:var(--muted);font-size:13px;margin-top:4px">${r.extra}</div>`:''}`
     +(r.rows.length?`<div class="rrows">${r.rows.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`:'')
     +(r.undo&&S.scan.last?'<div style="margin-top:12px"><button class="btn sm red" onclick="undoLast()">↩️ تراجع عن هذا التسجيل</button></div>':'');
