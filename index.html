@@ -464,6 +464,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .gsel button .av{width:38px;height:38px;background:#e8dcc0}
 .gsel button.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg));color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 16%,transparent)}
 .gsel.err button{border-color:var(--red)}
+.sinfo{display:inline-grid;place-items:center;width:28px;height:28px;margin-inline-start:8px;vertical-align:middle;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--gold);transition:.15s}
+.sinfo svg.i{width:16px;height:16px}
+.sinfo:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg));transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -629,6 +632,7 @@ const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'
 
 /* ---------- التنقل ---------- */
 const ICONS={
+ idcard:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2.3"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.900.9 3.500 2.700M14.500 9.500h4M14.500 13h3"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
@@ -764,7 +768,7 @@ const AV_GIRL='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10.500 16C9
 const avIn = s => s.gender==='male'?AV_BOY:s.gender==='female'?AV_GIRL:esc((s.name||'?').trim().charAt(0));
 function srow(s,o){
   const c=stCls(s), g=groupOf(s), gn=g?g.name:s.groupName;
-  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
+  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}<button type="button" class="sinfo" title="بيانات الطالب كاملة (حضور وغياب ومدفوعات)" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','${o.tab||'months'}')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
     <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${gn?`<span class="tag grp">${esc(gn)}</span>`:''}</div>
     <div class="sr-meta">${(o.meta||[]).map(m=>`<div class="mchip ${m[2]||''}"><small>${m[0]}</small><b>${m[1]}</b></div>`).join('')}</div>
     <div class="sr-act">${o.acts||''}</div>${o.extra?`<div class="sr-extra">${o.extra}</div>`:''}</div>`;
@@ -990,7 +994,7 @@ const V={
         <div class="stat"><div><b>${dayOf(d)}</b><span>${dateAr(d)}</span></div><div class="si">📅</div></div></div>`+tabs;
       if(!list.length) return stats+'<div class="card"><div class="empty">'+(tab==='present'?'لا يوجد طلاب حاضرون':tab==='absent'?'لا يوجد طلاب غائبون':tab==='none'?'تم تسجيل كل الطلاب':'لا يوجد طلاب')+' في '+dateArFull(d)+'</div></div>';
       return stats+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
-        return srow(s,{status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?ic('check')+'حاضر':st==='absent'?ic('close')+'غائب':'لم يُسجَّل'}</span>`,
+        return srow(s,{tab:'att',status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?ic('check')+'حاضر':st==='absent'?ic('close')+'غائب':'لم يُسجَّل'}</span>`,
           meta:[['اليوم',r?esc(r.day):dayOf(d)],['الوقت',r?esc(r.time||'—'):'—',st==='present'?'ok':st==='absent'?'bad':'']],
           acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}${st==='absent'&&(s.parentPhone||s.phone)?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(s.parentPhone||s.phone)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:''}`}); },
         items=>{ const k=items.filter(s=>stOf(s)==='present').length, g=items.filter(s=>stOf(s)==='absent').length; return tab==='absent'?`غائب ${g} من ${items.length}`:`حاضر ${k} • غائب ${g}`; });
@@ -1155,8 +1159,9 @@ function ptabHtml(id){
       :`<div class="mc due"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
-function openStudent(id){
+function openStudent(id,tab){
   const s=S.students.find(x=>x.id===id); if(!s) return;
+  if(tab) S.ui.ptab=tab;
   if(!S.ui.ptab) S.ui.ptab='months';
   const d=duesOf(s), g=groupOf(s), p=planOf(s), c=stCls(s), mNow=ym(new Date());
   const att=Object.values(S.att).filter(a=>a.studentId===id);
