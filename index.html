@@ -164,7 +164,7 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .camwrap.live .scanline{display:block}
 @keyframes sl{0%{top:16%}50%{top:84%}100%{top:16%}}
 .camoff{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#211d14,#0b0a08);text-align:center;padding:24px}
-.camoff .big{font-size:56px}
+.camoff .big{font-size:56px}.camoff .big svg.i{width:60px;height:60px;color:var(--gold);stroke-width:1.3}.scanres.idle .big svg.i{width:46px;height:46px;margin:0 auto 8px;color:var(--gold);stroke-width:1.5}.camctl svg.i{width:20px;height:20px;margin:auto}
 .camctl{position:absolute;top:12px;left:12px;display:flex;gap:8px;z-index:5}
 .camctl button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
 .scanres{border-radius:22px;padding:16px;border:1px solid var(--line);background:var(--panel);transition:border-color .2s,background .2s;margin:0}
@@ -200,15 +200,41 @@ details.grp .gbody{padding:0 14px 12px}
 .pend{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.9}
 .stiles.pay{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .stile .acc{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7}.stile .acc b{color:var(--green)}
-#bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(20,18,14,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:2px}
-#bnav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);padding:6px 2px;border-radius:14px}
-#bnav button .bi{font-size:21px;width:46px;height:30px;display:grid;place-items:center;border-radius:15px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex-shrink:0}
+.btn.ico{display:inline-flex;align-items:center;gap:7px}.btn.ico svg.i{width:18px;height:18px}
+.nav .ic svg.i{width:18px;height:18px}
+.nav{transition:transform .2s,background .2s}.nav:hover{transform:translateX(-3px)}.nav:hover .ic{border-color:var(--gold)}
+.nav.active .ic{color:#1a1405;box-shadow:0 4px 14px rgba(217,172,63,.35)}
+.banner .bi svg.i{width:30px;height:30px;stroke-width:1.7}
+.modeseg button{display:flex;align-items:center;justify-content:center;gap:8px}.modeseg button svg.i{width:20px;height:20px}
+.moregrid button svg.i{color:var(--gold)}
+#main.anim>*{animation:pg .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pg{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7) translateY(2px)}55%{transform:scale(1.22) translateY(-5px)}100%{transform:scale(1.08) translateY(-2px)}}
+@keyframes ring{0%{transform:scale(.92);opacity:.75}100%{transform:scale(1.45);opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 8px 22px rgba(217,172,63,.45),0 0 0 6px var(--bg)}50%{box-shadow:0 10px 30px rgba(217,172,63,.75),0 0 0 6px var(--bg)}}
+#bnav{display:none;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(22,20,15,.88);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(217,172,63,.2);border-radius:28px;padding:8px 6px 7px;justify-content:space-around;align-items:flex-end;gap:2px;box-shadow:0 12px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)}
+#bnav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#8f8672;padding:2px 0;border-radius:16px;position:relative;-webkit-tap-highlight-color:transparent;transition:color .25s}
+#bnav button .bi{position:relative;width:48px;height:34px;display:grid;place-items:center;border-radius:17px;transition:background .3s,color .3s,box-shadow .3s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+#bnav button svg.i{width:23px;height:23px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+#bnav button:active .bi{transform:scale(.86)}
 #bnav button.on{color:var(--gold)}
-#bnav button.on .bi{background:rgba(217,172,63,.18)}
+#bnav button.on .bi{background:linear-gradient(135deg,rgba(217,172,63,.32),rgba(217,172,63,.1));color:#f2cf70;box-shadow:0 6px 18px rgba(217,172,63,.22),inset 0 0 0 1px rgba(217,172,63,.28)}
+#bnav button.on svg.i{animation:pop .5s cubic-bezier(.3,1.4,.5,1) forwards}
+#bnav button.on::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 9px var(--gold);position:absolute;bottom:-4px}
+#bnav button.fab{margin-top:-30px}
+#bnav button.fab .bi{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#f6dd8f,var(--gold) 55%,var(--gold2));color:#1a1405;box-shadow:0 8px 22px rgba(217,172,63,.45),0 0 0 6px var(--bg);animation:glow 2.8s ease-in-out infinite}
+#bnav button.fab svg.i{width:28px;height:28px;stroke-width:2.1}
+#bnav button.fab.on .bi{box-shadow:0 10px 30px rgba(217,172,63,.7),0 0 0 6px var(--bg)}
+#bnav button.fab.on .bi::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--gold);animation:ring 1.8s ease-out infinite}
+#bnav button.fab.on::after{display:none}
+#bnav button.fab.on svg.i{animation:none}
+#bnav button.fab:active .bi{transform:scale(.9)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .moregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .moregrid button{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px;font-weight:700;text-align:right}
 @media(max-width:900px){
- .layout{flex-direction:column;padding:12px 12px calc(86px + env(safe-area-inset-bottom))}
+ .layout{flex-direction:column;padding:12px 12px calc(112px + env(safe-area-inset-bottom))}
  .side{display:none}#bnav{display:flex}
  .topbar{padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
  .brand small{display:none}.brand .logo{width:40px;height:40px}.brand b{font-size:15px}
@@ -219,7 +245,8 @@ details.grp .gbody{padding:0 14px 12px}
  .frow .seg{margin-inline-start:0}
  input,select,textarea{font-size:16px}
  #overlay{padding:12px 8px}.modal{padding:16px;border-radius:18px}
- #toasts{left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom))}
+ #toasts{left:10px;right:10px;bottom:calc(116px + env(safe-area-inset-bottom))}
+ .btn.ico span{display:none}.btn.ico{padding:10px}
 }
 @media(max-width:700px){
  .card.tw{overflow:visible;background:none;border:0}
@@ -334,8 +361,8 @@ details.grp .gbody{padding:0 14px 12px}
   <div class="topbar">
     <div class="brand"><div class="logo"><img src="logo.jpg" alt=""></div><div><b id="centerName">إدارة سنتر مسيو رضا الخشن</b><small>لوحة تحكم المدرس</small></div></div>
     <div class="top-actions">
-      <button class="btn" onclick="openSettings()">⚙️ الإعدادات</button>
-      <button class="btn" onclick="doLogout()">خروج</button>
+      <button class="btn ico" onclick="openSettings()" aria-label="الإعدادات"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg><span>الإعدادات</span></button>
+      <button class="btn ico" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
     </div>
   </div>
   <div class="layout">
@@ -473,22 +500,48 @@ const planOf = s => (s.planId&&S.plans[s.planId])||null;
 const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'كل المراحل والصفوف');
 
 /* ---------- التنقل ---------- */
-const NAV=[['scan','📷','ماسح QR'],['students','👥','الطلاب'],['groups','🗂️','المجاميع'],['attendance','✅','الحضور والغياب'],['payments','💰','المدفوعات'],['dues','⚠️','المستحقات'],['plans','🏷️','أسعار الشهور'],['overview','📊','نظرة عامة']];
-const BNAV=[['scan','📷','المسح'],['students','👥','الطلاب'],['attendance','✅','الحضور'],['payments','💰','الدفع']];
+const ICONS={
+ scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+ check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+ wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+ alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/>',
+ chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/>',
+ sliders:'<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+ flip:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/>',
+ close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const EMO2ICON={'👥':'users','🗂️':'layers','✅':'check','💰':'wallet','⚠️':'alert','🏷️':'tag','📊':'chart','📷':'scan'};
+const bicon=e=>EMO2ICON[e]?ic(EMO2ICON[e]):e;
+const NAV=[['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['plans','tag','أسعار الشهور'],['overview','chart','نظرة عامة']];
+const BNAV=[['students','users','الطلاب'],['attendance','check','الحضور'],['scan','scan','المسح'],['payments','wallet','الدفع']];
 function renderNav(){
-  $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${n[1]}</span>${n[2]}</button>`).join('');
+  $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1])}</span>${n[2]}</button>`).join('');
   const more=!BNAV.some(n=>n[0]===S.view);
-  $('#bnav').innerHTML=BNAV.map(n=>`<button class="${S.view===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="bi">${n[1]}</span>${n[2]}</button>`).join('')+`<button class="${more?'on':''}" onclick="openMore()"><span class="bi">☰</span>المزيد</button>`;
+  $('#bnav').innerHTML=BNAV.map(n=>`<button class="${S.view===n[0]?'on':''}${n[0]==='scan'?' fab':''}" onclick="go('${n[0]}')"><span class="bi">${ic(n[1])}</span><span>${n[2]}</span></button>`).join('')+`<button class="${more?'on':''}" onclick="openMore()"><span class="bi">${ic('grid')}</span><span>المزيد</span></button>`;
 }
 function openMore(){
+  const b=(act,i,l)=>`<button onclick="${act}">${ic(i)}${l}</button>`;
   openModal(`<h3>المزيد</h3><div class="moregrid">
-    <button onclick="closeModal();go('groups')">🗂️ المجاميع</button><button onclick="closeModal();go('dues')">⚠️ المستحقات</button><button onclick="closeModal();go('plans')">🏷️ أسعار الشهور</button>
-    <button onclick="closeModal();go('overview')">📊 نظرة عامة</button><button onclick="openSettings()">⚙️ الإعدادات</button>
-    <button onclick="closeModal();doLogout()">🚪 خروج</button></div>`);
+    ${b("closeModal();go('groups')",'layers','المجاميع')}${b("closeModal();go('dues')",'alert','المستحقات')}
+    ${b("closeModal();go('plans')",'tag','أسعار الشهور')}${b("closeModal();go('overview')",'chart','نظرة عامة')}
+    ${b('openSettings()','sliders','الإعدادات')}${b('closeModal();doLogout()','logout','خروج')}</div>`);
 }
-function go(v){ if(S.view==='scan'&&v!=='scan') stopScan(); if(v==='scan') S.scan.auto=true; S.view=v; S.f={q:'',stage:'',grade:'',status:''}; render(); }
+function go(v){
+  if(S.view==='scan'&&v!=='scan') stopScan(); if(v==='scan') S.scan.auto=true;
+  S.view=v; S.f={q:'',stage:'',grade:'',status:''};
+  const m=$('#main'); m.classList.remove('anim'); render(); void m.offsetWidth; m.classList.add('anim');
+  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
+  window.scrollTo({top:0});
+}
 function banner(icon,title,sub,acts=''){
-  return `<div class="banner"><div class="t"><div class="bi">${icon}</div><div><h2>${title}</h2><p>${sub}</p></div></div><div class="acts">${acts}</div></div>`;
+  return `<div class="banner"><div class="t"><div class="bi">${bicon(icon)}</div><div><h2>${title}</h2><p>${sub}</p></div></div><div class="acts">${acts}</div></div>`;
 }
 function filterBar(showStatus){
   const st=Object.keys(STAGES);
@@ -1043,11 +1096,11 @@ function scanAfterRender(){
 }
 function renderMode(){
   const el=$('#modeseg'); if(!el) return; const m=S.scan.mode;
-  el.innerHTML=`<button class="att ${m==='att'?'on':''}" onclick="setScanMode('att')">✅ تسجيل حضور</button><button class="pay ${m==='pay'?'on':''}" onclick="setScanMode('pay')">💰 تسجيل دفع شهر</button>`;
+  el.innerHTML=`<button class="att ${m==='att'?'on':''}" onclick="setScanMode('att')">${ic('check')}تسجيل حضور</button><button class="pay ${m==='pay'?'on':''}" onclick="setScanMode('pay')">${ic('wallet')}تسجيل دفع شهر</button>`;
 }
 function renderCtl(){
   const el=$('#scanctl'); if(!el) return; const t=ymd(new Date());
-  if(S.scan.mode==='att') el.innerHTML=`<div style="font-weight:700">📅 ${dayOf(t)} — ${t}</div><div class="hint">يُسجَّل الحضور بتاريخ ويوم اليوم تلقائيًا، وكل طالب في مرحلته وصفه.</div>`;
+  if(S.scan.mode==='att') el.innerHTML=`<div style="font-weight:700;display:flex;align-items:center;gap:8px;color:var(--gold)">${ic('cal')}<span style="color:var(--text)">${dayOf(t)} — ${t}</span></div><div class="hint">يُسجَّل الحضور بتاريخ ويوم اليوم تلقائيًا، وكل طالب في مرحلته وصفه.</div>`;
   else el.innerHTML=`<select onchange="S.scan.month=this.value;renderScanList()"><option value="auto" ${S.scan.month==='auto'?'selected':''}>تلقائي: أقدم شهر غير مدفوع</option>${monthOptions().map(m=>`<option value="${m}" ${S.scan.month===m?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>
     <input type="number" min="0" inputmode="numeric" placeholder="المبلغ (فارغ = سعر الطالب من أسعار الشهور)" value="${esc(S.scan.amount)}" oninput="S.scan.amount=this.value">
     <div class="hint">${S.scan.month==='auto'?'سيُسجَّل لكل طالب أقدم شهر لم يدفعه.':'سيُسجَّل دفع '+monthLabel(S.scan.month)+' لكل طالب يتم مسحه.'}</div>`;
@@ -1057,8 +1110,8 @@ function updateCamUi(){
   const w=$('#camwrap'); if(!w) return;
   w.classList.toggle('live',scanning);
   const off=$('#camoff'); off.style.display=scanning?'none':'flex';
-  off.innerHTML=starting?'<div class="big">⏳</div><b>جاري تشغيل الكاميرا…</b>':S.scan.camErr?`<div class="big">🚫</div><b>${esc(S.scan.camErr)}</b><button class="btn gold" onclick="S.scan.auto=true;startScan()">إعادة المحاولة</button>`:'<div class="big">📷</div><b>الكاميرا متوقفة</b><button class="btn gold" onclick="S.scan.auto=true;startScan()">▶ تشغيل الكاميرا</button>';
-  $('#camctl').innerHTML=scanning?'<button onclick="flipCam()" title="تبديل الكاميرا">🔄</button><button onclick="stopScan(true)" title="إيقاف الكاميرا">✕</button>':'';
+  off.innerHTML=starting?'<div class="big">⏳</div><b>جاري تشغيل الكاميرا…</b>':S.scan.camErr?`<div class="big">🚫</div><b>${esc(S.scan.camErr)}</b><button class="btn gold" onclick="S.scan.auto=true;startScan()">إعادة المحاولة</button>`:`<div class="big">${ic('scan')}</div><b>الكاميرا متوقفة</b><button class="btn gold" onclick="S.scan.auto=true;startScan()">▶ تشغيل الكاميرا</button>`;
+  $('#camctl').innerHTML=scanning?`<button onclick="flipCam()" title="تبديل الكاميرا">${ic('flip')}</button><button onclick="stopScan(true)" title="إيقاف الكاميرا">${ic('close')}</button>`:'';
 }
 async function startScan(){
   if(scanning||starting||!$('#reader')) return;
@@ -1096,7 +1149,7 @@ function showResult(type,s,msg,extra,rows,undo){
 }
 function renderResult(){
   const el=$('#scanres'); if(!el) return; const r=S.scan.res;
-  if(!r){ el.className='scanres idle'; el.innerHTML='<span class="big">📷</span><b>وجّه الكاميرا نحو كود الطالب</b><div style="font-size:13px;margin-top:4px">سيظهر هنا اسم الطالب ومرحلته ونتيجة التسجيل</div>'; return; }
+  if(!r){ el.className='scanres idle'; el.innerHTML=`<span class="big">${ic('scan')}</span><b>وجّه الكاميرا نحو كود الطالب</b><div style="font-size:13px;margin-top:4px">سيظهر هنا اسم الطالب ومرحلته ونتيجة التسجيل</div>`; return; }
   const s=r.sid&&S.students.find(x=>x.id===r.sid); el.className='scanres '+r.type;
   el.innerHTML=(s?`<div class="rtop"><div class="av ${stCls(s)}">${esc((s.name||'?').trim().charAt(0))}</div><div style="min-width:0"><div class="rname">${esc(s.name)}</div><div><span class="tag ${stCls(s)}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span> <span class="tag" dir="ltr">#${esc(s.code)}</span></div></div></div>`:'')
     +`<div class="rmsg">${r.msg}</div>${r.extra?`<div style="color:var(--muted);font-size:13px;margin-top:4px">${r.extra}</div>`:''}`
