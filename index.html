@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0a08">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0a08;--panel:#14120e;--panel2:#1b1812;--line:#2b2518;--gold:#d9ac3f;--gold2:#a8801f;--text:#f4efe3;--muted:#9a917c;--green:#34c77b;--red:#ef5a5a;--amber:#f0b429;--blue:#5aa9ef}
@@ -428,6 +429,30 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
  .cs-d{min-height:42px}
  .frow .csb{width:100%}
 }
+/* ===== الوضع النهاري ===== */
+:root[data-theme=light]{--bg:#f3efe4;--panel:#ffffff;--panel2:#f7f2e5;--line:#e2d9c3;--gold:#a37700;--gold2:#8a6508;--text:#1d1a12;--muted:#6b6450;--green:#12975a;--red:#d23c3c;--amber:#b7791f;--blue:#2b78c8;color-scheme:light}
+:root[data-theme=light] .srow,:root[data-theme=light] .scard{background:var(--panel)}
+:root[data-theme=light] .srow:hover,:root[data-theme=light] .scard:hover{box-shadow:0 10px 26px rgba(90,70,20,.14)}
+:root[data-theme=light] #bnav{background:rgba(255,255,255,.92);border-color:rgba(163,119,0,.28);box-shadow:0 12px 30px rgba(90,70,20,.22),inset 0 1px 0 #fff}
+:root[data-theme=light] #bnav button{color:#7d7360}
+:root[data-theme=light] #bnav button.on{color:var(--gold)}
+:root[data-theme=light] #bnav button.on .bi{color:#8a6508;background:linear-gradient(135deg,rgba(217,172,63,.35),rgba(217,172,63,.12))}
+:root[data-theme=light] .warn{background:#fff4d6;color:#7a5600}
+:root[data-theme=light] .cnt{background:rgba(0,0,0,.08)}
+:root[data-theme=light] #overlay{background:rgba(40,32,12,.5)}
+:root[data-theme=light] .cs-back{background:rgba(40,32,12,.4)}
+:root[data-theme=light] .cs-pop{box-shadow:0 20px 50px rgba(90,70,20,.28)}
+:root[data-theme=light] .cs-m.sel,:root[data-theme=light] .cs-d.sel,:root[data-theme=light] .cs-foot button.g{color:#fff}
+:root[data-theme=light] .brand .logo{color:#fff}
+:root[data-theme=light] .topbar{box-shadow:0 1px 0 var(--line)}
+:root[data-theme=light] .banner{box-shadow:0 10px 26px rgba(138,101,8,.22)}
+:root[data-theme=light] .toast{box-shadow:0 8px 24px rgba(90,70,20,.2)}
+:root[data-theme=light] .side{box-shadow:0 6px 20px rgba(90,70,20,.07)}
+.theming,.theming *{transition:background-color .35s,color .35s,border-color .35s!important}
+#themeBtn svg.i{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#themeBtn:hover svg.i{transform:rotate(25deg) scale(1.12)}
+@media(min-width:901px){.side{display:flex;flex-direction:column}}
+.sdiv{height:1px;background:var(--line);margin:10px 6px 8px}
 </style>
 </head>
 <body>
@@ -450,7 +475,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
   <div class="topbar">
     <div class="brand"><div class="logo"><img src="logo.jpg" alt=""></div><div><b id="centerName">إدارة سنتر مسيو رضا الخشن</b><small>لوحة تحكم المدرس</small></div></div>
     <div class="top-actions">
-      <button class="btn ico" onclick="openSettings()" aria-label="الإعدادات"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg><span>الإعدادات</span></button>
+      <button class="btn ico" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
       <button class="btn ico" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
     </div>
   </div>
@@ -593,6 +618,8 @@ const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'
 
 /* ---------- التنقل ---------- */
 const ICONS={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
@@ -620,7 +647,7 @@ const bicon=e=>EMO2ICON[e]?ic(EMO2ICON[e]):e;
 const NAV=[['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['plans','tag','أسعار الشهور'],['overview','chart','نظرة عامة']];
 const BNAV=[['students','users','الطلاب'],['attendance','check','الحضور'],['scan','scan','المسح'],['payments','wallet','الدفع']];
 function renderNav(){
-  $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1])}</span>${n[2]}</button>`).join('');
+  $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1])}</span>${n[2]}</button>`).join('')+`<div class="sdiv"></div><button class="nav" onclick="openSettings()"><span class="ic">${ic('sliders')}</span>الإعدادات</button>`;
   const more=!BNAV.some(n=>n[0]===S.view);
   $('#bnav').innerHTML=BNAV.map(n=>`<button class="${S.view===n[0]?'on':''}${n[0]==='scan'?' fab':''}" onclick="go('${n[0]}')"><span class="bi">${ic(n[1])}</span><span>${n[2]}</span></button>`).join('')+`<button class="${more?'on':''}" onclick="openMore()"><span class="bi">${ic('grid')}</span><span>المزيد</span></button>`;
 }
@@ -629,7 +656,7 @@ function openMore(){
   openModal(`<h3>المزيد</h3><div class="moregrid">
     ${b("closeModal();go('groups')",'layers','المجاميع')}${b("closeModal();go('dues')",'alert','المستحقات')}
     ${b("closeModal();go('plans')",'tag','أسعار الشهور')}${b("closeModal();go('overview')",'chart','نظرة عامة')}
-    ${b('openSettings()','sliders','الإعدادات')}${b('closeModal();doLogout()','logout','خروج')}</div>`);
+    ${b('closeModal();doLogout()','logout','خروج')}${b('openSettings()','sliders','الإعدادات')}</div>`);
 }
 function go(v){
   if(S.view==='scan'&&v!=='scan') stopScan(); if(v==='scan') S.scan.auto=true;
@@ -1555,6 +1582,17 @@ function enhDate(inp){
   new MutationObserver(()=>{ if(q)return; q=true; queueMicrotask(()=>{ q=false; run(); }); }).observe(document.body,{childList:true,subtree:true});
   run();
 })();
+
+/* ---------- الوضع النهاري / الليلي ---------- */
+function applyTheme(t,save){
+  const r=document.documentElement; r.dataset.theme=t;
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t==='light'?'#f3efe4':'#0b0a08';
+  const b=document.getElementById('themeBtn');
+  if(b){ b.innerHTML=ic(t==='light'?'moon':'sun')+'<span>'+(t==='light'?'ليلي':'نهاري')+'</span>'; b.setAttribute('aria-label',t==='light'?'التبديل إلى الوضع الليلي':'التبديل إلى الوضع النهاري'); b.title=b.getAttribute('aria-label'); }
+  if(save){ try{ localStorage.setItem('theme',t); }catch(e){} }
+}
+function toggleTheme(){ const r=document.documentElement; r.classList.add('theming'); applyTheme(r.dataset.theme==='light'?'dark':'light',true); setTimeout(()=>r.classList.remove('theming'),450); }
+applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
