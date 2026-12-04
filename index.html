@@ -198,6 +198,8 @@ details.grp summary{padding:12px 14px;cursor:pointer;display:flex;justify-conten
 details.grp summary::-webkit-details-marker{display:none}
 details.grp .gbody{padding:0 14px 12px}
 .pend{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.9}
+.stiles.pay{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stile .acc{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7}.stile .acc b{color:var(--green)}
 #bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(20,18,14,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:2px}
 #bnav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);padding:6px 2px;border-radius:14px}
 #bnav button .bi{font-size:21px;width:46px;height:30px;display:grid;place-items:center;border-radius:15px}
@@ -421,7 +423,7 @@ function makeQR(el,text,size=170){ el.innerHTML=''; new QRCode(el,{text,width:si
 const qrText = s => `${s.code}|${s.name}|${s.grade||''}`;
 
 /* ---------- الحالة ---------- */
-const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards',group:true,layout:(window.innerWidth<700?'grid':'table'),sort:'grade'}, settings:{defaultFee:200, centerName:'إدارة سنتر مسيو رضا الخشن'},
+const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards',group:true,layout:(window.innerWidth<700?'grid':'table'),sort:'grade'}, settings:{centerName:'إدارة سنتر مسيو رضا الخشن'},
   view:'scan', f:{q:'',stage:'',grade:'',status:''}, attDate:ymd(new Date()), payMonth:ym(new Date()),
   scan:{mode:'att', month:'auto', amount:'', facing:'environment', auto:true, camErr:'', res:null, last:null, busy:false, open:{}} };
 let unsubs=[];
@@ -457,7 +459,7 @@ function sorted(list){
 function filtered(list,useStatus=true){
   const {q,stage,grade,status}=S.f; const qq=q.trim().toLowerCase();
   return sorted(list.filter(s=>
-    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!S.f.group||(S.f.group==='none'?!s.groupId:s.groupId===S.f.group)) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:s.status===status)) &&
+    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!S.f.group||(S.f.group==='none'?!s.groupId:s.groupId===S.f.group)) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:status==='noprice'?(s.status==='active'&&!feeOf(s)):s.status===status)) &&
     (!qq || (s.name||'').toLowerCase().includes(qq) || (s.phone||'').includes(qq) || (s.code||'').includes(qq))));
 }
 function duesOf(s){
@@ -466,7 +468,7 @@ function duesOf(s){
   const months=monthsFrom(s.startMonth).filter(m=>!S.pays[s.id+'_'+m]);
   return {months,total:months.length*fee,fee};
 }
-const feeOf = s => { const p=s.planId&&S.plans[s.planId]; return p?(Number(p.amount)||0):(Number(s.fee)||Number(S.settings.defaultFee)||0); };
+const feeOf = s => { const p=s.planId&&S.plans[s.planId]; return p?(Number(p.amount)||0):(Number(s.fee)||0); };
 const planOf = s => (s.planId&&S.plans[s.planId])||null;
 const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'كل المراحل والصفوف');
 
@@ -530,7 +532,8 @@ function studentsBar(){
       ${chip(!S.f.status,"setF('status','')",'الكل',scoped.length)}
       ${chip(S.f.status==='active',"setF('status','active')",'نشط',scoped.filter(s=>s.status==='active').length)}
       ${chip(S.f.status==='stopped',"setF('status','stopped')",'موقوف',scoped.filter(s=>s.status==='stopped').length)}
-      ${chip(S.f.status==='owing',"setF('status','owing')",'عليه مستحقات',scoped.filter(s=>duesOf(s).months.length).length)}</div>
+      ${chip(S.f.status==='owing',"setF('status','owing')",'عليه مستحقات',scoped.filter(s=>duesOf(s).months.length).length)}
+      ${chip(S.f.status==='noprice',"setF('status','noprice')",'بدون سعر',scoped.filter(s=>s.status==='active'&&!feeOf(s)).length)}</div>
     <div class="frow"><span class="fl">المرحلة</span>
       ${chip(!S.f.stage,"setF('stage','')",'كل المراحل',all.length)}
       ${st.map(x=>chip(S.f.stage===x,`setF('stage','${x}')`,x,all.filter(s=>s.stage===x).length)).join('')}</div>
@@ -546,7 +549,7 @@ function stuRow(s,cnt,last){
   return `<tr><td><div class="who"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
     <td dir="ltr" style="text-align:right">${esc(s.phone||'-')}<br><small style="color:var(--muted)">${s.parentPhone?'ولي الأمر: '+esc(s.parentPhone):''}</small></td>
     <td><span class="tag ${c}">${esc(s.stage)}</span><br><small style="color:var(--muted)">${esc(s.grade)}</small>${gLine(s)}</td>
-    <td><b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'السعر الافتراضي'}</small></td>
+    <td>${feeOf(s)?`<b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'بدون خطة'}</small>`:'<span class="badge b-amber">بدون سعر</span>'}</td>
     <td><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></td>
     <td>${cnt[s.id]||0} يوم<br><small style="color:var(--muted)">${last[s.id]?'آخر حضور: '+last[s.id]:'لم يحضر بعد'}</small></td>
     <td>${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:(s.status==='active'?'<span class="badge b-green">مسدد</span>':'—')}</td>
@@ -562,7 +565,7 @@ function stuCard(s,cnt,last){
     <div class="rw"><span>واتساب</span><b dir="ltr">${esc(s.phone||'-')}</b></div>
     <div class="rw"><span>المجموعة</span><b>${groupOf(s)?esc(groupOf(s).name):(s.groupName?esc(s.groupName):'—')}</b></div>
     ${groupOf(s)?`<div class="rw"><span>الموعد</span><b>${esc((groupOf(s).days||[]).map(shortDay).join('، '))} • ${esc(groupTime(groupOf(s)))}</b></div>`:''}
-    <div class="rw"><span>الاشتراك</span><b>${money(feeOf(s))}${p?' • '+esc(p.name):''}</b></div>
+    <div class="rw"><span>الاشتراك</span><b>${feeOf(s)?money(feeOf(s)):'بدون سعر'}${p?' • '+esc(p.name):''}</b></div>
     <div class="rw"><span>حضور الشهر</span><b>${cnt[s.id]||0} يوم</b></div>
     <div class="rw"><span>المستحق</span>${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:'<span class="badge b-green">مسدد</span>'}</div>
     ${stuActs(s)}</div>`;
@@ -740,16 +743,17 @@ const V={
   },
   plans:{
     head:()=>banner('🏷️','أسعار الشهور','أضف أسعار الاشتراك الشهري لكل مرحلة وصف — وتظهر تلقائيًا عند إضافة أو تعديل أي طالب',
-      '<button class="btn dark" onclick="openSettings()">⚙️ السعر الافتراضي</button><button class="btn white" onclick="planForm()">＋ إضافة سعر</button>'),
+      '<button class="btn white" onclick="planForm()">＋ إضافة سعر</button>'),
     body:()=>{
       const list=Object.values(S.plans).sort((a,b)=>(stageIdx(a.stage)<0?-1:stageIdx(a.stage))-(stageIdx(b.stage)<0?-1:stageIdx(b.stage))||gradesOf(a.stage).indexOf(a.grade)-gradesOf(b.stage).indexOf(b.grade)||(a.name||'').localeCompare(b.name||'','ar'));
-      const def=`<div class="plan def"><h4>السعر الافتراضي</h4><div class="amt">${money(S.settings.defaultFee)}<small> / شهر</small></div><div style="color:var(--muted);font-size:13px">يُطبَّق على الطالب الذي لم يُحدَّد له سعر.</div><div class="acts-cell"><button class="btn sm" onclick="openSettings()">✏️ تعديل</button></div></div>`;
-      if(!list.length) return `<div class="plans">${def}</div><div class="card" style="margin-top:14px"><div class="empty">لا توجد أسعار مضافة بعد. اضغط «إضافة سعر» لتحديد أسعار الشهور لكل مرحلة وصف.</div></div>`;
-      return `<div class="plans">${list.map(p=>{const n=S.students.filter(s=>s.planId===p.id).length;return `<div class="plan"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${esc(p.name)}</h4><span class="tag ${p.stage?'s'+stageIdx(p.stage):''}">${esc(planScope(p))}</span></div>
+      const nop=S.students.filter(x=>x.status==='active'&&!feeOf(x)).length;
+      const warn=nop?`<div class="warn" style="margin-bottom:14px">⚠️ يوجد ${nop} طالب نشط بدون سعر اشتراك. افتح تعديل الطالب واختر له سعرًا من هذه القائمة.</div>`:'';
+      if(!list.length) return warn+`<div class="card"><div class="empty">لا توجد أسعار مضافة بعد. اضغط «إضافة سعر» لتحديد أسعار الشهور لكل مرحلة وصف.</div></div>`;
+      return warn+`<div class="plans">${list.map(p=>{const n=S.students.filter(s=>s.planId===p.id).length;return `<div class="plan"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${esc(p.name)}</h4><span class="tag ${p.stage?'s'+stageIdx(p.stage):''}">${esc(planScope(p))}</span></div>
         <div class="amt">${money(p.amount)}<small> / شهر</small></div>
         ${p.notes?`<div style="color:var(--muted);font-size:13px">${esc(p.notes)}</div>`:''}
         <div style="color:var(--muted);font-size:13px">👥 ${n} طالب مشترك</div>
-        <div class="acts-cell"><button class="btn sm" onclick="planForm('${p.id}')">✏️ تعديل</button><button class="btn sm red" onclick="delPlan('${p.id}')">🗑️ حذف</button></div></div>`}).join('')}${def}</div>`;
+        <div class="acts-cell"><button class="btn sm" onclick="planForm('${p.id}')">✏️ تعديل</button><button class="btn sm red" onclick="delPlan('${p.id}')">🗑️ حذف</button></div></div>`}).join('')}</div>`;
     }
   },
   groups:{
@@ -862,7 +866,7 @@ function nextCode(){ let max=1000; S.students.forEach(s=>{const n=parseInt(s.cod
 function studentForm(id){
   const s=id?S.students.find(x=>x.id===id):{stage:'',grade:'',status:'active',startMonth:ym(new Date())};
   curGroup=s.groupId||'';
-  curPlan=s.planId?s.planId:((id&&s.fee!==''&&s.fee!=null)?'__custom':'');
+  curFee=(id&&!s.planId&&Number(s.fee)>0)?Number(s.fee):0; curPlan=s.planId||(curFee?'__keep':'');
   openModal(`<h3>${id?'تعديل بيانات طالب':'إضافة طالب'}</h3><div class="fg">
     <div class="full"><label>اسم الطالب *</label><input id="fName" value="${esc(s.name)}"></div>
     <div><label>رقم واتساب الطالب</label><input id="fPhone" dir="ltr" value="${esc(s.phone)}"></div>
@@ -870,8 +874,7 @@ function studentForm(id){
     <div><label>المرحلة *</label><select id="fStage" onchange="fillGrades()"><option value="">اختر</option>${Object.keys(STAGES).map(x=>`<option ${s.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup"></select></div>
-    <div><label>سعر الاشتراك الشهري</label><select id="fPlan" onchange="planChange()"></select></div>
-    <div id="feeWrap" style="display:none"><label>السعر المخصص (جنيه)</label><input id="fFee" type="number" min="0" value="${esc(s.planId?'':s.fee)}"></div>
+    <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
     <div><label>بداية الاشتراك (شهر)</label><input id="fStart" type="month" value="${esc(s.startMonth||ym(new Date()))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
     <div><label>ملاحظات</label><input id="fNotes" value="${esc(s.notes)}"></div></div>
@@ -895,26 +898,29 @@ function fillGroups(){
   el.value=[...el.options].some(o=>o.value===keep&&!o.disabled)?keep:'';
 }
 function groupData(){ const v=$('#fGroup').value, g=v&&S.groups[v]; return g?{groupId:v,groupName:g.name}:{groupId:'',groupName:''}; }
+let curFee=0;
 function fillPlans(){
   const el=$('#fPlan'); if(!el) return;
   const keep=el.value||curPlan, st=$('#fStage').value, gr=$('#fGrade').value;
-  const ok=Object.values(S.plans).filter(p=>p.id===keep||((!p.stage||p.stage===st)&&(!p.grade||p.grade===gr)))
-    .sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
-  el.innerHTML=`<option value="">السعر الافتراضي (${money(S.settings.defaultFee)})</option>`+ok.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.amount)}</option>`).join('')+'<option value="__custom">سعر مخصص…</option>';
+  if(!gr){ el.innerHTML='<option value="">اختر المرحلة والصف أولًا</option>'; el.disabled=true; return; }
+  el.disabled=false;
+  const ok=Object.values(S.plans).filter(p=>p.id===keep||((!p.stage||p.stage===st)&&(!p.grade||p.grade===gr))).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  el.innerHTML=`<option value="">${ok.length||curFee?'اختر السعر…':'لا توجد أسعار لهذا الصف — أضفها من قسم أسعار الشهور'}</option>`
+    +ok.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.amount)}</option>`).join('')
+    +(curFee?`<option value="__keep">السعر الحالي (${money(curFee)}) — بدون خطة</option>`:'');
   el.value=[...el.options].some(o=>o.value===keep)?keep:'';
-  planChange();
+  if(!el.value&&ok.length===1) el.value=ok[0].id;
 }
-function planChange(){ const w=$('#feeWrap'); if(w) w.style.display=$('#fPlan').value==='__custom'?'block':'none'; }
 function feeData(){
   const v=$('#fPlan').value;
-  if(v==='__custom'){ const f=$('#fFee').value; if(f===''||Number(f)<0) return null; return {planId:'',fee:Number(f)}; }
+  if(v==='__keep') return {planId:'',fee:curFee};
   if(v&&S.plans[v]) return {planId:v,fee:Number(S.plans[v].amount)};
-  return {planId:'',fee:''};
+  return null;
 }
 async function saveStudent(id){
   const name=$('#fName').value.trim(), stage=$('#fStage').value, grade=$('#fGrade').value;
   if(!name||!stage||!grade){ toast('أكمل الاسم والمرحلة والصف','err'); return; }
-  const fd=feeData(); if(!fd){ toast('أدخل السعر المخصص','err'); return; }
+  const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
     ...fd,...groupData(),startMonth:$('#fStart').value||ym(new Date()),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
@@ -962,7 +968,7 @@ function openStudent(id){
       <div class="pdet">
         ${contact('واتساب الطالب',s.phone)}${contact('رقم ولي الأمر',s.parentPhone)}
         <div class="pcell full"><span>المجموعة</span>${g?`<div class="row"><b>${esc(g.name)}</b><b style="color:var(--gold)">🕒 ${esc(groupTime(g))}</b></div><div class="dchips">${WEEK.map(x=>`<span class="dchip ${(g.days||[]).includes(x)?'on':''}">${shortDay(x)}</span>`).join('')}</div>`:`<b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
-        <div class="pcell"><span>الاشتراك الشهري</span><b>${money(feeOf(s))}</b><small style="color:var(--muted)">${p?esc(p.name):'السعر الافتراضي'}</small></div>
+        <div class="pcell"><span>الاشتراك الشهري</span><b>${feeOf(s)?money(feeOf(s)):'لم يُحدَّد'}</b><small style="color:var(--muted)">${p?esc(p.name):'—'}</small></div>
         <div class="pcell"><span>بداية الاشتراك</span><b>${s.startMonth?monthLabel(s.startMonth):'—'}</b><small style="color:var(--muted)">${months.length} شهر حتى الآن</small></div>
         ${s.notes?`<div class="pcell full"><span>ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
@@ -1043,7 +1049,7 @@ function renderCtl(){
   const el=$('#scanctl'); if(!el) return; const t=ymd(new Date());
   if(S.scan.mode==='att') el.innerHTML=`<div style="font-weight:700">📅 ${dayOf(t)} — ${t}</div><div class="hint">يُسجَّل الحضور بتاريخ ويوم اليوم تلقائيًا، وكل طالب في مرحلته وصفه.</div>`;
   else el.innerHTML=`<select onchange="S.scan.month=this.value;renderScanList()"><option value="auto" ${S.scan.month==='auto'?'selected':''}>تلقائي: أقدم شهر غير مدفوع</option>${monthOptions().map(m=>`<option value="${m}" ${S.scan.month===m?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>
-    <input type="number" min="0" inputmode="numeric" placeholder="المبلغ (فارغ = سعر الطالب)" value="${esc(S.scan.amount)}" oninput="S.scan.amount=this.value">
+    <input type="number" min="0" inputmode="numeric" placeholder="المبلغ (فارغ = سعر الطالب من أسعار الشهور)" value="${esc(S.scan.amount)}" oninput="S.scan.amount=this.value">
     <div class="hint">${S.scan.month==='auto'?'سيُسجَّل لكل طالب أقدم شهر لم يدفعه.':'سيُسجَّل دفع '+monthLabel(S.scan.month)+' لكل طالب يتم مسحه.'}</div>`;
 }
 function setScanMode(m){ S.scan.mode=m; S.scan.res=null; S.scan.last=null; renderMode(); renderCtl(); renderResult(); renderScanList(); }
@@ -1133,10 +1139,11 @@ async function handleStudent(s){
       }
       const raw=S.scan.amount, amt=raw!==''?Number(raw):feeOf(s);
       if(!isFinite(amt)||amt<0){ showResult('err',s,'⛔ المبلغ غير صحيح','عدّل المبلغ ثم امسح الكود مرة أخرى.'); return; }
+      if(raw===''&&!amt){ showResult('err',s,'⛔ لا يوجد سعر لهذا الطالب','اختر له سعرًا من تعديل الطالب (أسعار الشهور) أو اكتب المبلغ يدويًا.'); return; }
       const r=await withTimeout(payMonth(s.id,m,amt),8000);
       S.scan.last={kind:'pay',id:s.id+'_'+m,sid:s.id,prev:null};
       const left=list.filter(x=>x!==m&&!S.pays[s.id+'_'+x]).length;
-      const rows=[['الشهر',monthLabel(m)],['المبلغ',money(amt)],['التاريخ',dayOf(t)+' '+t+' • '+nowTime()],['المسجَّل في',esc(s.stage)+' — '+esc(s.grade)],...grow(s),['المتبقي عليه',left?left+' شهر • '+money(left*feeOf(s)):'مسدد بالكامل']];
+      const rows=[['الشهر',monthLabel(m)],['المبلغ',money(amt)+(planOf(s)?' • '+esc(planOf(s).name):'')],['التاريخ',dayOf(t)+' '+t+' • '+nowTime()],['المسجَّل في',esc(s.stage)+' — '+esc(s.grade)],...grow(s),['المتبقي عليه',left?left+' شهر • '+money(left*feeOf(s)):'مسدد بالكامل']];
       showResult(r==='timeout'?'info':'ok',s,r==='timeout'?'📡 لا يوجد اتصال — تم الحفظ على الجهاز':'✅ تم تسجيل دفع '+monthLabel(m),r==='timeout'?'سيُرفع تلقائيًا عند عودة الإنترنت':'',rows,true);
     }
   }catch(e){ showResult('err',s,'❌ تعذر الحفظ',esc(e.code||e.message||'')); }
@@ -1159,16 +1166,20 @@ function renderScanList(){
   const done=active.filter(rec).length;
   const title=mode==='att'?'سجل حضور اليوم':'مدفوعات '+monthLabel(month);
   if(!active.length){ el.innerHTML=`<div class="slhead">${title}</div><div class="card"><div class="empty">لا يوجد طلاب نشطون</div></div>`; return; }
+  const collOf=st=>Object.values(S.pays).filter(x=>x.month===month&&x.stage===st).reduce((t,x)=>t+(+x.amount||0),0);
+  let totColl=0;
   const tiles=Object.keys(STAGES).map(st=>{ const a=active.filter(x=>x.stage===st); if(!a.length) return ''; const d=a.filter(rec).length;
+    if(mode==='pay'){ const c=collOf(st), e=a.reduce((t,x)=>t+feeOf(x),0); totColl+=c;
+      return `<div class="stile"><small>${st}</small><b dir="ltr">${d}<span style="font-size:13px;color:var(--muted)"> / ${a.length}</span></b><div class="pbar"><i style="width:${e?Math.min(100,Math.round(c*100/e)):0}%"></i></div><div class="acc">محصّل <b dir="ltr">${money(c)}</b><br>من ${money(e)}</div></div>`; }
     return `<div class="stile"><small>${st}</small><b dir="ltr">${d}<span style="font-size:13px;color:var(--muted)"> / ${a.length}</span></b><div class="pbar"><i style="width:${Math.round(d*100/a.length)}%"></i></div></div>`; }).join('');
   const groups=groupList(sorted(active)).map(g=>{
     const key=g.stage+'|'+g.grade, ok=g.items.filter(rec), pend=g.items.filter(x=>!rec(x));
     ok.sort((a,b)=>String((rec(b)||{}).createdAt||0).localeCompare(String((rec(a)||{}).createdAt||0),undefined,{numeric:true}));
-    return `<details class="grp" ${S.scan.open[key]?'open':''} ontoggle="S.scan.open['${esc(key)}']=this.open"><summary><span>${esc(g.stage)} — ${esc(g.grade)}</span><span class="badge ${ok.length===g.items.length?'b-green':'b-amber'}"><bdi dir="ltr">${ok.length} / ${g.items.length}</bdi></span></summary><div class="gbody">
+    return `<details class="grp" ${S.scan.open[key]?'open':''} ontoggle="S.scan.open['${esc(key)}']=this.open"><summary><span>${esc(g.stage)} — ${esc(g.grade)}</span><span style="display:flex;gap:8px;align-items:center">${mode==='pay'?`<small style="color:var(--muted)">${money(ok.reduce((t,x)=>t+(+(rec(x)||{}).amount||0),0))}</small>`:''}<span class="badge ${ok.length===g.items.length?'b-green':'b-amber'}"><bdi dir="ltr">${ok.length} / ${g.items.length}</bdi></span></span></summary><div class="gbody">
       ${ok.map(x=>{const r=rec(x);return `<div class="line"><span>${esc(x.name)}</span><small style="color:var(--muted)">${mode==='att'?esc(r.time||''):money(r.amount)+' • '+esc(r.date||'')}</small></div>`}).join('')||'<div style="color:var(--muted);font-size:13px;padding:6px 0">لم يُسجَّل أحد بعد</div>'}
       ${pend.length?`<div class="pend"><b>${mode==='att'?'لم يحضر بعد':'لم يدفع'} (${pend.length}):</b> ${pend.slice(0,15).map(x=>esc(x.name)).join('، ')}${pend.length>15?' …':''}</div>`:''}</div></details>`;
   }).join('');
-  el.innerHTML=`<div class="slhead"><span>${title}</span><small>${done} من ${active.length}</small></div><div class="stiles">${tiles}</div>${groups}`;
+  el.innerHTML=`<div class="slhead"><span>${title}</span><small>${done} من ${active.length}${mode==='pay'?' • إجمالي المحصّل '+money(totColl):''}</small></div><div class="stiles ${mode==='pay'?'pay':''}">${tiles}</div>${groups}`;
 }
 
 /* ---------- الإعدادات ---------- */
@@ -1177,9 +1188,8 @@ function openSettings(){
   const c=backupCounts(), lb=S.settings.lastBackupAt;
   const age=lb?Math.floor((Date.now()-lb)/86400000):null;
   openModal(`<h3>⚙️ الإعدادات</h3>
-    <div class="setsec"><h5>🏫 إعدادات عامة</h5><div class="sub">اسم السنتر يظهر في اللوحة وكروت الطباعة، والسعر الافتراضي يُطبَّق على الطالب الذي لم يُحدَّد له سعر.</div>
-      <div class="fg"><div class="full"><label>اسم السنتر</label><input id="sName" value="${esc(S.settings.centerName)}"></div>
-      <div class="full"><label>السعر الشهري الافتراضي (جنيه)</label><input id="sFee" type="number" min="0" value="${esc(S.settings.defaultFee)}"></div></div>
+    <div class="setsec"><h5>🏫 إعدادات عامة</h5><div class="sub">اسم السنتر يظهر في اللوحة وكروت الطباعة. أسعار الاشتراك تُحدَّد من قسم «أسعار الشهور».</div>
+      <div class="fg"><div class="full"><label>اسم السنتر</label><input id="sName" value="${esc(S.settings.centerName)}"></div></div>
       <div class="mfoot"><button class="btn gold" onclick="saveSettings()">حفظ الإعدادات</button></div></div>
     <div class="setsec"><h5>🔐 تغيير الرقم السري</h5><div class="sub">أدخل الرقم الحالي ثم الرقم الجديد (أرقام فقط). يُفضَّل 6 أرقام أو أكثر.</div>
       <div class="fg"><div class="full"><label>الرقم السري الحالي</label><input id="pinCur" type="password" inputmode="numeric" autocomplete="off" dir="ltr"></div>
@@ -1267,7 +1277,7 @@ function printReport(){
   setTimeout(()=>window.print(),300);
 }
 async function saveSettings(){
-  const data={centerName:$('#sName').value.trim()||'إدارة سنتر مسيو رضا الخشن',defaultFee:Number($('#sFee').value)||0};
+  const data={centerName:$('#sName').value.trim()||'إدارة سنتر مسيو رضا الخشن'};
   try{ await db.collection('settings').doc('main').set(data,{merge:true}); closeModal(); toast('تم الحفظ','ok'); }catch(e){ toast('تعذر الحفظ','err'); }
 }
 
