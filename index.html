@@ -283,7 +283,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .wempty{color:#5f584a;text-align:center;padding:10px 0}
 @media(max-width:900px){.week{grid-template-columns:1fr}.ggrid{grid-template-columns:1fr}}
 .modal.wide{max-width:840px}
-.phero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border-radius:22px;background:linear-gradient(120deg,rgba(201,160,58,.38),rgba(110,84,19,.12) 75%);border:1px solid #8a6a1c;margin-bottom:16px}
+.phero{display:block;position:relative;overflow:hidden;padding:18px;border-radius:22px;background:linear-gradient(120deg,rgba(201,160,58,.38),rgba(110,84,19,.12) 75%);border:1px solid #8a6a1c;margin-bottom:16px}
 .phero .av{width:72px;height:72px;font-size:32px;border:3px solid rgba(255,255,255,.18)}
 .phero h3{margin:0 0 8px;color:var(--text);font-size:22px;line-height:1.4}
 .phero .tags{display:flex;gap:6px;flex-wrap:wrap}
@@ -315,7 +315,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .alist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:4px 14px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:8px;background:var(--muted)}
 .dot.g{background:var(--green)}.dot.r{background:var(--red)}
-@media(max-width:700px){.pgrid,.pdet{grid-template-columns:1fr}.pacts{margin-inline-start:0;width:100%}.phero h3{font-size:19px}}
+@media(max-width:700px){.pgrid,.pdet{grid-template-columns:1fr}.pacts{margin-inline-start:0}.ph-top .pacts{flex-wrap:nowrap;gap:4px}.ph-top .pacts .ib{width:34px;height:34px}.ph-top{gap:10px}.av-ring{width:68px;height:68px}.av-ring .av{width:62px;height:62px}.phero h3{font-size:17px}.ptags .tag,.ptags .badge{font-size:12px;padding:4px 9px}}
 .setsec{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .setsec h5{font-size:16px;color:var(--gold);margin-bottom:4px}
 .setsec .sub{color:var(--muted);font-size:12px;margin-bottom:12px;line-height:1.8}
@@ -504,6 +504,36 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .wopt.on .wr::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
 .wopt.rs b{color:var(--red)}
 .btn.red:disabled{opacity:.4;cursor:not-allowed}
+.phero::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.10) 50%,transparent 70%);transform:translateX(-120%);animation:phshine 5s ease-in-out infinite;pointer-events:none}
+.ph-top{display:flex;align-items:center;gap:14px;position:relative}
+.ph-name{flex:1;min-width:0}
+.ph-name h3{margin:0 0 4px}.ph-name small{color:var(--muted);font-size:13px}
+.av-ring{position:relative;flex:none;width:80px;height:80px;display:grid;place-items:center}
+.av-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--gold),#fff1bf,transparent 60%,var(--gold));animation:lgspin 4s linear infinite}
+.av-ring .av{position:relative;width:72px;height:72px;border:3px solid var(--panel)}
+.pdot{position:absolute;bottom:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);border:3px solid var(--panel)}
+.pdot.on{background:var(--green);box-shadow:0 0 0 0 rgba(52,199,123,.6);animation:pdpulse 2s infinite}
+.ptags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;position:relative}
+.badge.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);animation:pdpulse 2s infinite}
+.pa{animation:pfade .55s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.pcell,.pst,.pqr{transition:transform .2s,border-color .2s,box-shadow .2s}
+.pcell:hover,.pst:hover{transform:translateY(-3px);border-color:var(--gold2);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.pqr{border-color:color-mix(in srgb,var(--gold) 40%,var(--line));box-shadow:0 0 0 0 rgba(217,172,63,.0),inset 0 0 30px rgba(217,172,63,.05);animation:pfade .55s both,pqglow 3.5s ease-in-out .6s infinite}
+.pcell>span{display:flex;align-items:center;gap:6px}
+.pcell>span svg.i{width:15px;height:15px;color:var(--gold);flex:none}
+.pst{position:relative;overflow:hidden;padding-top:14px}
+.pst i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 6px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}
+.pst.green i{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.pst.red i{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.pst i svg.i{width:16px;height:16px}
+.pst::after{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);animation:pbar .8s .3s forwards}
+.pst.green::after{background:linear-gradient(90deg,transparent,var(--green),transparent)}.pst.red::after{background:linear-gradient(90deg,transparent,var(--red),transparent)}
+@keyframes pfade{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes phshine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes pdpulse{0%{box-shadow:0 0 0 0 rgba(52,199,123,.55)}70%{box-shadow:0 0 0 9px rgba(52,199,123,0)}100%{box-shadow:0 0 0 0 rgba(52,199,123,0)}}
+@keyframes pqglow{0%,100%{box-shadow:0 0 0 0 rgba(217,172,63,0),inset 0 0 30px rgba(217,172,63,.05)}50%{box-shadow:0 0 28px 2px rgba(217,172,63,.22),inset 0 0 30px rgba(217,172,63,.08)}}
+@keyframes pbar{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.pa,.pqr,.phero::before,.av-ring::before,.pdot,.badge.live::before,.pst::after{animation:none!important}.pst::after{transform:none}}
 </style>
 </head>
 <body>
@@ -1206,25 +1236,34 @@ function openStudent(id,tab){
   const pc=att.filter(a=>a.status==='present').length, ac=att.length-pc, pcm=att.filter(a=>a.status==='present'&&a.date.startsWith(mNow)).length;
   const months=monthsFrom(s.startMonth), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
   const tel=v=>String(v||'').replace(/[^\d+]/g,'');
-  const contact=(label,v)=>`<div class="pcell"><span>${label}</span><div class="row"><b dir="ltr">${esc(v||'—')}</b>${v?`<span style="display:flex;gap:5px"><button class="ib" title="واتساب" onclick="wa('${esc(v)}','')">${ic('msg')}</button><a class="ib" title="اتصال" href="tel:${esc(tel(v))}">${ic('phone')}</a></span>`:''}</div></div>`;
-  openModal(`<div class="phero"><div class="av ${c}">${avIn(s)}</div>
-      <div style="min-width:0;flex:1"><h3>${esc(s.name)}</h3><div class="tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div></div>
+  const contact=(label,v,ico)=>`<div class="pcell pa"><span>${ic(ico)}${label}</span><div class="row"><b dir="ltr">${esc(v||'—')}</b>${v?`<span style="display:flex;gap:5px"><button class="ib" title="واتساب" onclick="wa('${esc(v)}','')">${ic('msg')}</button><a class="ib" title="اتصال" href="tel:${esc(tel(v))}">${ic('phone')}</a></span>`:''}</div></div>`;
+  const act=s.status==='active', gn=g?g.name:s.groupName;
+  openModal(`<div class="phero"><div class="ph-top"><div class="av-ring"><div class="av ${c}">${avIn(s)}</div><i class="pdot ${act?'on':''}"></i></div>
+      <div class="ph-name"><h3>${esc(s.name)}</h3><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>
       <div class="pacts"><button class="ib" title="تعديل" onclick="studentForm('${id}')">${ic('edit')}</button><button class="ib danger" title="حذف" onclick="delStudent('${id}')">${ic('trash')}</button><button class="ib" title="إغلاق" onclick="closeModal()">${ic('close')}</button></div></div>
+      <div class="ptags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span><span class="badge ${act?'b-green live':'b-gray'}">${act?'نشط':'موقوف'}</span>${gn?`<span class="tag grp">${esc(gn)}</span>`:''}</div></div>
     <div class="pgrid">
-      <div class="pqr"><div class="qrbox" id="qrHolder"></div><b dir="ltr">#${esc(s.code)}</b><small>كود الطالب لتسجيل الحضور والدفع بالكاميرا</small>
+      <div class="pqr pa"><div class="qrbox" id="qrHolder"></div><b dir="ltr">#${esc(s.code)}</b><small>كود الطالب لتسجيل الحضور والدفع بالكاميرا</small>
         <div class="acts-cell" style="justify-content:center"><button class="btn sm" onclick="downloadQR()">⬇️ تحميل</button><button class="btn sm" onclick="printCards([S.students.find(x=>x.id==='${id}')])">🖨️ طباعة الكارت</button></div></div>
       <div class="pdet">
-        ${contact('واتساب الطالب',s.phone)}${contact('رقم ولي الأمر',s.parentPhone)}
-        <div class="pcell full"><span>المجموعة</span>${g?`<div class="row"><b>${esc(g.name)}</b><b style="color:var(--gold)">🕒 ${esc(groupTime(g))}</b></div><div class="dchips">${WEEK.map(x=>`<span class="dchip ${(g.days||[]).includes(x)?'on':''}">${shortDay(x)}</span>`).join('')}</div>`:`<b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
-        <div class="pcell"><span>الاشتراك الشهري</span><b>${feeOf(s)?money(feeOf(s)):'لم يُحدَّد'}</b><small style="color:var(--muted)">${p?esc(p.name):'—'}</small></div>
-        <div class="pcell"><span>بداية الاشتراك</span><b>${s.startMonth?monthLabel(s.startMonth):'—'}</b><small style="color:var(--muted)">${months.length} شهر حتى الآن</small></div>
-        ${s.notes?`<div class="pcell full"><span>ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
+        ${contact('واتساب الطالب',s.phone,'msg')}${contact('رقم ولي الأمر',s.parentPhone,'users')}
+        <div class="pcell full pa"><span>${ic('layers')}المجموعة</span>${g?`<div class="row"><b>${esc(g.name)}</b><b style="color:var(--gold)">🕒 ${esc(groupTime(g))}</b></div><div class="dchips">${WEEK.map(x=>`<span class="dchip ${(g.days||[]).includes(x)?'on':''}">${shortDay(x)}</span>`).join('')}</div>`:`<b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
+        <div class="pcell pa"><span>${ic('wallet')}الاشتراك الشهري</span><b>${feeOf(s)?money(feeOf(s)):'لم يُحدَّد'}</b><small style="color:var(--muted)">${p?esc(p.name):'—'}</small></div>
+        <div class="pcell pa"><span>${ic('cal')}بداية الاشتراك</span><b>${s.startMonth?monthLabel(s.startMonth):'—'}</b><small style="color:var(--muted)">${months.length} شهر حتى الآن</small></div>
+        ${s.notes?`<div class="pcell full pa"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
-    <div class="pstats"><div class="pst green"><b>${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst"><b>${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''}"><b>${ac}</b><small>غياب</small></div>
-      <div class="pst"><b dir="ltr">${paidN} / ${months.length}</b><small>شهور مدفوعة</small></div><div class="pst ${d.total?'red':'green'}"><b>${money(d.total)}</b><small>${d.months.length?d.months.length+' شهر مستحق':'لا مستحقات'}</small></div></div>
+    <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
+      <div class="pst pa"><i>${ic('wallet')}</i><b dir="ltr">${paidN} / ${months.length}</b><small>شهور مدفوعة</small></div><div class="pst ${d.total?'red':'green'} pa"><i>${ic('alert')}</i><b data-n="${d.total}" data-money="1">${money(d.total)}</b><small>${d.months.length?d.months.length+' شهر مستحق':'لا مستحقات'}</small></div></div>
     <div class="ptabs"><button data-t="months" class="${S.ui.ptab==='months'?'on':''}" onclick="setPTab('months','${id}')">💰 الشهور والمدفوعات</button><button data-t="att" class="${S.ui.ptab==='att'?'on':''}" onclick="setPTab('att','${id}')">✅ سجل الحضور</button></div>
     <div id="ptabbody">${ptabHtml(id)}</div>`,true);
   makeQR($('#qrHolder'),qrText(s),170);
+  document.querySelectorAll('.modal .pa').forEach((el,i)=>el.style.setProperty('--i',i));
+  countUp(document.querySelectorAll('.modal .pst b[data-n]'));
+}
+function countUp(list){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  list.forEach(el=>{ const n=+el.dataset.n, money=!!el.dataset.money; if(!n) return; const t0=performance.now(), D=900;
+    const f=t=>{ const k=Math.min(1,(t-t0)/D), v=Math.round(n*(1-Math.pow(1-k,3))); el.textContent=money?v.toLocaleString('en-US')+' ج':v; if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
 }
 function downloadQR(){
   const c=$('#qrHolder canvas'); if(!c) return; const a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='qr.png'; a.click();
