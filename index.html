@@ -467,14 +467,39 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .sinfo{display:inline-grid;place-items:center;width:28px;height:28px;margin-inline-start:8px;vertical-align:middle;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--gold);transition:.15s}
 .sinfo svg.i{width:16px;height:16px}
 .sinfo:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg));transform:translateY(-1px)}
+/* ===== شاشة الدخول المتحركة ===== */
+#loginScreen{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(217,172,63,.16),transparent 70%),radial-gradient(ellipse 50% 40% at 85% 100%,rgba(120,80,200,.10),transparent 70%),var(--bg)}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#loginScreen .login-box{position:relative;z-index:1;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:color-mix(in srgb,var(--gold) 35%,var(--line));box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(217,172,63,.12);animation:lgin .9s cubic-bezier(.2,.9,.3,1) both}
+#loginScreen .login-box h1{background:linear-gradient(100deg,var(--gold) 20%,#fff1bf 45%,var(--gold) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lgshim 4.5s linear infinite}
+.lg-wrap{position:relative;width:112px;height:112px;margin:0 auto 18px;animation:lgfloat 4.2s ease-in-out infinite}
+.lg-wrap::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 25%,var(--gold) 48%,#fff3c4 58%,transparent 72%);animation:lgspin 2.8s linear infinite}
+.lg-wrap::after{content:"";position:absolute;inset:-12px;border-radius:50%;box-shadow:0 0 38px 8px rgba(217,172,63,.38);animation:lgpulse 2.6s ease-in-out infinite;pointer-events:none}
+.lg-wrap .login-logo{position:relative;z-index:1;width:112px;height:112px;margin:0;border:4px solid var(--panel)}
+.lg-shine{position:absolute;inset:0;z-index:2;border-radius:50%;overflow:hidden;pointer-events:none}
+.lg-shine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:lgsweep 3.6s ease-in-out infinite}
+.lg-orb{position:absolute;inset:-18px;z-index:3;border-radius:50%;pointer-events:none;animation:lgspin 6s linear infinite}
+.lg-orb::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 10px 3px var(--gold),0 0 20px 6px rgba(217,172,63,.5)}
+.lg-orb.o2{inset:-26px;animation-duration:9s;animation-direction:reverse}
+.lg-orb.o2::before{width:5px;height:5px;top:auto;bottom:0;margin-left:-2.5px}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+@keyframes lgfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes lgpulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes lgsweep{0%,55%{left:-60%}100%{left:130%}}
+@keyframes lgin{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lgshim{to{background-position:-220% 0}}
+:root[data-theme=light] #loginScreen{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(217,172,63,.28),transparent 70%),var(--bg)}
+:root[data-theme=light] #loginScreen .login-box{box-shadow:0 24px 60px rgba(90,70,20,.18)}
+@media(prefers-reduced-motion:reduce){.lg-wrap,.lg-wrap::before,.lg-wrap::after,.lg-orb,.lg-shine::before,#loginScreen .login-box h1,#loginScreen .login-box{animation:none!important}}
 </style>
 </head>
 <body>
 
 <!-- تسجيل الدخول -->
 <div id="loginScreen">
+  <canvas id="stars" aria-hidden="true"></canvas>
   <div class="login-box">
-    <img class="login-logo" src="logo.jpg" alt="مسيو رضا الخشن"><h1>إدارة سنتر مسيو رضا الخشن</h1>
+    <div class="lg-wrap"><i class="lg-orb o1"></i><i class="lg-orb o2"></i><img class="login-logo" src="logo.jpg" alt="مسيو رضا الخشن"><span class="lg-shine"></span></div><h1>إدارة سنتر مسيو رضا الخشن</h1>
     <p>أدخل الرقم السري للدخول إلى لوحة التحكم</p>
     <div id="cfgWarn" class="warn" style="display:none">لم يتم ربط Firebase بعد. افتح ملف index.html وعدّل بيانات <b>firebaseConfig</b> في بداية السكريبت ببيانات مشروعك.</div>
     <div style="display:flex;flex-direction:column;gap:12px">
@@ -587,8 +612,8 @@ const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards'
 let unsubs=[];
 
 /* ---------- الدخول ---------- */
-function showLogin(){ $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; }
-function showApp(){ $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
+function showLogin(){ $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
+function showApp(){ Stars.stop(); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
 async function doLogin(){
   if(!CONFIGURED){ toast('اربط Firebase أولاً','err'); return; }
   const pin=$('#lPass').value.trim();
@@ -1617,6 +1642,54 @@ function applyTheme(t,save){
 }
 function toggleTheme(){ const r=document.documentElement; r.classList.add('theming'); applyTheme(r.dataset.theme==='light'?'dark':'light',true); setTimeout(()=>r.classList.remove('theming'),450); }
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
+
+/* ---------- نجوم متحركة لشاشة الدخول ---------- */
+const Stars=(()=>{
+  let cv,cx,st=[],raf=0,w=0,h=0,dpr=1,shoot=null,nextShoot=0,on=false;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size(){
+    dpr=Math.min(devicePixelRatio||1,2); w=cv.clientWidth; h=cv.clientHeight; if(!w||!h) return;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.min(Math.round(w*h/7000),260);
+    st=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.35,p:Math.random()*6.283,s:Math.random()*1.6+.5,vy:Math.random()*.1+.015,big:Math.random()<.14,gold:Math.random()<.6}));
+  }
+  function draw(t){
+    cx.clearRect(0,0,w,h);
+    const light=document.documentElement.dataset.theme==='light';
+    for(const q of st){
+      const a=.2+.8*(.5+.5*Math.sin(t*.0012*q.s+q.p));
+      const col=light?'163,119,0':(q.gold?'255,228,150':'255,255,255');
+      const al=light?a*.7:a;
+      if(!still){ q.y-=q.vy; if(q.y<-6){ q.y=h+6; q.x=Math.random()*w; } }
+      cx.fillStyle='rgba('+col+','+al.toFixed(3)+')';
+      cx.beginPath(); cx.arc(q.x,q.y,q.r*(.8+.4*a),0,6.283); cx.fill();
+      if(q.big){
+        const L=q.r*7*a;
+        const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,L*.9); g.addColorStop(0,'rgba('+col+','+(al*.55).toFixed(3)+')'); g.addColorStop(1,'rgba('+col+',0)');
+        cx.fillStyle=g; cx.beginPath(); cx.arc(q.x,q.y,L*.9,0,6.283); cx.fill();
+        cx.strokeStyle='rgba('+col+','+(al*.85).toFixed(3)+')'; cx.lineWidth=.8; cx.beginPath();
+        cx.moveTo(q.x-L,q.y); cx.lineTo(q.x+L,q.y); cx.moveTo(q.x,q.y-L); cx.lineTo(q.x,q.y+L); cx.stroke();
+      }
+    }
+    if(!still){
+      if(!shoot && t>nextShoot){ const x=Math.random()*w*.8+w*.2, y=Math.random()*h*.4; shoot={x,y,vx:-(5+Math.random()*3),vy:3+Math.random()*2,life:0}; nextShoot=t+3500+Math.random()*4500; }
+      if(shoot){
+        shoot.x+=shoot.vx; shoot.y+=shoot.vy; shoot.life++;
+        const al=Math.max(0,1-shoot.life/55), tx=shoot.x-shoot.vx*9, ty=shoot.y-shoot.vy*9;
+        const g=cx.createLinearGradient(shoot.x,shoot.y,tx,ty); const c=light?'163,119,0':'255,240,190';
+        g.addColorStop(0,'rgba('+c+','+al.toFixed(3)+')'); g.addColorStop(1,'rgba('+c+',0)');
+        cx.strokeStyle=g; cx.lineWidth=1.8; cx.lineCap='round'; cx.beginPath(); cx.moveTo(shoot.x,shoot.y); cx.lineTo(tx,ty); cx.stroke();
+        if(shoot.life>55||shoot.x<-40||shoot.y>h+40) shoot=null;
+      }
+    }
+  }
+  function loop(t){ if(!on) return; draw(t); raf=requestAnimationFrame(loop); }
+  addEventListener('resize',()=>{ if(on) size(); });
+  return {
+    start(){ cv=cv||document.getElementById('stars'); if(!cv) return; cx=cx||cv.getContext('2d'); on=true; size(); nextShoot=performance.now()+1800; cancelAnimationFrame(raf); if(still) draw(0); else raf=requestAnimationFrame(loop); },
+    stop(){ on=false; cancelAnimationFrame(raf); }
+  };
+})();
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
