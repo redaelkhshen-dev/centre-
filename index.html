@@ -534,6 +534,24 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @keyframes pqglow{0%,100%{box-shadow:0 0 0 0 rgba(217,172,63,0),inset 0 0 30px rgba(217,172,63,.05)}50%{box-shadow:0 0 28px 2px rgba(217,172,63,.22),inset 0 0 30px rgba(217,172,63,.08)}}
 @keyframes pbar{to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.pa,.pqr,.phero::before,.av-ring::before,.pdot,.badge.live::before,.pst::after{animation:none!important}.pst::after{transform:none}}
+/* ===== تثبيت كتطبيق ===== */
+.lg-install{position:absolute;z-index:2;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);padding:10px 20px 10px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--panel) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);text-align:right;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:instin .8s .9s cubic-bezier(.2,.9,.3,1) both,instglow 3s 1.8s ease-in-out infinite}
+.lg-install b{display:block;font-size:14px;color:var(--gold)}
+.lg-install small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.lg-install .ii{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405}
+.lg-install .ii svg.i{width:20px;height:20px;stroke-width:2.4;animation:instbounce 1.8s ease-in-out infinite}
+.lg-install:hover{border-color:var(--gold)}
+@keyframes instin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes instglow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(217,172,63,.0)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px 3px rgba(217,172,63,.35)}}
+@keyframes instbounce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.lg-install,.lg-install .ii svg.i{animation:none!important}.lg-install{opacity:1}}
+.inst-steps{display:grid;gap:10px;margin:6px 0 14px;counter-reset:st}
+.inst-steps li{list-style:none;counter-increment:st;display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.8}
+.inst-steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1405;font-weight:800}
+.inst-steps svg.i{display:inline-block;width:18px;height:18px;vertical-align:-4px;color:var(--gold)}
+.modal h3 svg.i{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-inline-end:6px}
+.lg-install b,.lg-install small{white-space:nowrap}
+.inst-note{background:color-mix(in srgb,var(--amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -541,6 +559,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 <!-- تسجيل الدخول -->
 <div id="loginScreen">
   <canvas id="stars" aria-hidden="true"></canvas>
+  <button type="button" class="installBtn lg-install" onclick="installApp()"><span class="ii"></span><span><b>تثبيت لوحة التحكم على التليفون</b><small>كتطبيق على الشاشة الرئيسية</small></span></button>
   <div class="login-box">
     <div class="lg-wrap"><i class="lg-orb o1"></i><i class="lg-orb o2"></i><img class="login-logo" src="logo.jpg" alt="مسيو رضا الخشن"><span class="lg-shine"></span></div><h1>إدارة سنتر مسيو رضا الخشن</h1>
     <p>أدخل الرقم السري للدخول إلى لوحة التحكم</p>
@@ -655,8 +674,8 @@ const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards'
 let unsubs=[];
 
 /* ---------- الدخول ---------- */
-function showLogin(){ $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
-function showApp(){ Stars.stop(); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
+function showLogin(){ $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); updInstall(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
+function showApp(){ Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
 async function doLogin(){
   if(!CONFIGURED){ toast('اربط Firebase أولاً','err'); return; }
   const pin=$('#lPass').value.trim();
@@ -700,6 +719,7 @@ const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'
 
 /* ---------- التنقل ---------- */
 const ICONS={
+ download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
  idcard:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2.3"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.900.9 3.500 2.700M14.500 9.500h4M14.500 13h3"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -739,7 +759,7 @@ function openMore(){
   openModal(`<h3>المزيد</h3><div class="moregrid">
     ${b("closeModal();go('groups')",'layers','المجاميع')}${b("closeModal();go('dues')",'alert','المستحقات')}
     ${b("closeModal();go('plans')",'tag','أسعار الشهور')}${b("closeModal();go('overview')",'chart','نظرة عامة')}
-    ${b('closeModal();doLogout()','logout','خروج')}${b('openSettings()','sliders','الإعدادات')}</div>`);
+    ${isStandalone()?'':b('closeModal();installApp()','download','تثبيت كتطبيق')}${b('closeModal();doLogout()','logout','خروج')}${b('openSettings()','sliders','الإعدادات')}</div>`);
 }
 function go(v){
   if(S.view==='scan'&&v!=='scan') stopScan(); if(v==='scan') S.scan.auto=true;
@@ -1782,6 +1802,28 @@ const Stars=(()=>{
     stop(){ on=false; cancelAnimationFrame(raf); }
   };
 })();
+
+/* ---------- تثبيت كتطبيق (PWA) ---------- */
+let deferredInstall=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function updInstall(){ document.querySelectorAll('.installBtn').forEach(b=>{ b.style.display=isStandalone()?'none':''; const i=b.querySelector('.ii'); if(i&&!i.firstChild) i.innerHTML=ic('download'); }); }
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; updInstall(); });
+addEventListener('appinstalled',()=>{ deferredInstall=null; updInstall(); try{ toast('تم تثبيت التطبيق على جهازك','ok'); }catch(e){} });
+async function installApp(){
+  if(deferredInstall){ const p=deferredInstall; deferredInstall=null; p.prompt(); try{ await p.userChoice; }catch(e){} return; }
+  const ua=navigator.userAgent||'', ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const inapp=/FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Telegram/i.test(ua);
+  const shareI='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>';
+  const menuI='<svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+  const steps=ios
+    ?[`افتح الرابط في متصفح <b>Safari</b>.`,`اضغط زر المشاركة ${shareI} أسفل الشاشة.`,`اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.`,`اضغط <b>«إضافة»</b> فتظهر الأيقونة بصورتك على الشاشة الرئيسية.`]
+    :[`افتح الرابط في متصفح <b>Chrome</b>.`,`اضغط قائمة المتصفح ${menuI} أعلى الشاشة.`,`اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.`,`اضغط <b>«تثبيت»</b> فتظهر الأيقونة بصورتك على الشاشة الرئيسية.`];
+  openModal(`<h3>${ic('download')} تثبيت لوحة التحكم كتطبيق</h3>${inapp?'<div class="inst-note">⚠️ أنت تفتح الرابط من داخل تطبيق آخر. انسخ الرابط وافتحه في '+(ios?'Safari':'Chrome')+' ليظهر خيار التثبيت.</div>':''}
+    <ol class="inst-steps">${steps.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>
+    <div class="mfoot"><button class="btn gold" onclick="closeModal()">تمام</button></div>`);
+}
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+updInstall();
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
