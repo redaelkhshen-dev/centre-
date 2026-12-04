@@ -372,6 +372,62 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .pcard h4{font-size:13px;margin-bottom:4px}.pcard b{display:block;font-size:15px;margin:6px 0 2px}.pcard small{font-size:11px;display:block}
 .pcard .qrbox{padding:4px;margin-top:4px}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px}#printArea.report{display:block!important;padding:0}body{background:#fff}}
+/* ===== قوائم وتواريخ مخصصة ===== */
+.cs-native{display:none!important}
+.csb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;cursor:pointer;text-align:right;min-height:42px;transition:border-color .15s,box-shadow .15s,background .15s}
+.csb:hover{border-color:var(--gold2)}
+.csb.open,.csb:focus-visible{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent);outline:none}
+.csb:disabled{opacity:.5;cursor:not-allowed}
+.csb .csv{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csb .csi{width:17px;height:17px;flex:none;color:var(--gold);transition:transform .2s}
+.csb.open .csi.chev{transform:rotate(180deg)}
+.frow .csb{width:auto;min-width:160px}
+.ctlbar .csb{flex:1;min-width:130px}
+.cs-layer{position:fixed;inset:0;z-index:9999}
+.cs-back{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:csf .15s}
+.cs-pop{position:fixed;background:var(--panel);border:1px solid var(--gold2);border-radius:16px;box-shadow:0 22px 60px rgba(0,0,0,.65);display:flex;flex-direction:column;max-height:min(440px,72vh);overflow:hidden;animation:csp .18s ease}
+.cs-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--gold);font-weight:700;font-size:15px}
+.cs-x{background:var(--bg);border:1px solid var(--line);border-radius:10px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer}
+.cs-x svg{width:16px;height:16px}
+.cs-search{padding:10px 12px 4px}
+.cs-search input{width:100%}
+.cs-list{overflow:auto;padding:6px;overscroll-behavior:contain}
+.cs-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:11px;cursor:pointer;font-size:15px;line-height:1.5;transition:background .12s}
+.cs-opt:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.cs-opt.sel{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);font-weight:700}
+.cs-opt svg{width:18px;height:18px;flex:none;color:var(--gold)}
+.cs-empty{padding:18px;text-align:center;color:var(--muted)}
+.cs-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 2px}
+.cs-nav b{font-size:16px;color:var(--text)}
+.cs-nb{background:var(--bg);border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;color:var(--gold);font-size:20px;line-height:1}
+.cs-nb:hover{border-color:var(--gold)}
+.cs-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.cs-m{padding:14px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;text-align:center;transition:.12s}
+.cs-m:hover{border-color:var(--gold)}
+.cs-m.now{border-color:var(--gold2);color:var(--gold)}
+.cs-m.sel{background:var(--gold);color:#1a1405;font-weight:800;border-color:var(--gold)}
+.cs-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px 12px 12px}
+.cs-wd{text-align:center;font-size:11px;color:var(--muted);padding:6px 0}
+.cs-d{aspect-ratio:1;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:15px;display:grid;place-items:center;min-height:36px}
+.cs-d:hover{border-color:var(--gold)}
+.cs-d.now{border-color:var(--gold2);color:var(--gold)}
+.cs-d.sel{background:var(--gold);color:#1a1405;font-weight:800}
+.cs-d.off{visibility:hidden}
+.cs-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.cs-foot button{flex:1;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.cs-foot button.g{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.cs-sub{text-align:center;color:var(--muted);font-size:12px;padding:0 12px 6px}
+@keyframes csf{from{opacity:0}to{opacity:1}}
+@keyframes csp{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes css{from{transform:translateY(100%)}to{transform:none}}
+@media(max-width:700px){
+ .cs-back{background:rgba(0,0,0,.7)}
+ .cs-pop{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-height:80vh;border-radius:24px 24px 0 0;border-bottom:0;animation:css .26s cubic-bezier(.2,.9,.3,1);padding-bottom:env(safe-area-inset-bottom)}
+ .cs-pop::before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:var(--line);margin:8px auto 0;flex:none}
+ .cs-opt{padding:15px 16px;font-size:16px}
+ .cs-d{min-height:42px}
+ .frow .csb{width:100%}
+}
 </style>
 </head>
 <body>
@@ -452,7 +508,10 @@ const ym = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const dayOf = s => DAYS[new Date(s+'T00:00:00').getDay()];
-const monthLabel = m => { const [y,mm]=m.split('-'); return MONTHS[+mm-1]+' '+y; };
+const nAr = n => String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const monthLabel = m => { const [y,mm]=m.split('-'); return MONTHS[+mm-1]+' '+nAr(y); };
+const dateAr = v => { if(!v) return '—'; const d=new Date(v+'T00:00:00'); return nAr(d.getDate())+' '+MONTHS[d.getMonth()]+' '+nAr(d.getFullYear()); };
+const dateArFull = v => { if(!v) return '—'; const d=new Date(v+'T00:00:00'); return DAYS[d.getDay()]+' '+dateAr(v); };
 const nowTime = () => { const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => (Number(n)||0).toLocaleString('en-US')+' ج';
@@ -905,7 +964,7 @@ const V={
       if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
       return stats+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
         return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'}</span>`,
-          meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['السعر',pl?esc(pl.name):'—'],['تاريخ الدفع',p?esc(p.date)+' • '+esc(p.time||''):'—']],
+          meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['السعر',pl?esc(pl.name):'—'],['تاريخ الدفع',p?dateAr(p.date)+' • '+esc(nAr(p.time||'')):'—']],
           acts:p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">${ic('undo')}إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">${ic('wallet')}تسجيل دفع</button>`}); },
         items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${c} من ${items.length} • ${money(t)}`; });
     }
@@ -1042,7 +1101,7 @@ function ptabHtml(id){
   }
   const months=monthsFrom(s.startMonth).reverse();
   return `<div class="mgrid">${months.map(m=>{ const p=S.pays[id+'_'+m];
-    return p?`<div class="mc paid"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-green">مدفوع</span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${esc(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
+    return p?`<div class="mc paid"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-green">مدفوع</span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${dateAr(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
       :`<div class="mc due"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
@@ -1231,7 +1290,7 @@ async function handleStudent(s){
       } else {
         if(m<(s.startMonth||'0000-00')){ showResult('err',s,'⛔ الشهر قبل بداية اشتراك الطالب','بداية الاشتراك: '+monthLabel(s.startMonth)); return; }
         const pv=S.pays[s.id+'_'+m];
-        if(pv){ showResult('info',s,'⚠️ '+monthLabel(m)+' مدفوع بالفعل','بتاريخ '+esc(pv.day+' '+pv.date)+' — '+money(pv.amount)); return; }
+        if(pv){ showResult('info',s,'⚠️ '+monthLabel(m)+' مدفوع بالفعل','بتاريخ '+esc(pv.day)+' '+dateAr(pv.date)+' — '+money(pv.amount)); return; }
       }
       const raw=S.scan.amount, amt=raw!==''?Number(raw):feeOf(s);
       if(!isFinite(amt)||amt<0){ showResult('err',s,'⛔ المبلغ غير صحيح','عدّل المبلغ ثم امسح الكود مرة أخرى.'); return; }
@@ -1239,7 +1298,7 @@ async function handleStudent(s){
       const r=await withTimeout(payMonth(s.id,m,amt),8000);
       S.scan.last={kind:'pay',id:s.id+'_'+m,sid:s.id,prev:null};
       const left=list.filter(x=>x!==m&&!S.pays[s.id+'_'+x]).length;
-      const rows=[['الشهر',monthLabel(m)],['المبلغ',money(amt)+(planOf(s)?' • '+esc(planOf(s).name):'')],['التاريخ',dayOf(t)+' '+t+' • '+nowTime()],['المسجَّل في',esc(s.stage)+' — '+esc(s.grade)],...grow(s),['المتبقي عليه',left?left+' شهر • '+money(left*feeOf(s)):'مسدد بالكامل']];
+      const rows=[['الشهر',monthLabel(m)],['المبلغ',money(amt)+(planOf(s)?' • '+esc(planOf(s).name):'')],['التاريخ',dayOf(t)+' '+dateAr(t)+' • '+nAr(nowTime())],['المسجَّل في',esc(s.stage)+' — '+esc(s.grade)],...grow(s),['المتبقي عليه',left?left+' شهر • '+money(left*feeOf(s)):'مسدد بالكامل']];
       showResult(r==='timeout'?'info':'ok',s,r==='timeout'?'📡 لا يوجد اتصال — تم الحفظ على الجهاز':'✅ تم تسجيل دفع '+monthLabel(m),r==='timeout'?'سيُرفع تلقائيًا عند عودة الإنترنت':'',rows,true);
     }
   }catch(e){ showResult('err',s,'❌ تعذر الحفظ',esc(e.code||e.message||'')); }
@@ -1376,6 +1435,122 @@ async function saveSettings(){
   const data={centerName:$('#sName').value.trim()||'إدارة سنتر مسيو رضا الخشن'};
   try{ await db.collection('settings').doc('main').set(data,{merge:true}); closeModal(); toast('تم الحفظ','ok'); }catch(e){ toast('تعذر الحفظ','err'); }
 }
+
+/* ---------- قوائم وتواريخ مخصصة (عربية) ---------- */
+const CS_CHECK='<svg class="csi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CS_CHEV='<svg class="csi chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const CS_CAL='<svg class="csi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+function csClose(){ const l=document.getElementById('csLayer'); if(l){ l.remove(); } document.querySelectorAll('.csb.open').forEach(b=>b.classList.remove('open')); document.removeEventListener('keydown',csKey); }
+function csKey(e){ if(e.key==='Escape'){ e.stopPropagation(); csClose(); } }
+function csOpen(anchor,title,html,width){
+  csClose();
+  const l=document.createElement('div'); l.id='csLayer'; l.className='cs-layer';
+  l.innerHTML='<div class="cs-back"></div><div class="cs-pop" role="dialog"><div class="cs-h"><span>'+esc(title)+'</span><button type="button" class="cs-x" aria-label="إغلاق">'+ic('close')+'</button></div><div class="cs-body" style="display:flex;flex-direction:column;min-height:0;overflow:hidden">'+html+'</div></div>';
+  document.body.appendChild(l); anchor.classList.add('open');
+  const pop=l.querySelector('.cs-pop');
+  l.querySelector('.cs-back').onclick=csClose; l.querySelector('.cs-x').onclick=csClose;
+  document.addEventListener('keydown',csKey);
+  if(innerWidth>700){
+    const r=anchor.getBoundingClientRect(), w=Math.max(width||0,r.width,250);
+    pop.style.width=w+'px';
+    let left=Math.min(Math.max(8,r.right-w),innerWidth-w-8);
+    pop.style.left=left+'px';
+    const h=pop.offsetHeight;
+    if(r.bottom+6+h>innerHeight-8 && r.top-6-h>8){ pop.style.top=(r.top-6-h)+'px'; }
+    else { pop.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-h-8))+'px'; }
+  }
+  return l;
+}
+function csFire(el){ el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
+
+function enhSelect(sel){
+  const b=document.createElement('button'); b.type='button'; b.className='csb';
+  if(sel.getAttribute('style')) b.style.cssText=sel.getAttribute('style');
+  b.innerHTML='<span class="csv"></span>'+CS_CHEV;
+  sel.classList.add('cs-native'); sel.after(b);
+  const upd=()=>{ const o=sel.options[sel.selectedIndex]; b.querySelector('.csv').textContent=o?o.textContent:'اختر'; b.disabled=sel.disabled; };
+  sel._upd=upd; upd();
+  new MutationObserver(upd).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['selected','disabled']});
+  sel.addEventListener('change',upd);
+  b.onclick=()=>{
+    const label=(sel.closest('div')?.querySelector('label')?.textContent||'اختر من القائمة').replace('*','').trim();
+    const opts=[...sel.options].map((o,i)=>({i,t:o.textContent,d:o.disabled}));
+    const many=opts.length>8;
+    const draw=q=>{
+      const list=opts.filter(o=>!q||o.t.includes(q));
+      return list.length?list.map(o=>'<div class="cs-opt'+(o.i===sel.selectedIndex?' sel':'')+'" data-i="'+o.i+'" role="option">'+'<span>'+esc(o.t)+'</span>'+(o.i===sel.selectedIndex?CS_CHECK:'')+'</div>').join(''):'<div class="cs-empty">لا توجد نتائج</div>';
+    };
+    const l=csOpen(b,label,(many?'<div class="cs-search"><input type="search" placeholder="🔎 ابحث…" autocomplete="off"></div>':'')+'<div class="cs-list">'+draw('')+'</div>');
+    const lst=l.querySelector('.cs-list');
+    const bind=()=>lst.querySelectorAll('.cs-opt').forEach(el=>el.onclick=()=>{ const i=+el.dataset.i; csClose(); if(sel.selectedIndex!==i){ sel.selectedIndex=i; upd(); sel.dispatchEvent(new Event('change',{bubbles:true})); } });
+    bind();
+    const si=l.querySelector('.cs-search input'); if(si){ si.oninput=()=>{ lst.innerHTML=draw(si.value.trim()); bind(); }; if(innerWidth>700) si.focus(); }
+    lst.querySelector('.sel')?.scrollIntoView({block:'center'});
+  };
+}
+
+function enhMonth(inp){
+  const b=document.createElement('button'); b.type='button'; b.className='csb'; if(inp.getAttribute('style')) b.style.cssText=inp.getAttribute('style');
+  b.innerHTML='<span class="csv"></span>'+CS_CAL;
+  inp.classList.add('cs-native'); inp.after(b);
+  const upd=()=>{ b.querySelector('.csv').textContent=inp.value?monthLabel(inp.value):'اختر الشهر'; };
+  inp._upd=upd; upd(); inp.addEventListener('change',upd);
+  b.onclick=()=>{
+    let yr=+(inp.value||ym(new Date())).split('-')[0];
+    const cur=inp.value, now=ym(new Date());
+    const l=csOpen(b,'اختيار الشهر','<div class="cs-nav"><button type="button" class="cs-nb" data-d="-1" aria-label="السنة السابقة">›</button><b id="csYr"></b><button type="button" class="cs-nb" data-d="1" aria-label="السنة التالية">‹</button></div><div class="cs-mg" id="csMg"></div><div class="cs-foot"><button type="button" class="g" id="csNow">هذا الشهر</button></div>',300);
+    const draw=()=>{
+      l.querySelector('#csYr').textContent=nAr(yr);
+      l.querySelector('#csMg').innerHTML=MONTHS.map((m,i)=>{ const v=yr+'-'+pad(i+1); return '<button type="button" class="cs-m'+(v===cur?' sel':'')+(v===now?' now':'')+'" data-v="'+v+'">'+m+'</button>'; }).join('');
+      l.querySelectorAll('.cs-m').forEach(el=>el.onclick=()=>pick(el.dataset.v));
+    };
+    const pick=v=>{ csClose(); if(inp.value!==v){ inp.value=v; upd(); csFire(inp); } };
+    l.querySelectorAll('.cs-nb').forEach(el=>el.onclick=()=>{ yr+=+el.dataset.d; draw(); });
+    l.querySelector('#csNow').onclick=()=>pick(now);
+    draw();
+  };
+}
+
+function enhDate(inp){
+  const b=document.createElement('button'); b.type='button'; b.className='csb'; if(inp.getAttribute('style')) b.style.cssText=inp.getAttribute('style');
+  b.innerHTML='<span class="csv"></span>'+CS_CAL;
+  inp.classList.add('cs-native'); inp.after(b);
+  const upd=()=>{ b.querySelector('.csv').textContent=inp.value?dateArFull(inp.value):'اختر التاريخ'; };
+  inp._upd=upd; upd(); inp.addEventListener('change',upd);
+  b.onclick=()=>{
+    const cur=inp.value, today=ymd(new Date());
+    let [y,m]=(cur||today).split('-').map(Number); m--;
+    const l=csOpen(b,'اختيار التاريخ','<div class="cs-nav"><button type="button" class="cs-nb" data-d="-1" aria-label="الشهر السابق">›</button><b id="csT"></b><button type="button" class="cs-nb" data-d="1" aria-label="الشهر التالي">‹</button></div><div class="cs-cal" id="csC"></div><div class="cs-foot"><button type="button" class="g" id="csNow">اليوم</button></div>',320);
+    const WD=['سبت','أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة'];
+    const draw=()=>{
+      l.querySelector('#csT').textContent=MONTHS[m]+' '+nAr(y);
+      const first=(new Date(y,m,1).getDay()+1)%7, dim=new Date(y,m+1,0).getDate();
+      let h=WD.map(w=>'<div class="cs-wd">'+w+'</div>').join('');
+      for(let i=0;i<first;i++) h+='<div class="cs-d off"></div>';
+      for(let d=1;d<=dim;d++){ const v=y+'-'+pad(m+1)+'-'+pad(d); h+='<button type="button" class="cs-d'+(v===cur?' sel':'')+(v===today?' now':'')+'" data-v="'+v+'">'+nAr(d)+'</button>'; }
+      const c=l.querySelector('#csC'); c.innerHTML=h;
+      c.querySelectorAll('.cs-d[data-v]').forEach(el=>el.onclick=()=>pick(el.dataset.v));
+    };
+    const pick=v=>{ csClose(); if(inp.value!==v){ inp.value=v; upd(); csFire(inp); } };
+    l.querySelectorAll('.cs-nb').forEach(el=>el.onclick=()=>{ m+=+el.dataset.d; if(m<0){m=11;y--;} if(m>11){m=0;y++;} draw(); });
+    l.querySelector('#csNow').onclick=()=>pick(today);
+    draw();
+  };
+}
+
+(function(){
+  const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  Object.defineProperty(HTMLSelectElement.prototype,'value',{get(){return d.get.call(this);},set(v){d.set.call(this,v);if(this._upd)this._upd();},configurable:true});
+  const di=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  Object.defineProperty(HTMLInputElement.prototype,'value',{get(){return di.get.call(this);},set(v){di.set.call(this,v);if(this._upd)this._upd();},configurable:true});
+  const run=()=>document.querySelectorAll('select:not([data-enh]),input[type=month]:not([data-enh]),input[type=date]:not([data-enh])').forEach(el=>{
+    el.dataset.enh='1';
+    try{ if(el.tagName==='SELECT')enhSelect(el); else if(el.type==='month')enhMonth(el); else enhDate(el); }catch(e){ console.error(e); el.classList.remove('cs-native'); }
+  });
+  let q=false;
+  new MutationObserver(()=>{ if(q)return; q=true; queueMicrotask(()=>{ q=false; run(); }); }).observe(document.body,{childList:true,subtree:true});
+  run();
+})();
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
