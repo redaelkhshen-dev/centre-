@@ -330,6 +330,39 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .rp table{width:100%;border-collapse:collapse;min-width:0;font-size:11px}
 .rp th,.rp td{border:1px solid #888;padding:3px 6px;color:#000;text-align:right;background:#fff}
 .rp th{background:#eee}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn svg.i{width:16px;height:16px}.ib svg.i{width:17px;height:17px}
+.ib{transition:transform .15s,border-color .2s,background .2s}.ib:hover{transform:translateY(-2px);background:rgba(217,172,63,.12)}.ib.danger:hover{background:rgba(239,90,90,.15);border-color:var(--red);color:var(--red)}
+.slist{display:flex;flex-direction:column;gap:10px}
+.srow{position:relative;display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(170px,.9fr) minmax(290px,1.9fr) auto;align-items:center;gap:14px;background:linear-gradient(180deg,var(--panel),#100e0a);border:1px solid var(--line);border-radius:18px;padding:12px 18px 12px 14px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+.srow::before,.scard::before{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--stc,#5f584a)}
+.srow.s0,.scard.s0{--stc:#7fb5f0}.srow.s1,.scard.s1{--stc:#f0c36a}.srow.s2,.scard.s2{--stc:#c49af0}
+.srow:hover,.scard:hover{border-color:var(--gold2);box-shadow:0 10px 26px rgba(0,0,0,.38);transform:translateY(-1px)}
+.sr-id{display:flex;align-items:center;gap:12px;min-width:0}
+.sr-name{min-width:0;flex:1}.sr-name b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr-name small{color:var(--muted);font-size:12px}
+.sr-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag.grp{background:rgba(217,172,63,.14);color:var(--gold)}
+.sr-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.sr-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sr-extra{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.scard{position:relative;overflow:hidden;padding:16px 18px 14px 14px}
+.scard .mgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scard .sched{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:7px 10px}
+.scard .sched svg.i{width:15px;height:15px;color:var(--gold)}
+.scard .sr-act{justify-content:space-between}
+.scard .sr-act .ib{flex:1;width:auto}
+@media(max-width:1000px){.srow{grid-template-columns:minmax(200px,1fr) minmax(220px,1.4fr) auto}.srow .sr-tags{grid-column:1/-1;order:5}}
+@media(max-width:700px){
+ .srow{grid-template-columns:1fr;gap:10px;padding:14px 18px 14px 14px;border-radius:20px}
+ .srow .sr-tags{order:0;grid-column:auto}
+ .sr-meta{grid-template-columns:1fr 1fr}
+ .sr-act{justify-content:stretch}.sr-act .btn{flex:1}
+ .sr-name b{font-size:16px}
+ .gtitle{flex-wrap:wrap;row-gap:2px}.gtitle small{width:100%;margin:0}
+}
 #printArea{display:none}
 .pcard{border:1.5px solid #222;border-radius:14px;overflow:hidden;text-align:center;color:#000;background:#fff;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pc-head{background:#111;color:#e7c15a;padding:7px 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800}
@@ -514,6 +547,12 @@ const ICONS={
  flip:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/>',
  close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+ undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
@@ -609,19 +648,29 @@ function stuRow(s,cnt,last){
     <td>${stuActs(s)}</td></tr>`;
 }
 function stuActs(s){
-  return `<div class="acts-cell"><button class="ib" title="الملف و QR" onclick="openStudent('${s.id}')">👁️</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">✏️</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">💬</button><button class="ib" title="حذف" onclick="delStudent('${s.id}')">🗑️</button></div>`;
+  return `<div class="acts-cell"><button class="ib" title="الملف و QR" onclick="openStudent('${s.id}')">${ic('eye')}</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">${ic('edit')}</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">${ic('msg')}</button><button class="ib danger" title="حذف" onclick="delStudent('${s.id}')">${ic('trash')}</button></div>`;
 }
 function stuCard(s,cnt,last){
-  const d=duesOf(s), p=planOf(s), c=stCls(s);
-  return `<div class="scard"><div class="who"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="nm" style="flex:1;min-width:0"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
-    <div><span class="tag ${c}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span></div>
-    <div class="rw"><span>واتساب</span><b dir="ltr">${esc(s.phone||'-')}</b></div>
-    <div class="rw"><span>المجموعة</span><b>${groupOf(s)?esc(groupOf(s).name):(s.groupName?esc(s.groupName):'—')}</b></div>
-    ${groupOf(s)?`<div class="rw"><span>الموعد</span><b>${esc((groupOf(s).days||[]).map(shortDay).join('، '))} • ${esc(groupTime(groupOf(s)))}</b></div>`:''}
-    <div class="rw"><span>الاشتراك</span><b>${feeOf(s)?money(feeOf(s)):'بدون سعر'}${p?' • '+esc(p.name):''}</b></div>
-    <div class="rw"><span>حضور الشهر</span><b>${cnt[s.id]||0} يوم</b></div>
-    <div class="rw"><span>المستحق</span>${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:'<span class="badge b-green">مسدد</span>'}</div>
-    ${stuActs(s)}</div>`;
+  const d=duesOf(s), p=planOf(s), c=stCls(s), g=groupOf(s);
+  return `<div class="scard ${c}"><div class="sr-id"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
+    <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${(g||s.groupName)?`<span class="tag grp">${esc(g?g.name:s.groupName)}</span>`:''}</div>
+    ${g?`<div class="sched">${ic('cal')}<span>${esc((g.days||[]).map(shortDay).join('، '))} • ${esc(groupTime(g))}</span></div>`:''}
+    <div class="mgrid2"><div class="mchip"><small>الاشتراك</small><b>${feeOf(s)?money(feeOf(s)):'بدون سعر'}</b></div>
+      <div class="mchip"><small>حضور الشهر</small><b>${cnt[s.id]||0} يوم</b></div>
+      <div class="mchip"><small>آخر حضور</small><b style="font-size:12px">${last[s.id]||'—'}</b></div>
+      <div class="mchip ${d.months.length?'bad':'ok'}"><small>المستحق</small><b>${d.months.length?money(d.total):(s.status==='active'?'مسدد':'—')}</b></div></div>
+    <div class="sr-act">${stuIcons(s)}</div></div>`;
+}
+function stuIcons(s){ return `<button class="ib" title="الملف و QR" onclick="openStudent('${s.id}')">${ic('eye')}</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">${ic('edit')}</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">${ic('msg')}</button><button class="ib danger" title="حذف" onclick="delStudent('${s.id}')">${ic('trash')}</button>`; }
+function srow(s,o){
+  const c=stCls(s), g=groupOf(s), gn=g?g.name:s.groupName;
+  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
+    <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${gn?`<span class="tag grp">${esc(gn)}</span>`:''}</div>
+    <div class="sr-meta">${(o.meta||[]).map(m=>`<div class="mchip ${m[2]||''}"><small>${m[0]}</small><b>${m[1]}</b></div>`).join('')}</div>
+    <div class="sr-act">${o.acts||''}</div>${o.extra?`<div class="sr-extra">${o.extra}</div>`:''}</div>`;
+}
+function slistHtml(list,rowFn,sumFn){
+  return groupList(list).map(g=>`<div class="gtitle">${esc(g.stage)} — ${esc(g.grade)}<small>${g.items.length} طالب${sumFn?' • '+sumFn(g.items):''}</small></div><div class="slist">${g.items.map(rowFn).join('')}</div>`).join('');
 }
 function groupList(list){
   const m=new Map();
@@ -826,23 +875,21 @@ const V={
   },
   attendance:{
     head:()=>banner('✅','الحضور والغياب','تسجيل حضور وغياب الطلاب بالتاريخ واليوم',
-      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="bulkAbsent()">🚫 الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">✅ الكل حاضر</button>`)+filterBar(false),
+      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
     body:()=>{
       const list=filtered(S.students).filter(s=>s.status==='active'); const d=S.attDate;
-      const st=s=>S.att[s.id+'_'+d]?.status;
-      const p=list.filter(s=>st(s)==='present').length, a=list.filter(s=>st(s)==='absent').length;
+      const rec=s=>S.att[s.id+'_'+d];
+      const p=list.filter(s=>(rec(s)||{}).status==='present').length, a=list.filter(s=>(rec(s)||{}).status==='absent').length;
       const stats=`<div class="stats"><div class="stat"><div><b>${p}</b><span>حاضر</span></div><div class="si">✅</div></div>
         <div class="stat"><div><b>${a}</b><span>غائب</span></div><div class="si">🚫</div></div>
         <div class="stat"><div><b>${list.length-p-a}</b><span>لم يُسجَّل</span></div><div class="si">⏳</div></div>
         <div class="stat"><div><b>${dayOf(d)}</b><span>${d}</span></div><div class="si">📅</div></div></div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
-      return stats+`<div class="card tw"><table><thead><tr><th>الطالب</th><th>المرحلة / الصف</th><th>الحالة</th><th>الوقت</th><th>تسجيل</th></tr></thead><tbody>
-      ${list.map(s=>{const r=S.att[s.id+'_'+d];return `<tr><td class="nm"><b>${esc(s.name)}</b><small dir="ltr">${esc(s.code)}</small>${gLine(s)}</td>
-        <td>${esc(s.stage)}<br><small style="color:var(--muted)">${esc(s.grade)}</small></td>
-        <td>${r?`<span class="badge ${r.status==='present'?'b-green':'b-red'}">${r.status==='present'?'حاضر':'غائب'}</span>`:'<span class="badge b-gray">—</span>'}</td>
-        <td>${r?esc(r.day+' '+(r.time||'')):''}</td>
-        <td><div class="acts-cell"><button class="btn sm ${r?.status==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">حاضر</button><button class="btn sm ${r?.status==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">مسح</button>`:''}</div></td></tr>`}).join('')}
-      </tbody></table></div>`;
+      return stats+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
+        return srow(s,{status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?'حاضر':st==='absent'?'غائب':'لم يُسجَّل'}</span>`,
+          meta:[['اليوم',r?esc(r.day):dayOf(d)],['الوقت',r?esc(r.time||'—'):'—',st==='present'?'ok':st==='absent'?'bad':'']],
+          acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}`}); },
+        items=>{ const k=items.filter(s=>(rec(s)||{}).status==='present').length; return `حاضر ${k} من ${items.length}`; });
     }
   },
   payments:{
@@ -850,37 +897,33 @@ const V={
       `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||ym(new Date());render()">`)+filterBar(false),
     body:()=>{
       const m=S.payMonth; const list=filtered(S.students).filter(s=>s.status==='active');
-      const paid=list.filter(s=>S.pays[s.id+'_'+m]);
-      const sum=paid.reduce((a,s)=>a+(+S.pays[s.id+'_'+m].amount||0),0);
+      const pay=s=>S.pays[s.id+'_'+m];
+      const paid=list.filter(pay), sum=paid.reduce((a,s)=>a+(+pay(s).amount||0),0), exp=list.reduce((a,s)=>a+feeOf(s),0);
       const stats=`<div class="stats"><div class="stat"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span></div><div class="si">✅</div></div>
         <div class="stat"><div><b>${list.length-paid.length}</b><span>لم يدفعوا</span></div><div class="si">⏳</div></div>
-        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل</span></div><div class="si">💰</div></div></div>`;
+        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si">💰</div></div></div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
-      return stats+`<div class="card tw"><table><thead><tr><th>الطالب</th><th>المرحلة / الصف</th><th>الحالة</th><th>المبلغ</th><th>تاريخ الدفع</th><th>إجراء</th></tr></thead><tbody>
-      ${list.map(s=>{const p=S.pays[s.id+'_'+m];return `<tr><td class="nm"><b>${esc(s.name)}</b><small dir="ltr">${esc(s.code)}</small>${gLine(s)}</td>
-        <td>${esc(s.stage)}<br><small style="color:var(--muted)">${esc(s.grade)}</small></td>
-        <td><span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'}</span></td>
-        <td>${p?money(p.amount):money(feeOf(s))}</td>
-        <td>${p?esc(p.day+' '+p.date+' '+(p.time||'')):'—'}</td>
-        <td>${p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">تسجيل دفع</button>`}</td></tr>`}).join('')}
-      </tbody></table></div>`;
+      return stats+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
+        return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'}</span>`,
+          meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['السعر',pl?esc(pl.name):'—'],['تاريخ الدفع',p?esc(p.date)+' • '+esc(p.time||''):'—']],
+          acts:p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">${ic('undo')}إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">${ic('wallet')}تسجيل دفع</button>`}); },
+        items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${c} من ${items.length} • ${money(t)}`; });
     }
   },
   dues:{
-    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة','<button class="btn dark" onclick="exportCSV(true)">📄 تصدير Excel</button>')+filterBar(false),
+    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button>`)+filterBar(false),
     body:()=>{
       const list=filtered(S.students).filter(s=>duesOf(s).months.length);
       const total=list.reduce((a,s)=>a+duesOf(s).total,0);
       const stats=`<div class="stats"><div class="stat"><div><b>${list.length}</b><span>طلاب عليهم مستحقات</span></div><div class="si">⚠️</div></div>
         <div class="stat"><div><b>${money(total)}</b><span>إجمالي المستحق</span></div><div class="si">💰</div></div></div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">🎉 لا توجد مستحقات</div></div>';
-      return stats+`<div class="card tw"><table><thead><tr><th>الطالب</th><th>المرحلة / الصف</th><th>الشهور غير المدفوعة</th><th>المبلغ</th><th>إجراءات</th></tr></thead><tbody>
-      ${list.map(s=>{const d=duesOf(s);return `<tr><td class="nm"><b>${esc(s.name)}</b><small dir="ltr">${esc(s.phone||'')}</small></td>
-        <td>${esc(s.stage)}<br><small style="color:var(--muted)">${esc(s.grade)}</small></td>
-        <td>${d.months.map(x=>`<span class="badge b-red" style="margin:2px">${monthLabel(x)}</span>`).join('')}</td>
-        <td><b>${money(d.total)}</b></td>
-        <td><div class="acts-cell"><button class="btn sm" onclick="openStudent('${s.id}')">الملف</button><button class="btn sm green" onclick="remind('${s.id}')">💬 تذكير</button></div></td></tr>`}).join('')}
-      </tbody></table></div>`;
+      return stats+slistHtml(sortList(list),s=>{ const d=duesOf(s);
+        return srow(s,{status:`<span class="badge b-red">${d.months.length} شهر</span>`,
+          meta:[['المستحق',d.total?money(d.total):'بدون سعر',d.total?'bad':'warn'],['السعر الشهري',feeOf(s)?money(feeOf(s)):'—'],['ولي الأمر',esc(s.parentPhone||'—')]],
+          extra:d.months.map(x=>`<span class="badge b-red">${monthLabel(x)}</span>`).join(''),
+          acts:`<button class="btn sm" onclick="openStudent('${s.id}')">${ic('eye')}الملف</button><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button>`}); },
+        items=>`مستحق ${money(items.reduce((a,s)=>a+duesOf(s).total,0))}`);
     }
   },
   scan:{
@@ -1011,10 +1054,10 @@ function openStudent(id){
   const pc=att.filter(a=>a.status==='present').length, ac=att.length-pc, pcm=att.filter(a=>a.status==='present'&&a.date.startsWith(mNow)).length;
   const months=monthsFrom(s.startMonth), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
   const tel=v=>String(v||'').replace(/[^\d+]/g,'');
-  const contact=(label,v)=>`<div class="pcell"><span>${label}</span><div class="row"><b dir="ltr">${esc(v||'—')}</b>${v?`<span style="display:flex;gap:5px"><button class="ib" title="واتساب" onclick="wa('${esc(v)}','')">💬</button><a class="ib" title="اتصال" href="tel:${esc(tel(v))}">📞</a></span>`:''}</div></div>`;
+  const contact=(label,v)=>`<div class="pcell"><span>${label}</span><div class="row"><b dir="ltr">${esc(v||'—')}</b>${v?`<span style="display:flex;gap:5px"><button class="ib" title="واتساب" onclick="wa('${esc(v)}','')">${ic('msg')}</button><a class="ib" title="اتصال" href="tel:${esc(tel(v))}">${ic('phone')}</a></span>`:''}</div></div>`;
   openModal(`<div class="phero"><div class="av ${c}">${esc((s.name||'?').trim().charAt(0))}</div>
       <div style="min-width:0;flex:1"><h3>${esc(s.name)}</h3><div class="tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div></div>
-      <div class="pacts"><button class="ib" title="تعديل" onclick="studentForm('${id}')">✏️</button><button class="ib" title="حذف" onclick="delStudent('${id}')">🗑️</button><button class="ib" title="إغلاق" onclick="closeModal()">✕</button></div></div>
+      <div class="pacts"><button class="ib" title="تعديل" onclick="studentForm('${id}')">${ic('edit')}</button><button class="ib danger" title="حذف" onclick="delStudent('${id}')">${ic('trash')}</button><button class="ib" title="إغلاق" onclick="closeModal()">${ic('close')}</button></div></div>
     <div class="pgrid">
       <div class="pqr"><div class="qrbox" id="qrHolder"></div><b dir="ltr">#${esc(s.code)}</b><small>كود الطالب لتسجيل الحضور والدفع بالكاميرا</small>
         <div class="acts-cell" style="justify-content:center"><button class="btn sm" onclick="downloadQR()">⬇️ تحميل</button><button class="btn sm" onclick="printCards([S.students.find(x=>x.id==='${id}')])">🖨️ طباعة الكارت</button></div></div>
