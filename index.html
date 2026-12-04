@@ -491,6 +491,19 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 :root[data-theme=light] #loginScreen{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(217,172,63,.28),transparent 70%),var(--bg)}
 :root[data-theme=light] #loginScreen .login-box{box-shadow:0 24px 60px rgba(90,70,20,.18)}
 @media(prefers-reduced-motion:reduce){.lg-wrap,.lg-wrap::before,.lg-wrap::after,.lg-orb,.lg-shine::before,#loginScreen .login-box h1,#loginScreen .login-box{animation:none!important}}
+.setsec.dz{border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:color-mix(in srgb,var(--red) 6%,transparent)}
+.setsec.dz h5{color:var(--red)}
+.wipeopts{display:grid;gap:8px;margin:12px 0}
+.wopt{display:flex;align-items:flex-start;gap:12px;text-align:right;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:.15s}
+.wopt b{display:block;font-size:14px}
+.wopt small{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:2px}
+.wopt .wr{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:2px;display:grid;place-items:center}
+.wopt:hover{border-color:var(--red)}
+.wopt.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.wopt.on .wr{border-color:var(--red)}
+.wopt.on .wr::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
+.wopt.rs b{color:var(--red)}
+.btn.red:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1439,7 +1452,47 @@ function openSettings(){
         <div class="bkc"><div class="t">📄 ملفات CSV</div><small>ملف لكل قسم، يفتح في Excel وGoogle Sheets.</small><div class="row"><button class="btn sm" onclick="exportCSV()">الطلاب</button><button class="btn sm" onclick="exportCSV(true)">المستحقات</button><button class="btn sm" onclick="exportCSVKind('attendance')">الحضور</button><button class="btn sm" onclick="exportCSVKind('payments')">المدفوعات</button><button class="btn sm" onclick="exportCSVKind('groups')">المجاميع</button></div></div>
         <div class="bkc"><div class="t">🖨️ تقرير PDF / طباعة</div><small>قائمة الطلاب مجمعة حسب المرحلة والصف. اختر «حفظ كـ PDF» من نافذة الطباعة.</small><div class="row"><button class="btn sm gold" onclick="printReport()">🖨️ فتح التقرير</button></div></div>
       </div></div>
+    <div class="setsec dz"><h5>⚠️ منطقة الخطر — مسح البيانات</h5><div class="sub">اختر ما تريد مسحه. العملية <b>نهائية ولا يمكن التراجع عنها</b>، فنزّل نسخة احتياطية قبلها. يلزم إدخال الرقم السري للتأكيد.</div>
+      <div class="wipeopts" id="wipeOpts">${WIPES.map(w=>`<button type="button" class="wopt ${w.k==='reset'?'rs':''}" data-k="${w.k}" onclick="pickWipe('${w.k}')"><span class="wr"></span><span><b>${w.t}</b><small>${w.d}</small></span></button>`).join('')}</div>
+      <div class="fg"><div class="full"><label>الرقم السري للتأكيد</label><input id="wipePin" type="password" inputmode="numeric" autocomplete="off" dir="ltr" onkeydown="if(event.key==='Enter')doWipe()"></div></div>
+      <div class="mfoot"><button class="btn sm" onclick="exportJSON()">⬇️ نسخة احتياطية أولًا</button><button class="btn red" id="wipeBtn" onclick="doWipe()" disabled>${ic('trash')}مسح نهائي</button></div></div>
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+  S.wipe='';
+}
+const WIPES=[
+ {k:'att',t:'مسح الحضور والغياب',d:'كل سجلات الحضور والغياب. الطلاب والمدفوعات تبقى.'},
+ {k:'pays',t:'مسح المدفوعات',d:'كل سجلات دفع الشهور. الطلاب والحضور يبقون.'},
+ {k:'students',t:'مسح الطلاب',d:'كل الطلاب مع حضورهم ومدفوعاتهم. المجاميع والأسعار تبقى.'},
+ {k:'groups',t:'مسح المجاميع',d:'كل المجاميع. بيانات الطلاب تبقى.'},
+ {k:'plans',t:'مسح أسعار الشهور',d:'كل الأسعار المسجلة. الطلاب يحتفظون بآخر سعر لهم.'},
+ {k:'reset',t:'إرجاع النظام للوضع الافتراضي',d:'يمسح كل شيء (طلاب، حضور، مدفوعات، مجاميع، أسعار) ويعيد الإعدادات كأول تشغيل. الرقم السري لا يتغيّر.'}
+];
+function pickWipe(k){ S.wipe=k; document.querySelectorAll('#wipeOpts .wopt').forEach(b=>b.classList.toggle('on',b.dataset.k===k)); const b=$('#wipeBtn'); if(b) b.disabled=false; }
+async function wipeCol(name){
+  const snap=await db.collection(name).get(); const docs=snap.docs; let n=0;
+  for(let i=0;i<docs.length;i+=400){ const b=db.batch(); docs.slice(i,i+400).forEach(d=>b.delete(d.ref)); await b.commit(); n+=Math.min(400,docs.length-i); }
+  return n;
+}
+async function doWipe(){
+  const k=S.wipe; if(!k){ toast('اختر ما تريد مسحه أولًا','err'); return; }
+  const pin=$('#wipePin').value.trim(); if(!pin){ toast('أدخل الرقم السري للتأكيد','err'); $('#wipePin').focus(); return; }
+  const u=auth.currentUser; if(!u){ toast('سجّل الدخول من جديد','err'); return; }
+  const w=WIPES.find(x=>x.k===k); const btn=$('#wipeBtn'); btn.disabled=true;
+  try{
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,PIN_PREFIX+pin));
+  }catch(e){
+    btn.disabled=false; const bad=['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials'].includes(e.code);
+    toast(bad?'الرقم السري غير صحيح — لم يُمسح شيء':'تعذر التحقق من الرقم السري ('+(e.code||'')+')','err'); return;
+  }
+  if(!confirm('تأكيد نهائي: '+w.t+'\nلا يمكن التراجع عن هذه العملية. هل أنت متأكد؟')){ btn.disabled=false; return; }
+  btn.textContent='جارٍ المسح…';
+  try{
+    const cols={att:['attendance'],pays:['payments'],students:['attendance','payments','students'],groups:['groups'],plans:['plans'],reset:['attendance','payments','students','groups','plans']}[k];
+    let total=0; for(const c of cols) total+=await wipeCol(c);
+    if(k==='reset'){ await db.collection('settings').doc('main').set({centerName:'إدارة سنتر مسيو رضا الخشن',lastBackupAt:null}); }
+    S.f={q:'',stage:'',grade:'',status:'',group:''}; closeModal(); render();
+    toast('تم المسح بنجاح ('+total+' سجل)','ok');
+  }catch(e){ btn.disabled=false; btn.textContent='مسح نهائي'; toast('تعذر إتمام المسح: '+(e.code||e.message||''),'err'); }
 }
 async function changePin(){
   const cur=$('#pinCur').value.trim(), nw=$('#pinNew').value.trim(), cf=$('#pinCf').value.trim();
