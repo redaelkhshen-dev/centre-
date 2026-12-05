@@ -593,6 +593,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .ur-main{flex:1;min-width:140px}.ur-main b{display:block;font-size:14.5px}.ur-main small{color:var(--muted);font-size:12px}
 .ur-act{display:flex;gap:6px;align-items:center}
 @media(prefers-reduced-motion:reduce){.stat.click .si{animation:none}}
+.ur-months{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;order:5}
+.badge.mpay{cursor:pointer;border:1px solid transparent;font:inherit;font-size:12px;transition:.15s}
+.badge.mpay svg.i{width:13px;height:13px}
+.badge.mpay:hover{border-color:var(--red);transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -1159,8 +1163,8 @@ const V={
     body:()=>{
       const list=filtered(S.students).filter(s=>duesOf(s).months.length);
       const total=list.reduce((a,s)=>a+duesOf(s).total,0);
-      const stats=`<div class="stats"><div class="stat"><div><b>${list.length}</b><span>طلاب عليهم مستحقات</span></div><div class="si">⚠️</div></div>
-        <div class="stat"><div><b>${money(total)}</b><span>إجمالي المستحق</span></div><div class="si">💰</div></div></div>`;
+      const stats=`<div class="stats"><button type="button" class="stat click un" onclick="showDuesList()"><div><b>${list.length}</b><span>طلاب عليهم مستحقات</span><em>اضغط لعرض الطلاب الذين لم يدفعوا الشهور ‹</em></div><div class="si">⚠️</div></button>
+        <button type="button" class="stat click un" onclick="showDuesList()"><div><b>${money(total)}</b><span>إجمالي المستحق</span><em>اضغط للتفاصيل في كل مرحلة ‹</em></div><div class="si">💰</div></button></div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">🎉 لا توجد مستحقات</div></div>';
       return stats+slistHtml(sortList(list),s=>{ const d=duesOf(s);
         return srow(s,{status:`<span class="badge b-red">${d.months.length} شهر</span>`,
@@ -1373,12 +1377,12 @@ function askPay(sid,month,reopen){
   const s=S.students.find(x=>x.id===sid);
   openModal(`<h3>دفع ${monthLabel(month)}</h3><p style="margin-bottom:12px;color:var(--muted)">${esc(s.name)}</p>
     <label style="font-size:12px;color:var(--muted)">المبلغ</label><input id="payAmt" type="number" value="${feeOf(s)}">
-    <div class="mfoot"><button class="btn gold" onclick="confirmPay('${sid}','${month}',${reopen==='un'?"'un'":reopen?'true':'false'})">تأكيد الدفع</button><button class="btn" onclick="${reopen==='un'?'showPayList(false)':reopen?`openStudent('${sid}')`:'closeModal()'}">إلغاء</button></div>`);
+    <div class="mfoot"><button class="btn gold" onclick="confirmPay('${sid}','${month}',${reopen==='un'||reopen==='du'?`'${reopen}'`:reopen?'true':'false'})">تأكيد الدفع</button><button class="btn" onclick="${reopen==='un'?'showPayList(false)':reopen==='du'?'showDuesList()':reopen?`openStudent('${sid}')`:'closeModal()'}">إلغاء</button></div>`);
   setTimeout(()=>$('#payAmt')?.select(),50);
 }
 async function confirmPay(sid,month,reopen){
   const a=$('#payAmt').value; if(a===''||Number(a)<0){ toast('أدخل المبلغ','err'); return; }
-  try{ await payMonth(sid,month,a); toast('تم تسجيل الدفع','ok'); reopen==='un'?showPayList(false):reopen?openStudent(sid):closeModal(); }catch(e){ toast('تعذر الحفظ','err'); }
+  try{ await payMonth(sid,month,a); toast('تم تسجيل الدفع','ok'); reopen==='un'?showPayList(false):reopen==='du'?showDuesList():reopen?openStudent(sid):closeModal(); }catch(e){ toast('تعذر الحفظ','err'); }
 }
 async function unpay(sid,month,reopen){
   if(!confirm('إلغاء دفع هذا الشهر؟')) return;
@@ -1925,6 +1929,29 @@ function showAttList(mode){
   openModal(`<h3>${ic(T[1])} ${T[0]} — ${dateArFull(d)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>${T[2]}</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${all.length}</b><span>إجمالي الطلاب</span></div></div>
     ${list.length?secs:`<div class="empty">${mode==='present'?'لا يوجد حاضرون بعد':mode==='absent'?'🎉 لا يوجد غائبون':'تم تسجيل كل الطلاب ✔️'}</div>`}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
+
+/* ---------- الطلاب الذين لم يدفعوا الشهور (المستحقات) لكل مرحلة ---------- */
+function showDuesList(){
+  const list=S.students.filter(s=>s.status==='active'&&duesOf(s).months.length);
+  const total=list.reduce((a,s)=>a+duesOf(s).total,0);
+  const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
+  const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
+  const secs=stages.map(st=>{
+    const items=byStage.get(st), sum=items.reduce((a,s)=>a+duesOf(s).total,0), k='dl|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:true;
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب • مستحق ${money(sum)}</small><i class="gt-chev">${ic('chev')}</i></button>
+      <div class="gbody"><div class="gin">${groupList(items).map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
+        const d=duesOf(s), gr=groupOf(s), gn=gr?gr.name:s.groupName;
+        return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
+          <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
+          <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b></span>
+          <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
+          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;}).join('')).join('')}</div></div></div>`;
+  }).join('');
+  openModal(`<h3>${ic('alert')} الطلاب الذين لم يدفعوا الشهور</h3>
+    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>إجمالي المستحق</span></div></div>
+    ${list.length?secs:'<div class="empty">🎉 لا توجد مستحقات</div>'}
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
 
