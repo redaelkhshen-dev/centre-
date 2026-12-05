@@ -1877,6 +1877,12 @@ async function installApp(){
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 updInstall();
 
+function gradeSecs(list,pfx,sumFn,rowFn){
+  S.ui.open=S.ui.open||{};
+  return groupList(list).map(g=>{ const k=pfx+'|'+g.stage+'|'+g.grade, op=!!S.ui.open[k];
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(g.stage)} — ${esc(g.grade)}</span><small>${g.items.length} طالب${sumFn?' • '+sumFn(g.items):''}</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${g.items.map(rowFn).join('')}</div></div></div>`; }).join('');
+}
+
 /* ---------- قائمة الدافعين / غير الدافعين لكل مرحلة ---------- */
 function showPayList(paidMode){
   const m=S.payMonth, all=S.students.filter(s=>s.status==='active'), pay=s=>S.pays[s.id+'_'+m];
@@ -1886,17 +1892,12 @@ function showPayList(paidMode){
   const amt=s=>paidMode?(+pay(s).amount||0):feeOf(s);
   const total=list.reduce((a,s)=>a+amt(s),0);
   const title=paidMode?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا';
-  const secs=stages.map((st,i)=>{
-    const items=byStage.get(st), sum=items.reduce((a,s)=>a+amt(s),0), grades=groupList(items), k='pl|'+(paidMode?'p':'u')+'|'+st;
-    const op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:false;
-    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب • ${paidMode?'المحصّل':'المطلوب'} ${money(sum)}</small><i class="gt-chev">${ic('chev')}</i></button>
-      <div class="gbody"><div class="gin">${grades.map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
+  const secs=gradeSecs(list,'pl|'+(paidMode?'p':'u'),items=>(paidMode?'المحصّل ':'المطلوب ')+money(items.reduce((a,s)=>a+amt(s),0)),s=>{
         const p=pay(s), gr=groupOf(s), gn=gr?gr.name:s.groupName, ph=s.parentPhone||s.phone;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           <span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>
-          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;}).join('')).join('')}</div></div></div>`;
-  }).join('');
+          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div></div>
     ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
@@ -1917,15 +1918,11 @@ function showAttList(mode){
     if(mode==='absent') return mk('present','حاضر','green','check')+(ph?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:'');
     return mk('present','حاضر','green','check')+mk('absent','غائب','red','close');
   };
-  const secs=stages.map(st=>{
-    const items=byStage.get(st), k='al|'+mode+'|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:false;
-    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب</small><i class="gt-chev">${ic('chev')}</i></button>
-      <div class="gbody"><div class="gin">${groupList(items).map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
+  const secs=gradeSecs(list,'al|'+mode,null,s=>{
         const gr=groupOf(s), gn=gr?gr.name:s.groupName, r=S.att[s.id+'_'+d];
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','att')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}${r&&r.time?' • '+esc(nAr(r.time)):''}</small></div>
-          <div class="ur-act">${act(s)}</div></div>`;}).join('')).join('')}</div></div></div>`;
-  }).join('');
+          <div class="ur-act">${act(s)}</div></div>`;});
   openModal(`<h3>${ic(T[1])} ${T[0]} — ${dateArFull(d)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>${T[2]}</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${all.length}</b><span>إجمالي الطلاب</span></div></div>
     ${list.length?secs:`<div class="empty">${mode==='present'?'لا يوجد حاضرون بعد':mode==='absent'?'🎉 لا يوجد غائبون':'تم تسجيل كل الطلاب ✔️'}</div>`}
@@ -1938,17 +1935,13 @@ function showDuesList(){
   const total=list.reduce((a,s)=>a+duesOf(s).total,0);
   const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
   const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
-  const secs=stages.map(st=>{
-    const items=byStage.get(st), sum=items.reduce((a,s)=>a+duesOf(s).total,0), k='dl|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:false;
-    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب • مستحق ${money(sum)}</small><i class="gt-chev">${ic('chev')}</i></button>
-      <div class="gbody"><div class="gin">${groupList(items).map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
+  const secs=gradeSecs(list,'dl',items=>'مستحق '+money(items.reduce((a,s)=>a+duesOf(s).total,0)),s=>{
         const d=duesOf(s), gr=groupOf(s), gn=gr?gr.name:s.groupName;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b></span>
           <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
-          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;}).join('')).join('')}</div></div></div>`;
-  }).join('');
+          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;});
   openModal(`<h3>${ic('alert')} الطلاب الذين لم يدفعوا الشهور</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>إجمالي المستحق</span></div></div>
     ${list.length?secs:'<div class="empty">🎉 لا توجد مستحقات</div>'}
