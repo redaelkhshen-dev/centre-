@@ -576,6 +576,23 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .acc-tools .btn:first-child svg.i{transform:none}
 @media(max-width:700px){.gtitle.acc{flex-wrap:wrap;row-gap:4px}.gtitle.acc small{order:3;width:100%;margin:0}.gtitle.acc .gt-name{flex:1}}
 @media(prefers-reduced-motion:reduce){.gbody,.gt-chev{transition:none}}
+.stat.click{cursor:pointer;text-align:right;font:inherit;color:inherit;width:100%;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.stat.click:hover{transform:translateY(-3px);border-color:var(--gold2);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.stat.click.un:hover{border-color:var(--red)}
+.stat.click em{display:block;font-style:normal;font-size:11.5px;color:var(--gold);margin-top:4px;opacity:.9}
+.stat.click .si{animation:hgl 2.6s ease-in-out infinite}
+@keyframes hgl{0%,100%{transform:rotate(0)}8%{transform:rotate(-14deg)}16%{transform:rotate(12deg)}24%{transform:rotate(0)}}
+.pl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.pl-sum>div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.pl-sum b{display:block;font-size:18px}.pl-sum span{font-size:12px;color:var(--muted)}
+.ugrade{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--muted);margin:10px 4px 6px}
+.ugrade small{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.urow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap;transition:border-color .2s,transform .2s}
+.urow:hover{border-color:var(--gold2);transform:translateX(-2px)}
+.urow .av{width:40px;height:40px;font-size:17px;flex:none}
+.ur-main{flex:1;min-width:140px}.ur-main b{display:block;font-size:14.5px}.ur-main small{color:var(--muted);font-size:12px}
+.ur-act{display:flex;gap:6px;align-items:center}
+@media(prefers-reduced-motion:reduce){.stat.click .si{animation:none}}
 </style>
 </head>
 <body>
@@ -1126,8 +1143,8 @@ const V={
       const m=S.payMonth; const list=filtered(S.students).filter(s=>s.status==='active');
       const pay=s=>S.pays[s.id+'_'+m];
       const paid=list.filter(pay), sum=paid.reduce((a,s)=>a+(+pay(s).amount||0),0), exp=list.reduce((a,s)=>a+feeOf(s),0);
-      const stats=`<div class="stats"><div class="stat"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span></div><div class="si">✅</div></div>
-        <div class="stat"><div><b>${list.length-paid.length}</b><span>لم يدفعوا</span></div><div class="si">⏳</div></div>
+      const stats=`<div class="stats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>اضغط لعرض الأسماء ‹</em></div><div class="si">✅</div></button>
+        <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${list.length-paid.length}</b><span>لم يدفعوا</span><em>اضغط لعرض الطلاب في كل مرحلة ‹</em></div><div class="si">⏳</div></button>
         <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si">💰</div></div></div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
       return stats+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
@@ -1356,12 +1373,12 @@ function askPay(sid,month,reopen){
   const s=S.students.find(x=>x.id===sid);
   openModal(`<h3>دفع ${monthLabel(month)}</h3><p style="margin-bottom:12px;color:var(--muted)">${esc(s.name)}</p>
     <label style="font-size:12px;color:var(--muted)">المبلغ</label><input id="payAmt" type="number" value="${feeOf(s)}">
-    <div class="mfoot"><button class="btn gold" onclick="confirmPay('${sid}','${month}',${reopen?'true':'false'})">تأكيد الدفع</button><button class="btn" onclick="${reopen?`openStudent('${sid}')`:'closeModal()'}">إلغاء</button></div>`);
+    <div class="mfoot"><button class="btn gold" onclick="confirmPay('${sid}','${month}',${reopen==='un'?"'un'":reopen?'true':'false'})">تأكيد الدفع</button><button class="btn" onclick="${reopen==='un'?'showPayList(false)':reopen?`openStudent('${sid}')`:'closeModal()'}">إلغاء</button></div>`);
   setTimeout(()=>$('#payAmt')?.select(),50);
 }
 async function confirmPay(sid,month,reopen){
   const a=$('#payAmt').value; if(a===''||Number(a)<0){ toast('أدخل المبلغ','err'); return; }
-  try{ await payMonth(sid,month,a); toast('تم تسجيل الدفع','ok'); reopen?openStudent(sid):closeModal(); }catch(e){ toast('تعذر الحفظ','err'); }
+  try{ await payMonth(sid,month,a); toast('تم تسجيل الدفع','ok'); reopen==='un'?showPayList(false):reopen?openStudent(sid):closeModal(); }catch(e){ toast('تعذر الحفظ','err'); }
 }
 async function unpay(sid,month,reopen){
   if(!confirm('إلغاء دفع هذا الشهر؟')) return;
@@ -1855,6 +1872,32 @@ async function installApp(){
 }
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 updInstall();
+
+/* ---------- قائمة الدافعين / غير الدافعين لكل مرحلة ---------- */
+function showPayList(paidMode){
+  const m=S.payMonth, all=S.students.filter(s=>s.status==='active'), pay=s=>S.pays[s.id+'_'+m];
+  const list=all.filter(s=>paidMode?pay(s):!pay(s));
+  const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
+  const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
+  const amt=s=>paidMode?(+pay(s).amount||0):feeOf(s);
+  const total=list.reduce((a,s)=>a+amt(s),0);
+  const title=paidMode?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا';
+  const secs=stages.map((st,i)=>{
+    const items=byStage.get(st), sum=items.reduce((a,s)=>a+amt(s),0), grades=groupList(items), k='pl|'+(paidMode?'p':'u')+'|'+st;
+    const op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:true;
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب • ${paidMode?'المحصّل':'المطلوب'} ${money(sum)}</small><i class="gt-chev">${ic('chev')}</i></button>
+      <div class="gbody"><div class="gin">${grades.map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
+        const p=pay(s), gr=groupOf(s), gn=gr?gr.name:s.groupName, ph=s.parentPhone||s.phone;
+        return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
+          <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
+          <span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>
+          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;}).join('')).join('')}</div></div></div>`;
+  }).join('');
+  openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
+    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div></div>
+    ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
