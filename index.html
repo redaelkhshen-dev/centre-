@@ -1888,7 +1888,7 @@ function showPayList(paidMode){
   const title=paidMode?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا';
   const secs=stages.map((st,i)=>{
     const items=byStage.get(st), sum=items.reduce((a,s)=>a+amt(s),0), grades=groupList(items), k='pl|'+(paidMode?'p':'u')+'|'+st;
-    const op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:true;
+    const op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:false;
     return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب • ${paidMode?'المحصّل':'المطلوب'} ${money(sum)}</small><i class="gt-chev">${ic('chev')}</i></button>
       <div class="gbody"><div class="gin">${grades.map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
         const p=pay(s), gr=groupOf(s), gn=gr?gr.name:s.groupName, ph=s.parentPhone||s.phone;
@@ -1918,7 +1918,7 @@ function showAttList(mode){
     return mk('present','حاضر','green','check')+mk('absent','غائب','red','close');
   };
   const secs=stages.map(st=>{
-    const items=byStage.get(st), k='al|'+mode+'|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:true;
+    const items=byStage.get(st), k='al|'+mode+'|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:false;
     return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب</small><i class="gt-chev">${ic('chev')}</i></button>
       <div class="gbody"><div class="gin">${groupList(items).map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
         const gr=groupOf(s), gn=gr?gr.name:s.groupName, r=S.att[s.id+'_'+d];
@@ -1939,7 +1939,7 @@ function showDuesList(){
   const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
   const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
   const secs=stages.map(st=>{
-    const items=byStage.get(st), sum=items.reduce((a,s)=>a+duesOf(s).total,0), k='dl|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:true;
+    const items=byStage.get(st), sum=items.reduce((a,s)=>a+duesOf(s).total,0), k='dl|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:false;
     return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب • مستحق ${money(sum)}</small><i class="gt-chev">${ic('chev')}</i></button>
       <div class="gbody"><div class="gin">${groupList(items).map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
         const d=duesOf(s), gr=groupOf(s), gn=gr?gr.name:s.groupName;
