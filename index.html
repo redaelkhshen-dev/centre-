@@ -608,6 +608,29 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #netbar.sync i svg.i{animation:lgspin 1.2s linear infinite}
 @keyframes nbin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(min-width:901px){#netbar{bottom:22px}}
+/* ===== فلاتر الطلاب (الحالة / المرحلة / الصف / المجموعة) ===== */
+.frow.col{flex-wrap:nowrap;align-items:center;gap:12px}
+.frow.col .fl{display:flex;align-items:center;gap:6px;min-width:84px;flex:none;color:var(--muted);font-weight:700;font-size:13px}
+.frow.col .fl svg.i{width:16px;height:16px;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
+.chips.one .csb{min-width:0;width:100%}
+.chips .chip{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:transform .15s,border-color .15s,box-shadow .15s}
+.chips .chip:hover{border-color:var(--gold2);transform:translateY(-1px)}
+.chips .chip.on{box-shadow:0 4px 14px rgba(217,172,63,.28)}
+@media(max-width:700px){
+  .filters{padding:14px 12px;gap:14px}
+  .frow.col{flex-direction:column;align-items:stretch;gap:8px}
+  .frow.col .fl{min-width:0;font-size:12.5px;letter-spacing:.2px;padding-inline:2px}
+  .chips:not(.one){flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:0;padding:3px 2px 7px;
+    -webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+  .chips:not(.one)::-webkit-scrollbar{display:none}
+  .chips .chip{flex:none;scroll-snap-align:center;padding:8px 14px 8px 10px;font-size:13.5px;min-height:38px}
+  .chips .chip .cnt{min-width:24px;height:24px;display:inline-grid;place-items:center;padding:0 6px;border-radius:999px;font-size:12px}
+}
+.filters,.frow.col{min-width:0;max-width:100%}
+.chips{max-width:100%}
+@media(max-width:700px){}
+@media(max-width:900px){.layout>*{min-width:0;width:100%;max-width:100%}.filters{overflow:hidden}.frow.col{overflow:hidden}}
 </style>
 </head>
 <body>
@@ -779,6 +802,7 @@ const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'
 
 /* ---------- التنقل ---------- */
 const ICONS={
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
  wifioff:'<path d="M2 8.8a15 15 0 0 1 4.2-2.600M22 8.800A15 15 0 0 0 9.500 5.100"/><path d="M5 12.500a10 10 0 0 1 3-2M19 12.500a10 10 0 0 0-5.500-2.900"/><path d="M8.500 16.300a5 5 0 0 1 5.600-.8"/><path d="M12 20h.01"/><path d="m3 3 18 18"/>',
  sync:'<path d="M21 12a9 9 0 0 1-15.500 6.200L3 16"/><path d="M3 12a9 9 0 0 1 15.500-6.200L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
  chev:'<path d="M6 9l6 6 6-6"/>',
@@ -873,19 +897,19 @@ function studentsBar(){
       <select onchange="setUi('sort',this.value)"><option value="grade" ${S.ui.sort==='grade'?'selected':''}>ترتيب: المرحلة والصف</option><option value="name" ${S.ui.sort==='name'?'selected':''}>ترتيب: الاسم</option><option value="dues" ${S.ui.sort==='dues'?'selected':''}>ترتيب: الأعلى مستحقات</option><option value="newest" ${S.ui.sort==='newest'?'selected':''}>ترتيب: الأحدث</option></select>
       <div class="seg"><button class="${S.ui.group?'on':''}" onclick="setUi('group',!S.ui.group)" title="تجميع حسب المرحلة والصف">☰ تجميع</button></div>
       <div class="seg"><button class="${S.ui.layout==='table'?'on':''}" onclick="setUi('layout','table')" title="جدول">☰</button><button class="${S.ui.layout==='grid'?'on':''}" onclick="setUi('layout','grid')" title="كروت">▦</button></div></div>
-    <div class="frow"><span class="fl">الحالة</span>
+    <div class="frow col"><span class="fl">${ic('flag')}الحالة</span><div class="chips">
       ${chip(!S.f.status,"setF('status','')",'الكل',scoped.length)}
       ${chip(S.f.status==='active',"setF('status','active')",'نشط',scoped.filter(s=>s.status==='active').length)}
       ${chip(S.f.status==='stopped',"setF('status','stopped')",'موقوف',scoped.filter(s=>s.status==='stopped').length)}
       ${chip(S.f.status==='owing',"setF('status','owing')",'عليه مستحقات',scoped.filter(s=>duesOf(s).months.length).length)}
-      ${chip(S.f.status==='noprice',"setF('status','noprice')",'بدون سعر',scoped.filter(s=>s.status==='active'&&!feeOf(s)).length)}</div>
-    <div class="frow"><span class="fl">المرحلة</span>
+      ${chip(S.f.status==='noprice',"setF('status','noprice')",'بدون سعر',scoped.filter(s=>s.status==='active'&&!feeOf(s)).length)}</div></div>
+    <div class="frow col"><span class="fl">${ic('layers')}المرحلة</span><div class="chips">
       ${chip(!S.f.stage,"setF('stage','')",'كل المراحل',all.length)}
-      ${st.map(x=>chip(S.f.stage===x,`setF('stage','${x}')`,x,all.filter(s=>s.stage===x).length)).join('')}</div>
-    ${S.f.stage?`<div class="frow"><span class="fl">الصف</span>
+      ${st.map(x=>chip(S.f.stage===x,`setF('stage','${x}')`,x,all.filter(s=>s.stage===x).length)).join('')}</div></div>
+    ${S.f.stage?`<div class="frow col"><span class="fl">${ic('cal')}الصف</span><div class="chips">
       ${chip(!S.f.grade,"setF('grade','')",'كل الصفوف',scoped.length)}
-      ${gradesOf(S.f.stage).map(g=>chip(S.f.grade===g,`setF('grade','${g}')`,g,scoped.filter(s=>s.grade===g).length)).join('')}</div>`:''}
-    <div class="frow"><span class="fl">المجموعة</span>${groupSelect("setF('group',this.value)")}</div>
+      ${gradesOf(S.f.stage).map(g=>chip(S.f.grade===g,`setF('grade','${g}')`,g,scoped.filter(s=>s.grade===g).length)).join('')}</div></div>`:''}
+    <div class="frow col"><span class="fl">${ic('users')}المجموعة</span><div class="chips one">${groupSelect("setF('group',this.value)")}</div></div>
     ${hasF?'<div class="frow"><button class="resetf" onclick="resetF()">✖ مسح الفلاتر</button></div>':''}
   </div>`;
 }
