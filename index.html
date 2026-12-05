@@ -1124,9 +1124,9 @@ const V={
       const tab=S.attTab||'all';
       const list=tab==='all'?all:all.filter(s=>stOf(s)===(tab==='none'?'none':tab));
       const tabs=`<div class="frow" style="margin:0 0 12px">`+[['all','الكل',all.length],['present','الحاضرون',p],['absent','الغائبون',a],['none','لم يُسجَّلوا',all.length-p-a]].map(([k,l,n])=>`<button class="chip ${tab===k?'on':''}" onclick="S.attTab='${k}';render()">${l} <span class="cnt">${n}</span></button>`).join('')+`</div>`;
-      const stats=`<div class="stats"><div class="stat"><div><b>${p}</b><span>حاضر</span></div><div class="si">✅</div></div>
-        <div class="stat"><div><b>${a}</b><span>غائب</span></div><div class="si">🚫</div></div>
-        <div class="stat"><div><b>${list.length-p-a}</b><span>لم يُسجَّل</span></div><div class="si">⏳</div></div>
+      const stats=`<div class="stats"><button type="button" class="stat click" onclick="showAttList('present')"><div><b>${p}</b><span>حاضر</span><em>اضغط لعرض الحاضرين ‹</em></div><div class="si">✅</div></button>
+        <button type="button" class="stat click un" onclick="showAttList('absent')"><div><b>${a}</b><span>غائب</span><em>اضغط لعرض الغائبين في كل مرحلة ‹</em></div><div class="si">🚫</div></button>
+        <button type="button" class="stat click" onclick="showAttList('none')"><div><b>${all.length-p-a}</b><span>لم يُسجَّل</span><em>اضغط لعرض من لم يُسجَّل ‹</em></div><div class="si">⏳</div></button>
         <div class="stat"><div><b>${dayOf(d)}</b><span>${dateAr(d)}</span></div><div class="si">📅</div></div></div>`+tabs;
       if(!list.length) return stats+'<div class="card"><div class="empty">'+(tab==='present'?'لا يوجد طلاب حاضرون':tab==='absent'?'لا يوجد طلاب غائبون':tab==='none'?'تم تسجيل كل الطلاب':'لا يوجد طلاب')+' في '+dateArFull(d)+'</div></div>';
       return stats+`<div class="acc-tools"><button type="button" class="btn sm" onclick="toggleAllSecs(true)">${ic('chev')}فتح كل القوائم</button><button type="button" class="btn sm" onclick="toggleAllSecs(false)">${ic('chev')}طي الكل</button></div>`+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
@@ -1896,6 +1896,35 @@ function showPayList(paidMode){
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div></div>
     ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
+
+/* ---------- قوائم الحضور / الغياب / لم يُسجَّل لكل مرحلة ---------- */
+function showAttList(mode){
+  const d=S.attDate, all=S.students.filter(s=>s.status==='active'), stOf=s=>(S.att[s.id+'_'+d]||{}).status||'none';
+  const list=all.filter(s=>stOf(s)===mode);
+  const T={present:['الطلاب الحاضرون','check','حاضر'],absent:['الطلاب الغائبون','close','غائب'],none:['طلاب لم يُسجَّل لهم حضور ولا غياب','alert','لم يُسجَّل']}[mode];
+  const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
+  const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
+  const act=(s)=>{
+    const id=s.id, mk=(st,lbl,cls,i)=>`<button class="btn sm ${cls}" onclick="markAtt('${id}','${d}','${st}').then(()=>showAttList('${mode}'))">${ic(i)}${lbl}</button>`;
+    const ph=s.parentPhone||s.phone;
+    if(mode==='present') return mk('absent','غائب','red','close');
+    if(mode==='absent') return mk('present','حاضر','green','check')+(ph?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:'');
+    return mk('present','حاضر','green','check')+mk('absent','غائب','red','close');
+  };
+  const secs=stages.map(st=>{
+    const items=byStage.get(st), k='al|'+mode+'|'+st, op=S.ui.open&&S.ui.open[k]!==undefined?S.ui.open[k]:true;
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${items.length} طالب</small><i class="gt-chev">${ic('chev')}</i></button>
+      <div class="gbody"><div class="gin">${groupList(items).map(g=>`<div class="ugrade">${esc(g.grade)}<small>${g.items.length}</small></div>`+g.items.map(s=>{
+        const gr=groupOf(s), gn=gr?gr.name:s.groupName, r=S.att[s.id+'_'+d];
+        return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
+          <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','att')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}${r&&r.time?' • '+esc(nAr(r.time)):''}</small></div>
+          <div class="ur-act">${act(s)}</div></div>`;}).join('')).join('')}</div></div></div>`;
+  }).join('');
+  openModal(`<h3>${ic(T[1])} ${T[0]} — ${dateArFull(d)}</h3>
+    <div class="pl-sum"><div><b>${list.length}</b><span>${T[2]}</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${all.length}</b><span>إجمالي الطلاب</span></div></div>
+    ${list.length?secs:`<div class="empty">${mode==='present'?'لا يوجد حاضرون بعد':mode==='absent'?'🎉 لا يوجد غائبون':'تم تسجيل كل الطلاب ✔️'}</div>`}
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
 
