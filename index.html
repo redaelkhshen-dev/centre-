@@ -1990,7 +1990,7 @@ function showDuesList(){
 
 /* ---------- العمل بدون إنترنت ---------- */
 const Net=(()=>{
-  let queued=0, bar=null, syncing=false;
+  let queued=0, bar=null, syncing=false, hideT=null;
   const online=()=>navigator.onLine!==false;
   function ensure(){ if(bar) return bar; bar=document.createElement('div'); bar.id='netbar'; bar.setAttribute('role','status'); document.body.appendChild(bar); return bar; }
   function paint(){
@@ -1998,6 +1998,8 @@ const Net=(()=>{
     if(!online()){ b.className='off show'; b.innerHTML='<i>'+ic('wifioff')+'</i><span><b>أنت تعمل بدون إنترنت</b><small>'+(queued?'تم حفظ '+nAr(queued)+' تسجيل على الجهاز وسيُرسل تلقائيًا عند عودة الاتصال':'كل ما تسجله يُحفظ على جهازك ويُرسل تلقائيًا عند عودة الاتصال')+'</small></span>'; }
     else if(syncing){ b.className='sync show'; b.innerHTML='<i>'+ic('sync')+'</i><span><b>جارٍ مزامنة التسجيلات…</b><small>يتم إرسال ما سُجّل بدون إنترنت</small></span>'; }
     else b.className='';
+    clearTimeout(hideT);
+    if(b.className) hideT=setTimeout(()=>{ b.className=''; },2000);   /* تظهر ثانيتين فقط */
   }
   async function flush(){
     if(!online()||!db||!queued){ paint(); return; }
