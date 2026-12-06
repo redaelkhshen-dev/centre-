@@ -907,6 +907,22 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .stat.pcol .pcbar s{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8891b,#f6dd8f);animation:ppGrow 1.3s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 12px -2px var(--gold)}
 .stat.pcol>em{font-style:normal;font-size:12.5px;color:var(--muted)}
 .stat.pcol>b{font-size:34px!important}.pstats .stat.pcol{flex-direction:column}}
+
+/* مدفوعات — الكمبيوتر */
+@media(min-width:701px){
+  .pstats{grid-template-columns:repeat(3,1fr)}
+  .pstats .stat>div:not(.si){display:flex;flex-direction:column;gap:3px;min-width:0}
+  .pstats .stat.tnet{grid-column:1/-1;padding:18px 22px;gap:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--green) 11%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--green) 35%,var(--line));box-shadow:0 16px 36px -24px var(--green)}
+  .pstats .stat.tnet .tn-l{flex:none}.pstats .stat.tnet .tn-l span{font-size:13.5px;color:var(--muted);font-weight:700}
+  .pstats .stat.tnet .tn-l b{font-size:34px;line-height:1.15;color:var(--green)}
+  .pstats .stat.tnet .tn-f{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:14px}
+  .pstats .stat.tnet .tn-f>div{flex-direction:column;align-items:center;text-align:center;padding:10px 20px;border-radius:14px;background:var(--bg);border:1px solid var(--line);min-width:120px;gap:2px}
+  .pstats .stat.tnet .tn-f small{font-size:11.5px;color:var(--muted)}.pstats .stat.tnet .tn-f b{font-size:18px}
+  .pstats .stat.tnet .tn-f .c2 b{color:var(--amber)}.pstats .stat.tnet .tn-f .c3{border-color:color-mix(in srgb,var(--green) 40%,var(--line))}.pstats .stat.tnet .tn-f .c3 b{color:var(--green)}
+  .pstats .stat.tnet .tn-f i{font-style:normal;font-size:22px;color:var(--muted);font-weight:700}
+  .pstats .stat.tnet .si{width:56px;height:56px;border-radius:18px;flex:none}.pstats .stat.tnet .si svg.i{width:26px;height:26px}
+}
+@media(min-width:701px) and (max-width:1100px){.pstats .stat.tnet{flex-wrap:wrap}.pstats .stat.tnet .tn-f{flex:1 1 100%;order:3}}
 </style>
 </head>
 <body>
@@ -2504,7 +2520,7 @@ function tCalc(t,m){
 function tNetStat(m){
   if(!Object.keys(S.teachers).length) return '';
   const col=monthCollected(m), tp=tPaidAll(m);
-  return `<div class="stat tnet dsk"><div><b style="${col-tp<0?'color:var(--red)':''}">${money(col-tp)}</b><span>الصافي بعد خصم المدرسين</span><em>المحصّل ${money(col)} − المدرسين ${money(tp)}</em></div><div class="si gold">${ic('cap')}</div></div><div class="stat pcol tnet mob"><div class="si ok">${ic('cap')}</div><span>الصافي بعد خصم المدرسين</span><b style="${col-tp<0?'color:var(--red)':''}">${money(col-tp)}</b><em>المحصّل ${money(col)} − المدرسين ${money(tp)}</em></div>`;
+  return `<div class="stat tnet dsk"><div class="tn-l"><span>الصافي بعد خصم المدرسين</span><b style="${col-tp<0?'color:var(--red)':''}">${money(col-tp)}</b></div><div class="tn-f"><div class="c1"><small>المحصّل</small><b>${money(col)}</b></div><i>−</i><div class="c2"><small>مدفوع للمدرسين</small><b>${money(tp)}</b></div><i>=</i><div class="c3"><small>الصافي</small><b>${money(col-tp)}</b></div></div><div class="si gold">${ic('cap')}</div></div><div class="stat pcol tnet mob"><div class="si ok">${ic('cap')}</div><span>الصافي بعد خصم المدرسين</span><b style="${col-tp<0?'color:var(--red)':''}">${money(col-tp)}</b><em>المحصّل ${money(col)} − المدرسين ${money(tp)}</em></div>`;
 }
 function imgToSquare(file,size){
   return new Promise((res,rej)=>{
