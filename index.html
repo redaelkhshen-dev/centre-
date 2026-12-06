@@ -1662,7 +1662,7 @@ function studentForm(id){
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup"></select></div>
     <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
     ${tchOpts?`<div><label>المعلم</label><select id="fTeacher" onchange="fSubjFill()">${tchOpts}</select></div>`:''}
-    <div ${tchOpts?'':'class="full"'}><label>المادة</label><input id="fSubject" value="${esc(subj)}" placeholder="المادة الدراسية"></div>
+    ${tchOpts?`<div><label>المادة</label><input id="fSubject" value="${esc(subj)}" placeholder="المادة الدراسية"></div>`:''}
     <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
     <div><label>ملاحظات</label><input id="fNotes" value="${esc(s.notes)}"></div></div>
@@ -1713,7 +1713,7 @@ async function saveStudent(id){
   const gender=$('#fGender').dataset.v; if(!gender){ $('#fGender').classList.add('err'); toast('اختر نوع الطالب (ذكر / أنثى)','err'); return; }
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
-    ...fd,...groupData(),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),teacherId:$('#fTeacher')?$('#fTeacher').value:'',teacherName:($('#fTeacher')&&S.teachers[$('#fTeacher').value])?S.teachers[$('#fTeacher').value].name:'',subject:$('#fSubject').value.trim(),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
+    ...fd,...groupData(),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#fTeacher')?{teacherId:$('#fTeacher').value,teacherName:S.teachers[$('#fTeacher').value]?S.teachers[$('#fTeacher').value].name:'',subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
     else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
