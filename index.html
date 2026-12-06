@@ -844,6 +844,24 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .aseg button.present.on{background:linear-gradient(160deg,#6ee7a6,#22b36a)}.aseg button.absent.on{background:linear-gradient(160deg,#ff9a9d,#e5484d)}.aseg button.none.on{background:linear-gradient(160deg,#fcd27a,#e8a21c)}
 @media(max-width:900px){.astats{grid-template-columns:repeat(3,1fr)}.adate{grid-column:1/-1}}
 @media(max-width:700px){.astats{gap:9px}.atile{padding:14px 4px 12px;border-radius:18px}.atile b{font-size:26px}.atile .ai{width:40px;height:40px;border-radius:13px}.atile .ai svg.i{width:20px;height:20px}.atile span{font-size:12.5px}.atile em{display:none}.adate{padding:14px 16px}.ad-l b{font-size:26px}.ar{width:74px;height:74px}.aseg button span{font-size:11.5px}}
+
+/* شريط تقدم المدفوعات */
+.pprog{margin:0 0 14px;padding:16px 18px 14px;border-radius:22px;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 12%,var(--panel)),var(--panel) 65%);border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));box-shadow:0 14px 34px -20px var(--gold);animation:pfade .5s both}
+.pp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pp-t{display:flex;align-items:center;gap:9px;min-width:0}.pp-t b{font-size:15.5px}
+.pp-t i{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--green);color:#04210f;animation:ppPop .6s .5s both cubic-bezier(.2,1.5,.4,1)}.pp-t i svg.i{width:16px;height:16px;stroke-width:3}
+.pp-n{font-size:15px;font-weight:700;color:var(--gold);white-space:nowrap}.pp-n b{font-size:24px;font-weight:800}.pp-n span{color:var(--muted);font-size:13px}
+.pp-bar{height:16px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden;position:relative;box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+.pp-fill{height:100%;width:var(--w);border-radius:99px;position:relative;overflow:hidden;background:linear-gradient(90deg,#16a34a,#2fd27a 55%,#f6dd8f);box-shadow:0 0 18px -2px rgba(47,210,122,.7);animation:ppGrow 1.5s cubic-bezier(.2,.8,.2,1) both;min-width:0}
+.pp-fill::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px);background-size:28px 100%;animation:ppStripe 1s linear infinite}
+.pp-fill em{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:ppShine 2.6s 1.4s ease-in-out infinite}
+.pp-bot{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--muted);font-weight:700}.pp-bot span:first-child{color:var(--green)}
+@keyframes ppGrow{from{width:0}to{width:var(--w)}}
+@keyframes ppStripe{to{background-position:28px 0}}
+@keyframes ppShine{0%{transform:translateX(120%)}60%,100%{transform:translateX(-120%)}}
+@keyframes ppPop{from{transform:scale(0)}to{transform:scale(1)}}
+@media(max-width:700px){.pprog{padding:14px 14px 12px;border-radius:20px}.pp-t b{font-size:14px}.pp-n b{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.pp-fill,.pp-fill::before,.pp-fill em{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1434,7 +1452,9 @@ const V={
       const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active');
       const pay=s=>S.pays[s.id+'_'+m];
       const paid=base.filter(pay), unpaid=base.filter(s=>!pay(s)), sum=paid.reduce((a,s)=>a+(+pay(s).amount||0),0), exp=base.reduce((a,s)=>a+feeOf(s),0);
-      const stats=`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
+      const pp=base.length?Math.round(paid.length/base.length*100):0;
+      const progress=`<div class="pprog"><div class="pp-top"><div class="pp-t"><i>${ic('check')}</i><b>تم دفع اشتراك ${monthLabel(m)}</b></div><div class="pp-n"><b>${nAr(paid.length)}</b> / ${nAr(base.length)} <span>طالب</span></div></div><div class="pp-bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><div class="pp-fill" style="--w:${pp}%"><em></em></div></div><div class="pp-bot"><span>${nAr(pp)}٪ نسبة السداد</span><span>${unpaid.length?nAr(unpaid.length)+' متبقّي':'اكتمل السداد 🎉'}</span></div></div>`;
+      const stats=progress+`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
         <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${unpaid.length}</b><span>لم يدفعوا</span><em>عرض الأسماء ‹</em></div><div class="si wait">${ic('clock')}</div></button>
         <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div></div>`;
       if(!base.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
