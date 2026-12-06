@@ -348,6 +348,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.mc .mn{display:flex;flex-direction:column;gap:2px}.mc .mn em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold)}
 .plan.pl2{--c:var(--gold);position:relative;overflow:hidden;gap:14px;padding:18px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--panel)),var(--panel));transition:transform .2s,box-shadow .2s,border-color .2s}
 .plan.pl2.s0{--c:#7fb5f0}.plan.pl2.s1{--c:#f0c36a}.plan.pl2.s2{--c:#c49af0}
 .plan.pl2::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent))}
@@ -1749,8 +1750,8 @@ function ptabHtml(id){
   }
   const months=monthsFrom(s.startMonth).reverse();
   return `<div class="mgrid">${months.map(m=>{ const p=S.pays[id+'_'+m];
-    return p?`<div class="mc paid"><div class="mt"><b>${monthLabel(m)}</b><span class="mst"><span class="badge b-green">مدفوع</span><i class="mcash">${ic('cash')}</i></span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${dateAr(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
-      :`<div class="mc due"><div class="mt"><b>${monthLabel(m)}</b><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
+    return p?`<div class="mc paid"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="mst"><span class="badge b-green">مدفوع</span><i class="mcash">${ic('cash')}</i></span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${dateAr(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
+      :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
 function openStudent(id,tab){
