@@ -348,6 +348,12 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.ovg.g3{grid-template-columns:repeat(3,1fr)}
+.ovc.click{cursor:pointer;font:inherit;color:inherit;text-align:right;width:100%;transition:transform .2s,border-color .2s,box-shadow .2s}
+.ovc.click:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 14px 28px -16px color-mix(in srgb,var(--c) 60%,#000)}
+.ovc .ovh{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:700;font-size:11.5px}
+.ovh i{display:inline-grid;transform:rotate(90deg)}.ovh svg.i{width:12px;height:12px}
+@media(max-width:900px){.ovg.g3{grid-template-columns:1fr 1fr}.ovg.g3>:last-child{grid-column:1/-1}}
 .mc .mn{display:flex;flex-direction:column;gap:2px}.mc .mn em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold)}
 .plan.pl2{--c:var(--gold);position:relative;overflow:hidden;gap:14px;padding:18px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--panel)),var(--panel));transition:transform .2s,box-shadow .2s,border-color .2s}
 .plan.pl2.s0{--c:#7fb5f0}.plan.pl2.s1{--c:#f0c36a}.plan.pl2.s2{--c:#c49af0}
@@ -1316,6 +1322,7 @@ function payWhen(p){
   return `<span class="pdw"><span class="pd-d"><i>${ic('cal')}</i><span><em>${DAYS[d.getDay()]}</em>${dateAr(p.date)}</span></span>${t?`<span class="pd-t"><i>${ic('clock')}</i>${t}</span>`:''}</span>`;
 }
 const ovCard=(cl,ico,v,l,sub)=>`<div class="ovc ${cl}"><i class="ovi">${ic(ico)}</i><div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
+const ovBtn=(cl,ico,v,l,hint,fn)=>`<button type="button" class="ovc click ${cl}" onclick="${fn}"><i class="ovi">${ic(ico)}</i><div><span>${l}</span><b>${v}</b><small class="ovh">${hint}<i>${ic('chev')}</i></small></div></button>`;
 function srow(s,o){
   const c=stCls(s), g=groupOf(s), gn=g?g.name:s.groupName;
   return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}<button type="button" class="sinfo" title="بيانات الطالب كاملة (حضور وغياب ومدفوعات)" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','${o.tab||'months'}')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
@@ -1600,8 +1607,8 @@ const V={
     body:()=>{
       const list=filtered(S.students).filter(s=>duesOf(s).months.length);
       const total=list.reduce((a,s)=>a+duesOf(s).total,0);
-      const stats=`<div class="stats"><button type="button" class="stat click un" onclick="showDuesList()"><div><b>${list.length}</b><span>طلاب عليهم مستحقات</span><em>اضغط لعرض الطلاب الذين لم يدفعوا الشهور ‹</em></div><div class="si">⚠️</div></button>
-        <button type="button" class="stat click un" onclick="showDuesList()"><div><b>${money(total)}</b><span>إجمالي المستحق</span><em>اضغط للتفاصيل في كل مرحلة ‹</em></div><div class="si">💰</div></button></div>`;
+      const totM=list.reduce((a,s)=>a+duesOf(s).months.length,0);
+      const stats=`<div class="ovg g3">${ovBtn('c-wr','alert',nAr(list.length),'طلاب عليهم مستحقات','عرض الأسماء','showDuesList()')}${ovBtn('c-bad','cash',money(total),'إجمالي المستحق','التفاصيل','showDuesList()')}${ovCard('c-st','cal',nAr(totM),'شهور غير مدفوعة',list.length?'بمتوسط '+nAr(Math.round(totM/list.length*10)/10)+' شهر للطالب':'')}</div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">🎉 لا توجد مستحقات</div></div>';
       return stats+slistHtml(sortList(list),s=>{ const d=duesOf(s);
         return srow(s,{status:`<span class="badge b-red">${d.months.length} شهر</span>`,
