@@ -348,6 +348,18 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.plan.pl2{--c:var(--gold);position:relative;overflow:hidden;gap:14px;padding:18px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--panel)),var(--panel));transition:transform .2s,box-shadow .2s,border-color .2s}
+.plan.pl2.s0{--c:#7fb5f0}.plan.pl2.s1{--c:#f0c36a}.plan.pl2.s2{--c:#c49af0}
+.plan.pl2::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent))}
+.plan.pl2:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 14px 28px -16px color-mix(in srgb,var(--c) 60%,#000)}
+.pl-top{display:flex;align-items:center;gap:12px}.pl-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 32%,transparent)}.pl-ic svg.i{width:21px;height:21px}
+.pl-nm{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.pl-nm h4{font-size:16px;line-height:1.3}.pl-nm .tag{font-size:11.5px}
+.pl-amt{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.pl-amt b{font-size:34px;font-weight:900;line-height:1;color:var(--c)}.pl-amt span{font-size:14px;font-weight:700}.pl-amt em{font-style:normal;color:var(--muted);font-weight:600;margin-inline-start:5px}
+.pl-note{color:var(--muted);font-size:13px}
+.pl-st .pl-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}.pl-row span{display:inline-flex;align-items:center;gap:6px}.pl-row svg.i{width:15px;height:15px;color:var(--c)}.pl-row b{color:var(--text,inherit);font-size:16px}
+.pl-bar{height:6px;border-radius:99px;background:var(--panel2);margin-top:8px;overflow:hidden}.pl-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+.pl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pl-acts .btn{justify-content:center}
 .ovg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
 .ovc{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;background:var(--panel);border:1px solid var(--line);--c:var(--gold)}
 .ovc::after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
@@ -1301,6 +1313,7 @@ function payWhen(p){
   let t=''; if(mt){ let h=+mt[1]; const ap=h>=12?'م':'ص'; h=h%12||12; t=nAr(h)+':'+nAr(mt[2])+' '+ap; } else if(p.time) t=esc(nAr(p.time));
   return `<span class="pdw"><span class="pd-d"><i>${ic('cal')}</i><span><em>${DAYS[d.getDay()]}</em>${dateAr(p.date)}</span></span>${t?`<span class="pd-t"><i>${ic('clock')}</i>${t}</span>`:''}</span>`;
 }
+const ovCard=(cl,ico,v,l,sub)=>`<div class="ovc ${cl}"><i class="ovi">${ic(ico)}</i><div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
 function srow(s,o){
   const c=stCls(s), g=groupOf(s), gn=g?g.name:s.groupName;
   return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}<button type="button" class="sinfo" title="بيانات الطالب كاملة (حضور وغياب ومدفوعات)" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','${o.tab||'months'}')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
@@ -1467,7 +1480,7 @@ const V={
       const owing=act.filter(s=>duesOf(s).months.length).length;
       const recent=[...Object.values(S.att).map(a=>({...a,k:'att'})),...Object.values(S.pays).map(p=>({...p,k:'pay'}))].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,12);
       const hasT=Object.keys(S.teachers).length>0, tp=hasT?tPaidAll(m):0, net=coll-tp, tpc=coll>0?Math.min(100,Math.round(tp/coll*100)):0;
-      const oc=(cl,ico,v,l,sub)=>`<div class="ovc ${cl}"><i class="ovi">${ic(ico)}</i><div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
+      const oc=ovCard;
       const seg=(cl,ico,l,v,sub)=>`<div class="ovs ${cl}"><i>${ic(ico)}</i><div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
       return `<div class="ovg">
         ${oc('c-st','users',nAr(S.students.length),'إجمالي الطلاب',nAr(act.length)+' نشط')}
@@ -1489,11 +1502,8 @@ const V={
       const cnt={}; Object.values(S.att).forEach(a=>{ if(a.status==='present'&&a.date.startsWith(ym(new Date()))) cnt[a.studentId]=(cnt[a.studentId]||0)+1; });
       const last=lastAttMap();
       const owing=all.filter(s=>duesOf(s).months.length), owed=owing.reduce((a,s)=>a+duesOf(s).total,0);
-      const stats=`<div class="stats">
-        <div class="stat"><div><b>${all.length}</b><span>إجمالي الطلاب</span></div><div class="si">👥</div></div>
-        <div class="stat"><div><b>${all.filter(s=>s.status==='active').length}</b><span>نشط • ${all.filter(s=>s.status==='stopped').length} موقوف</span></div><div class="si">✅</div></div>
-        <div class="stat"><div><b>${owing.length}</b><span>طلاب عليهم مستحقات</span></div><div class="si">⚠️</div></div>
-        <div class="stat"><div><b>${money(owed)}</b><span>إجمالي المستحقات</span></div><div class="si">💰</div></div></div>`;
+      const nAct=all.filter(s=>s.status==='active').length, nStop=all.length-nAct, pAct=all.length?Math.round(nAct/all.length*100):0;
+      const stats=`<div class="ovg">${ovCard('c-st','users',nAr(all.length),'إجمالي الطلاب',nAr(nAct)+' نشط • '+nAr(nStop)+' موقوف')}${ovCard('c-ok','check',nAr(nAct),'الطلاب النشطون',nAr(pAct)+'٪ من الإجمالي')}${ovCard('c-wr','alert',nAr(owing.length),'طلاب عليهم مستحقات',owing.length?'يحتاجون متابعة':'لا يوجد متأخرون')}${ovCard('c-bad','cash',money(owed),'إجمالي المستحقات',owing.length?'على '+nAr(owing.length)+' طالب':'')}</div>`;
       const info=`<div style="color:var(--muted);font-size:13px;margin:0 2px 10px">عرض ${list.length} من ${all.length} طالب</div>`;
       if(!list.length) return stats+info+`<div class="card"><div class="empty">${all.length?'لا توجد نتائج مطابقة للفلاتر.':'لا يوجد طلاب. اضغط «إضافة طالب» للبدء.'}</div></div>`;
       const head='<thead><tr><th>الطالب</th><th>الواتساب / ولي الأمر</th><th>المرحلة / الصف</th><th>الاشتراك</th><th>الحالة</th><th>الحضور</th><th>المستحق</th><th>إجراءات</th></tr></thead>';
@@ -1512,11 +1522,12 @@ const V={
       const nop=S.students.filter(x=>x.status==='active'&&!feeOf(x)).length;
       const warn=nop?`<div class="warn" style="margin-bottom:14px">⚠️ يوجد ${nop} طالب نشط بدون سعر اشتراك. افتح تعديل الطالب واختر له سعرًا من هذه القائمة.</div>`:'';
       if(!list.length) return warn+`<div class="card"><div class="empty">لا توجد أسعار مضافة بعد. اضغط «إضافة سعر» لتحديد أسعار الشهور لكل مرحلة وصف.</div></div>`;
-      return warn+`<div class="plans">${list.map(p=>{const n=S.students.filter(s=>s.planId===p.id).length;return `<div class="plan"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${esc(p.name)}</h4><span class="tag ${p.stage?'s'+stageIdx(p.stage):''}">${esc(planScope(p))}</span></div>
-        <div class="amt">${money(p.amount)}<small> / شهر</small></div>
-        ${p.notes?`<div style="color:var(--muted);font-size:13px">${esc(p.notes)}</div>`:''}
-        <div style="color:var(--muted);font-size:13px">👥 ${n} طالب مشترك</div>
-        <div class="acts-cell"><button class="btn sm" onclick="planForm('${p.id}')">✏️ تعديل</button><button class="btn sm red" onclick="delPlan('${p.id}')">🗑️ حذف</button></div></div>`}).join('')}</div>`;
+      const totalAct=S.students.filter(x=>x.status==='active').length;
+      return warn+`<div class="plans">${list.map(p=>{const n=S.students.filter(s=>s.planId===p.id).length, w=totalAct?Math.min(100,Math.round(n/totalAct*100)):0, sc=p.stage?'s'+stageIdx(p.stage):'';return `<div class="plan pl2 ${sc}"><div class="pl-top"><i class="pl-ic">${ic('tag')}</i><div class="pl-nm"><h4>${esc(p.name)}</h4><span class="tag ${sc}">${esc(planScope(p))}</span></div></div>
+        <div class="pl-amt"><b>${Number(p.amount||0).toLocaleString('en-US')}</b><span>جنيه<em>/ شهر</em></span></div>
+        ${p.notes?`<div class="pl-note">${esc(p.notes)}</div>`:''}
+        <div class="pl-st"><div class="pl-row"><span>${ic('users')}الطلاب المشتركون</span><b>${nAr(n)}</b></div><div class="pl-bar"><i style="width:${w}%"></i></div></div>
+        <div class="pl-acts"><button class="btn sm" onclick="planForm('${p.id}')">${ic('edit')}تعديل</button><button class="btn sm red" onclick="delPlan('${p.id}')">${ic('trash')}حذف</button></div></div>`}).join('')}</div>`;
     }
   },
   groups:{
