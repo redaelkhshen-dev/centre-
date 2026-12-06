@@ -895,6 +895,16 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .srp-t tr.tot td{background:#faf5e4;font-weight:800;border-top:2px solid #c9a227}
 .modal.wide .sipaper{max-height:70vh;overflow:auto}
 @media(max-width:700px){.tgrid{grid-template-columns:1fr}.tc-grid .k b{font-size:14.5px}.modal.wide .sipaper .srp{zoom:.42}}
+
+.stat.pcol{grid-column:1/-1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 18px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 13%,var(--panel)),var(--panel) 70%);border-color:color-mix(in srgb,var(--gold) 38%,var(--line));box-shadow:0 16px 36px -22px var(--gold)}
+.stat.pcol .si{width:54px;height:54px;border-radius:18px;margin-bottom:2px}.stat.pcol .si svg.i{width:26px;height:26px}
+.stat.pcol>span{font-size:13.5px;font-weight:700;color:var(--muted)}
+.stat.pcol>b{font-size:38px!important;line-height:1.15;font-weight:800;color:var(--gold);letter-spacing:.3px}
+.stat.pcol.tnet>b{color:var(--green)}
+.stat.pcol .pcbar{width:min(360px,86%);height:9px;border-radius:99px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden;margin-top:4px}
+.stat.pcol .pcbar s{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8891b,#f6dd8f);animation:ppGrow 1.3s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 12px -2px var(--gold)}
+.stat.pcol>em{font-style:normal;font-size:12.5px;color:var(--muted)}
+@media(max-width:700px){.stat.pcol>b{font-size:34px!important}.pstats .stat.pcol{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -1494,7 +1504,7 @@ const V={
       const progress=`<div class="pprog"><div class="pp-top"><div class="pp-t"><i>${ic('check')}</i><b>تم دفع اشتراك ${monthLabel(m)}</b></div><div class="pp-n"><b>${nAr(paid.length)}</b> / ${nAr(base.length)} <span>طالب</span></div></div><div class="pp-bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><div class="pp-fill" style="--w:${pp}%"><em></em></div></div><div class="pp-bot"><span>${nAr(pp)}٪ نسبة السداد</span><span>${unpaid.length?nAr(unpaid.length)+' متبقّي':'اكتمل السداد 🎉'}</span></div></div>`;
       const stats=progress+`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
         <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${unpaid.length}</b><span>لم يدفعوا</span><em>عرض الأسماء ‹</em></div><div class="si wait">${ic('clock')}</div></button>
-        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div>${tNetStat(m)}</div>`;
+        <div class="stat pcol"><div class="si gold">${ic('cash')}</div><span>المحصّل من اشتراك ${monthLabel(m)}</span><b>${money(sum)}</b><div class="pcbar"><s style="width:${exp?Math.min(100,Math.round(sum/exp*100)):0}%"></s></div><em>من أصل ${money(exp)} • ${nAr(exp?Math.round(sum/exp*100):0)}٪ تم تحصيله</em></div>${tNetStat(m)}</div>`;
       if(!base.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
       const F=S.payF||'all', pc=(k,l,n)=>`<button class="chip ${F===k?'on':''}" onclick="S.payF='${k}';refreshList()">${l}<span class="cnt">${nAr(n)}</span></button>`;
       const bar=`<div class="pfbar"><div class="chips">${pc('all','الكل',base.length)}${pc('paid','دفعوا',paid.length)}${pc('unpaid','لم يدفعوا',unpaid.length)}</div><div class="pfx"><button class="btn sm" onclick="toggleAllSecs(true)">فتح الكل</button><button class="btn sm" onclick="toggleAllSecs(false)">طي الكل</button></div></div>`;
@@ -2492,7 +2502,7 @@ function tCalc(t,m){
 function tNetStat(m){
   if(!Object.keys(S.teachers).length) return '';
   const col=monthCollected(m), tp=tPaidAll(m);
-  return `<div class="stat tnet"><div><b>${money(col-tp)}</b><span>الصافي بعد خصم المدرسين</span><em>المحصّل ${money(col)} − المدرسين ${money(tp)}</em></div><div class="si gold">${ic('cap')}</div></div>`;
+  return `<div class="stat pcol tnet"><div class="si ok">${ic('cap')}</div><span>الصافي بعد خصم المدرسين</span><b style="${col-tp<0?'color:var(--red)':''}">${money(col-tp)}</b><em>المحصّل ${money(col)} − المدرسين ${money(tp)}</em></div>`;
 }
 function imgToSquare(file,size){
   return new Promise((res,rej)=>{
