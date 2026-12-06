@@ -953,7 +953,7 @@ let unsubs=[];
 
 /* ---------- الدخول ---------- */
 function showLogin(){ $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); updInstall(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
-function showApp(){ Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
+function showApp(){ try{backInit();}catch(e){} Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
 async function doLogin(){
   if(!CONFIGURED){ toast('اربط Firebase أولاً','err'); return; }
   const pin=$('#lPass').value.trim();
@@ -961,7 +961,7 @@ async function doLogin(){
   try{ await auth.signInWithEmailAndPassword(ADMIN_EMAIL, PIN_PREFIX+pin); $('#lPass').value=''; }
   catch(e){ toast(e.code==='auth/too-many-requests'?'محاولات كثيرة، انتظر قليلًا ثم حاول مرة أخرى':e.code==='auth/network-request-failed'?'لا يوجد إنترنت — تسجيل الدخول الأول يحتاج اتصالًا. بعد دخولك مرة سيعمل التطبيق بدون إنترنت.':'الرقم السري غير صحيح','err'); }
 }
-function doLogout(){ stopScan(); auth.signOut(); }
+function doLogout(){ stopScan(); Back.ready=false; auth.signOut(); }
 
 function listen(){
   stopListen();
@@ -2368,6 +2368,22 @@ async function siSend(){
     if(phone) setTimeout(()=>wa(phone,msg),600);
   }catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر تجهيز التقرير','err'); }
 }
+
+
+/* ---------- زر الرجوع (الموبايل) ---------- */
+const Back={ready:false,last:0};
+function backInit(){ if(Back.ready) return; Back.ready=true; try{ history.replaceState({g:0},''); history.pushState({g:1},''); }catch(e){} }
+function backGuard(){ try{ history.pushState({g:1},''); }catch(e){} }
+addEventListener('popstate',()=>{
+  if(!Back.ready) return;
+  if(!(auth&&auth.currentUser)){ Back.ready=false; return; }
+  const ov=$('#overlay');
+  if(ov&&ov.style.display==='flex'){ const prof=!!document.querySelector('#modal .phero'); closeModal(); if(prof&&S.view!=='scan') go('scan'); backGuard(); return; }
+  if(S.view!=='scan'){ go('scan'); backGuard(); return; }
+  const now=Date.now();
+  if(now-Back.last<2500){ Back.ready=false; history.back(); return; }
+  Back.last=now; toast('اضغط رجوع مرة أخرى للخروج'); backGuard();
+});
 
 /* ---------- العمل بدون إنترنت ---------- */
 const Net=(()=>{
