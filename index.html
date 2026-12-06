@@ -348,6 +348,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.tchero{text-align:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1303;margin-bottom:12px;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--gold) 70%,transparent)}
+.tchero small{display:block;font-size:13px;font-weight:700;opacity:.8}.tchero b{display:block;font-size:30px;font-weight:900;line-height:1.3}.tchero em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#7a1115}
+.tchero.neg{background:linear-gradient(135deg,#f3b4b6,#e07a7e)}
+.tclines{display:grid;gap:6px;margin-bottom:6px}.tcl{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
+.tcl span{color:var(--muted)}.tcl.bad b{color:var(--red)}
+.tch{margin:14px 0 8px;font-size:14px;color:var(--gold)}
+.tcrow{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;margin-bottom:8px}.tcrow.ded{grid-template-columns:1.4fr 1fr auto}.tcrow.one{grid-template-columns:1fr auto}
+.tcrow span{color:var(--muted);font-weight:800}.tcrow input{min-width:0}
 .mchip.pdt{grid-column:1/-1}.mchip.pdt b{overflow:visible;white-space:normal}
 .pdw{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px}
 .pd-d{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;min-width:0}
@@ -2529,8 +2537,10 @@ const tPaidAll=m=>Object.keys(S.teachers).reduce((a,id)=>a+tPaid(id,m),0);
 const monthCollected=m=>Object.entries(S.pays).filter(([k])=>k.endsWith('_'+m)).reduce((a,[,p])=>a+(+p.amount||0),0);
 function tCalc(t,m){
   const paid=tPaid(t.id,m), pct=Math.min(99,Math.max(0,+t.centerPct||0));
-  const total=pct>0&&paid>0?paid/(1-pct/100):paid, share=total-paid;
   const rec=tmOf(t.id,m);
+  let total=pct>0&&paid>0?paid/(1-pct/100):paid;
+  if(rec.calc&&Math.round(+rec.calc.net)===Math.round(paid)&&+rec.calc.gross>0) total=+rec.calc.gross;
+  const share=total-paid;
   return {paid,pct,total,share,ap:+rec.apologies||0,ab:+rec.sessions||0,notes:rec.notes||''};
 }
 function tNetStat(m){
@@ -2567,7 +2577,7 @@ function tCard(t,m){
     <div class="tc-mon">${monthLabel(m)}</div>
     <div class="tc-grid"><div class="k w"><small>المبلغ المدفوع للمدرس</small><b>${money(c.paid)}</b></div><div class="k"><small>نسبة السنتر</small><b>${nAr(c.pct)}٪</b></div><div class="k ok"><small>حصة السنتر</small><b>${money(c.share)}</b></div></div>
     <div class="tc-cnt"><div><small>اعتذار عن الحصة</small>${step('apologies',c.ap)}</div><div><small>حضر كام حصة</small>${step('sessions',c.ab)}</div></div>
-    <div class="tc-btns"><button class="btn sm gold" onclick="tMonthForm('${t.id}')">${ic('wallet')}تسجيل المبلغ</button><button class="btn sm" onclick="tReport('${t.id}')">${ic('download')}تقرير PDF</button>${t.phone?`<button class="btn sm wa" onclick="wa('${esc(t.phone)}','')">${ic('msg')}</button>`:''}</div></div>`;
+    <div class="tc-btns"><button class="btn sm gold" onclick="tMonthForm('${t.id}')">${ic('wallet')}تسجيل المبلغ</button><button class="btn sm" onclick="tCalcOpen('${t.id}')">${ic('chart')}حاسبة المستحقات</button><button class="btn sm" onclick="tReport('${t.id}')">${ic('download')}تقرير PDF</button>${t.phone?`<button class="btn sm wa" onclick="wa('${esc(t.phone)}','')">${ic('msg')}</button>`:''}</div></div>`;
 }
 function teacherForm(id){
   const t=id?S.teachers[id]:{name:'',phone:'',address:'',subject:'',centerPct:'',photo:''}; tfPhoto=t.photo||'';
@@ -2674,6 +2684,49 @@ async function payRepPdf(){
   toast('جارٍ تجهيز ملف PDF…');
   try{ siSave(await siMakePdf(payRepHtml()),(PREP.type==='paid'?'كشف الذين دفعوا ':'كشف الذين لم يدفعوا ')+(PREP.stage||'كل المراحل')+' '+S.payMonth+'.pdf'); toast('تم تنزيل الملف','ok'); }
   catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
+}
+
+/* ---------- حاسبة مستحقات المدرس ---------- */
+const TC={id:'',tiers:[],ded:[],pct:20};
+function tcNum(v){ const n=Number(v); return isFinite(n)&&n>0?n:0; }
+function tcCalc(){
+  const gross=TC.tiers.reduce((a,x)=>a+tcNum(x.n)*tcNum(x.p),0), cnt=TC.tiers.reduce((a,x)=>a+tcNum(x.n),0);
+  const pct=Math.min(100,tcNum(TC.pct)), cut=gross*pct/100, after=gross-cut, ded=TC.ded.reduce((a,x)=>a+tcNum(x.a),0), net=after-ded;
+  return {gross,cnt,pct,cut,after,ded,net};
+}
+function tcRes(){
+  const c=tcCalc(), r=(k,v,cl)=>`<div class="tcl ${cl||''}"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="tchero ${c.net<0?'neg':''}"><small>صافي نصيب المدرس</small><b>${money(Math.round(c.net*100)/100)}</b>${c.net<0?'<em>الخصومات أكبر من نصيب المدرس</em>':''}</div>
+    <div class="tclines">${r('عدد الطلاب',nAr(c.cnt))}${r('إجمالي المبلغ المحصّل',money(c.gross))}${r('خصم السنتر ('+nAr(Math.round(c.pct*100)/100)+'٪)','− '+money(Math.round(c.cut*100)/100),'bad')}${r('نصيب المدرس قبل الخصومات',money(Math.round(c.after*100)/100))}${c.ded?r('الخصومات الإضافية','− '+money(c.ded),'bad'):''}</div>`;
+}
+function tcForm(){
+  const row=(arr,i,a,b,pa,pb,pha,phb)=>`<div class="tcrow"><input type="number" min="0" inputmode="decimal" placeholder="${pha}" value="${esc(arr[i][a]??'')}" oninput="tcSet('${arr===TC.tiers?'tiers':'ded'}',${i},'${a}',this.value)"><span>${arr===TC.tiers?'×':''}</span><input ${arr===TC.tiers?'type="number" min="0" inputmode="decimal"':'type="text"'} placeholder="${phb}" value="${esc(arr[i][b]??'')}" oninput="tcSet('${arr===TC.tiers?'tiers':'ded'}',${i},'${b}',this.value)"><button type="button" class="ib" onclick="tcDel('${arr===TC.tiers?'tiers':'ded'}',${i})" aria-label="حذف">${ic('trash')}</button></div>`;
+  const tiers=TC.tiers.map((x,i)=>row(TC.tiers,i,'n','p','','','عدد الطلاب','السعر (ج)')).join('');
+  const ded=TC.ded.map((x,i)=>`<div class="tcrow ded"><input type="text" placeholder="البند (طباعة مذكرات، سكرتارية…)" value="${esc(x.k||'')}" oninput="tcSet('ded',${i},'k',this.value)"><input type="number" min="0" inputmode="decimal" placeholder="المبلغ (ج)" value="${esc(x.a??'')}" oninput="tcSet('ded',${i},'a',this.value)"><button type="button" class="ib" onclick="tcDel('ded',${i})" aria-label="حذف">${ic('trash')}</button></div>`).join('');
+  return `<h4 class="tch">فئات الدفع (عدد الطلاب × السعر)</h4>${tiers}<button type="button" class="btn sm" onclick="tcAdd('tiers')">＋ إضافة فئة</button>
+    <h4 class="tch">نسبة السنتر</h4><div class="tcrow one"><input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${esc(TC.pct)}" oninput="TC.pct=this.value;tcUpd()"><span>٪</span></div>
+    <h4 class="tch">خصومات إضافية من نصيب المدرس</h4>${ded}<button type="button" class="btn sm" onclick="tcAdd('ded')">＋ إضافة خصم</button>`;
+}
+function tcUpd(){ const r=$('#tcRes'); if(r) r.innerHTML=tcRes(); }
+function tcSet(k,i,f,v){ TC[k][i][f]=v; tcUpd(); }
+function tcAdd(k){ TC[k].push(k==='tiers'?{n:'',p:''}:{k:'',a:''}); $('#tcFormBox').innerHTML=tcForm(); tcUpd(); }
+function tcDel(k,i){ TC[k].splice(i,1); if(k==='tiers'&&!TC.tiers.length) TC.tiers.push({n:'',p:''}); $('#tcFormBox').innerHTML=tcForm(); tcUpd(); }
+function tCalcOpen(id){
+  const t=S.teachers[id]; if(!t) return; const rec=tmOf(id,S.tMonth), sv=rec.calc;
+  TC.id=id; TC.tiers=sv&&sv.tiers&&sv.tiers.length?sv.tiers.map(x=>({...x})):[{n:'',p:''}]; TC.ded=sv&&sv.ded?sv.ded.map(x=>({...x})):[];
+  TC.pct=sv&&sv.pct!=null?sv.pct:((+t.centerPct>0)?t.centerPct:20);
+  openModal(`<h3>${ic('chart')} حاسبة مستحقات ${esc(t.name)} — ${monthLabel(S.tMonth)}</h3><div id="tcRes"></div><div id="tcFormBox">${tcForm()}</div>
+    <div class="mfoot"><button class="btn gold" onclick="tcApply()">${ic('check')} اعتماد كمبلغ مدفوع للمدرس</button><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
+  tcUpd();
+}
+async function tcApply(){
+  const t=S.teachers[TC.id]; if(!t) return; const c=tcCalc();
+  if(c.gross<=0){ toast('أدخل أعداد الطلاب وأسعارهم أولًا','err'); return; }
+  if(c.net<0){ toast('الخصومات أكبر من نصيب المدرس','err'); return; }
+  const net=Math.round(c.net*100)/100;
+  const calc={tiers:TC.tiers.filter(x=>tcNum(x.n)||tcNum(x.p)).map(x=>({n:tcNum(x.n),p:tcNum(x.p)})),ded:TC.ded.filter(x=>tcNum(x.a)).map(x=>({k:String(x.k||'').trim(),a:tcNum(x.a)})),pct:c.pct,gross:c.gross,cut:Math.round(c.cut*100)/100,dedTotal:c.ded,net};
+  try{ await db.collection('teacherMonths').doc(TC.id+'_'+S.tMonth).set({teacherId:TC.id,month:S.tMonth,paid:net,calc},{merge:true}); closeModal(); toast('تم اعتماد '+money(net)+' للمدرس','ok'); }
+  catch(e){ toast('تعذر الحفظ','err'); }
 }
 let tRepId='';
 function tReport(id){
