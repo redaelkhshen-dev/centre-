@@ -2541,7 +2541,7 @@ function tCalc(t,m){
   let total=pct>0&&paid>0?paid/(1-pct/100):paid;
   if(rec.calc&&Math.round(+rec.calc.net)===Math.round(paid)&&+rec.calc.gross>0) total=+rec.calc.gross;
   const share=total-paid;
-  return {paid,pct,total,share,ap:+rec.apologies||0,ab:+rec.sessions||0,notes:rec.notes||''};
+  return {calc:rec.calc||null,paid,pct,total,share,ap:+rec.apologies||0,ab:+rec.sessions||0,notes:rec.notes||''};
 }
 function tNetStat(m){
   if(!Object.keys(S.teachers).length) return '';
@@ -2587,7 +2587,8 @@ function teacherForm(id){
     <div><label>رقم الواتساب</label><input id="tPhone" inputmode="tel" dir="ltr" value="${esc(t.phone)}"></div>
     <div><label>المادة الدراسية</label><input id="tSub" value="${esc(t.subject)}"></div>
     <div class="full"><label>عنوان المدرس</label><input id="tAddr" value="${esc(t.address)}"></div>
-    <div><label>نسبة السنتر (٪)</label><input id="tPct" type="number" min="0" max="99" step="0.5" value="${esc(t.centerPct)}"></div></div>
+    <div><label>نسبة السنتر (٪)</label><input id="tPct" type="number" min="0" max="99" step="0.5" value="${esc(t.centerPct)}"></div>
+    <div class="full"><label>المرحلة الدراسية</label><select id="tStage"><option value="">غير محددة</option>${Object.keys(STAGES).map(x=>`<option ${t.stage===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
     <div class="mfoot"><button class="btn gold" onclick="saveTeacher('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
 }
 function tfPrevSet(){ const e=$('#tfPrev'); if(e) e.innerHTML=tfPhoto?`<img src="${tfPhoto}" alt="">`:`<span class="tph0">${ic('cap')}</span>`; }
@@ -2595,7 +2596,7 @@ async function tfPick(inp){ const f=inp.files&&inp.files[0]; inp.value=''; if(!f
 async function saveTeacher(id){
   const name=$('#tName').value.trim(); if(!name){ toast('اكتب اسم المدرس','err'); return; }
   const pct=$('#tPct').value===''?0:Number($('#tPct').value); if(isNaN(pct)||pct<0||pct>=100){ toast('نسبة السنتر يجب أن تكون بين ٠ و ٩٩','err'); return; }
-  const data={name,phone:$('#tPhone').value.trim(),subject:$('#tSub').value.trim(),address:$('#tAddr').value.trim(),centerPct:pct,photo:tfPhoto||''};
+  const data={name,phone:$('#tPhone').value.trim(),subject:$('#tSub').value.trim(),address:$('#tAddr').value.trim(),centerPct:pct,stage:$('#tStage').value,photo:tfPhoto||''};
   try{ if(id){ await db.collection('teachers').doc(id).set(data,{merge:true}); toast('تم حفظ التعديلات','ok'); } else { data.createdAt=Date.now(); await db.collection('teachers').add(data); toast('تمت إضافة المدرس','ok'); } closeModal(); }
   catch(e){ toast('تعذر الحفظ: '+(e.code||''),'err'); }
 }
@@ -2622,6 +2623,14 @@ async function tmStep(id,f,d){
   const m=S.tMonth, cur=+(tmOf(id,m)[f])||0, v=Math.max(0,cur+d); if(v===cur) return;
   try{ await db.collection('teacherMonths').doc(id+'_'+m).set({teacherId:id,month:m,[f]:v},{merge:true}); }catch(e){ toast('تعذر الحفظ','err'); }
 }
+function tStudCards(t,c,m){
+  const k=c.calc, cnt=k&&k.tiers?k.tiers.reduce((a,x)=>a+(+x.n||0),0):0, tot=k&&+k.total>0?Math.max(+k.total,cnt):0, cd=(cl,v,l)=>`<div class="c ${cl}"><b>${v}</b><span>${l}</span></div>`;
+  const cards=[]; if(t.stage) cards.push(cd('w',esc(t.stage),'المرحلة'));
+  if(cnt){ if(tot) cards.push(cd('w',nAr(tot),'عدد الطلاب')); cards.push(cd('ok',nAr(cnt),'دفعوا')); if(tot) cards.push(cd(tot-cnt?'bad':'ok',nAr(tot-cnt),'لم يدفعوا')); }
+  const tiers=k&&k.tiers&&k.tiers.length?`<table class="srp-t"><thead><tr><th>فئة الدفع</th><th>عدد الطلاب</th><th>الإجمالي</th></tr></thead><tbody>${k.tiers.map(x=>`<tr class="blk"><td>${money(x.p)}</td><td>${nAr(x.n)}</td><td>${money(x.n*x.p)}</td></tr>`).join('')}</tbody></table>`:'';
+  if(!cards.length&&!tiers) return '';
+  return (cards.length?`<h3 class="blk">الطلاب — ${monthLabel(m)}</h3><div class="srp-cards blk" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.join('')}</div>`:'')+tiers;
+}
 function tReportHtml(t,m){
   const c=tCalc(t,m), kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   const ms=Object.values(S.tm).filter(x=>x.teacherId===t.id).sort((a,b)=>b.month.localeCompare(a.month));
@@ -2632,6 +2641,7 @@ function tReportHtml(t,m){
     <div class="srp-who blk"><div class="srp-tph">${t.photo?`<img src="${esc(t.photo)}" alt="">`:`<span>${esc((t.name||'؟').trim().charAt(0))}</span>`}</div><div class="srp-nm"><h2>${esc(t.name)}</h2><div class="srp-tags">${t.subject?`<span>${esc(t.subject)}</span>`:''}<span class="g">${monthLabel(m)}</span></div></div></div>
     <div class="srp-grid blk">${kv('رقم الواتساب','<span dir="ltr">'+esc(t.phone||'—')+'</span>')}${kv('العنوان',esc(t.address||'—'))}${kv('المادة الدراسية',esc(t.subject||'—'))}${kv('نسبة السنتر',nAr(c.pct)+'٪')}</div>
     <div class="srp-cards blk"><div class="c w"><b>${money(c.paid)}</b><span>المبلغ المدفوع</span></div><div class="c ok"><b>${money(c.share)}</b><span>حصة السنتر</span></div><div class="c w"><b>${money(c.total)}</b><span>الإيراد المقدّر</span></div><div class="c ${c.ap?'w':'ok'}"><b>${nAr(c.ap)}</b><span>مرات الاعتذار</span></div><div class="c ok"><b>${nAr(c.ab)}</b><span>الحصص التي حضرها</span></div></div>
+    ${tStudCards(t,c,m)}
     ${c.notes?`<div class="srp-note blk"><b>ملاحظات الشهر:</b> ${esc(c.notes)}</div>`:''}
     <h3 class="blk">سجل الشهور</h3>
     ${rows?`<table class="srp-t"><thead><tr><th>الشهر</th><th>المدفوع للمدرس</th><th>حصة السنتر</th><th>اعتذار</th><th>الحصص</th></tr></thead><tbody>${rows}<tr class="blk tot"><td>الإجمالي</td><td>${money(tot.paid)}</td><td>${money(tot.sh)}</td><td>${nAr(tot.ap)}</td><td>${nAr(tot.ab)}</td></tr></tbody></table>`:'<div class="srp-empty blk">لا توجد سجلات شهرية بعد</div>'}
@@ -2704,6 +2714,7 @@ function tcForm(){
   const tiers=TC.tiers.map((x,i)=>row(TC.tiers,i,'n','p','','','عدد الطلاب','السعر (ج)')).join('');
   const ded=TC.ded.map((x,i)=>`<div class="tcrow ded"><input type="text" placeholder="البند (طباعة مذكرات، سكرتارية…)" value="${esc(x.k||'')}" oninput="tcSet('ded',${i},'k',this.value)"><input type="number" min="0" inputmode="decimal" placeholder="المبلغ (ج)" value="${esc(x.a??'')}" oninput="tcSet('ded',${i},'a',this.value)"><button type="button" class="ib" onclick="tcDel('ded',${i})" aria-label="حذف">${ic('trash')}</button></div>`).join('');
   return `<h4 class="tch">فئات الدفع (عدد الطلاب × السعر)</h4>${tiers}<button type="button" class="btn sm" onclick="tcAdd('tiers')">＋ إضافة فئة</button>
+    <h4 class="tch">إجمالي طلاب المدرس (اختياري — لحساب من لم يدفع)</h4><div class="tcrow one"><input type="number" min="0" inputmode="numeric" placeholder="العدد الكلي للطلاب" value="${esc(TC.total??'')}" oninput="TC.total=this.value;tcUpd()"><span></span></div>
     <h4 class="tch">نسبة السنتر</h4><div class="tcrow one"><input type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${esc(TC.pct)}" oninput="TC.pct=this.value;tcUpd()"><span>٪</span></div>
     <h4 class="tch">خصومات إضافية من نصيب المدرس</h4>${ded}<button type="button" class="btn sm" onclick="tcAdd('ded')">＋ إضافة خصم</button>`;
 }
@@ -2714,6 +2725,7 @@ function tcDel(k,i){ TC[k].splice(i,1); if(k==='tiers'&&!TC.tiers.length) TC.tie
 function tCalcOpen(id){
   const t=S.teachers[id]; if(!t) return; const rec=tmOf(id,S.tMonth), sv=rec.calc;
   TC.id=id; TC.tiers=sv&&sv.tiers&&sv.tiers.length?sv.tiers.map(x=>({...x})):[{n:'',p:''}]; TC.ded=sv&&sv.ded?sv.ded.map(x=>({...x})):[];
+  TC.total=sv&&sv.total?sv.total:'';
   TC.pct=sv&&sv.pct!=null?sv.pct:((+t.centerPct>0)?t.centerPct:20);
   openModal(`<h3>${ic('chart')} حاسبة مستحقات ${esc(t.name)} — ${monthLabel(S.tMonth)}</h3><div id="tcRes"></div><div id="tcFormBox">${tcForm()}</div>
     <div class="mfoot"><button class="btn gold" onclick="tcApply()">${ic('check')} اعتماد كمبلغ مدفوع للمدرس</button><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
@@ -2724,7 +2736,7 @@ async function tcApply(){
   if(c.gross<=0){ toast('أدخل أعداد الطلاب وأسعارهم أولًا','err'); return; }
   if(c.net<0){ toast('الخصومات أكبر من نصيب المدرس','err'); return; }
   const net=Math.round(c.net*100)/100;
-  const calc={tiers:TC.tiers.filter(x=>tcNum(x.n)||tcNum(x.p)).map(x=>({n:tcNum(x.n),p:tcNum(x.p)})),ded:TC.ded.filter(x=>tcNum(x.a)).map(x=>({k:String(x.k||'').trim(),a:tcNum(x.a)})),pct:c.pct,gross:c.gross,cut:Math.round(c.cut*100)/100,dedTotal:c.ded,net};
+  const calc={tiers:TC.tiers.filter(x=>tcNum(x.n)||tcNum(x.p)).map(x=>({n:tcNum(x.n),p:tcNum(x.p)})),ded:TC.ded.filter(x=>tcNum(x.a)).map(x=>({k:String(x.k||'').trim(),a:tcNum(x.a)})),pct:c.pct,total:tcNum(TC.total),gross:c.gross,cut:Math.round(c.cut*100)/100,dedTotal:c.ded,net};
   try{ await db.collection('teacherMonths').doc(TC.id+'_'+S.tMonth).set({teacherId:TC.id,month:S.tMonth,paid:net,calc},{merge:true}); closeModal(); toast('تم اعتماد '+money(net)+' للمدرس','ok'); }
   catch(e){ toast('تعذر الحفظ','err'); }
 }
