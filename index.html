@@ -773,6 +773,30 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
   .pfbar{flex-direction:column;align-items:stretch}.pfbar .chips{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.pfx .btn{flex:1}
   .sbx{min-width:0;width:100%}
 }
+
+/* بطاقة المجموعة */
+.pcell.grpc{padding:0;overflow:hidden;gap:0;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 14%,var(--panel2)),var(--panel2) 55%);border-color:color-mix(in srgb,var(--gold) 35%,var(--line))}
+.gc-top{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
+.gc-ic{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1303;box-shadow:0 8px 18px -8px var(--gold)}
+.gc-ic svg.i{width:23px;height:23px}
+.gc-nm{flex:1;min-width:0}.gc-nm small{display:block;color:var(--muted);font-size:12px}.gc-nm b{font-size:19px!important;font-weight:800;line-height:1.35;display:block}
+.gc-next{text-align:center;padding:7px 12px;border-radius:13px;background:color-mix(in srgb,var(--green) 14%,transparent);border:1px solid color-mix(in srgb,var(--green) 40%,transparent);flex:none}
+.gc-next small{display:block;font-size:10.5px;color:var(--muted)}.gc-next b{font-size:13.5px!important;color:var(--green)}
+.gc-time{display:flex;align-items:center;gap:8px;margin:0 14px;padding:14px 12px;border-radius:18px;background:var(--bg);border:1px dashed color-mix(in srgb,var(--gold) 45%,transparent)}
+.gc-t{text-align:center;flex:none}.gc-t small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}.gc-t b{font-size:23px!important;font-weight:800;color:var(--gold);letter-spacing:.2px;white-space:nowrap}
+.gc-mid{flex:1;display:flex;align-items:center;gap:6px;min-width:0}.gc-mid i{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.gc-mid span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);white-space:nowrap}
+.gc-mid span svg.i{width:13px;height:13px}
+.gc-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px 14px 6px}
+.gd{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 7px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--muted);transition:.2s}
+.gd b{font-size:12.5px!important;font-weight:700}
+.gd i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--line)}
+.gd i svg.i{width:11px;height:11px;stroke-width:3}
+.gd.on{background:linear-gradient(160deg,#f6dd8f,var(--gold));color:#1a1405;border-color:transparent;box-shadow:0 8px 16px -9px var(--gold)}
+.gd.on i{background:rgba(0,0,0,.82);border:0;color:#f6dd8f}
+.gd.today{outline:2px solid var(--green);outline-offset:2px}
+.gc-cnt{text-align:center;color:var(--muted);font-size:12px;padding:4px 0 14px}
+@media(max-width:380px){.gc-t b{font-size:19px!important}.gc-next{display:none}}
 </style>
 </head>
 <body>
@@ -1120,6 +1144,18 @@ function slistHtml(list,rowFn,sumFn,acc){
 }
 function toggleSec(btn){ const sec=btn.closest('.gsec'), on=!sec.classList.contains('open'); sec.classList.toggle('open',on); btn.setAttribute('aria-expanded',on); S.ui.open=S.ui.open||{}; S.ui.open[sec.dataset.k]=on; }
 function toggleAllSecs(on){ S.ui.open=S.ui.open||{}; document.querySelectorAll('#main .gsec').forEach(sec=>{ sec.classList.toggle('open',on); sec.querySelector('.gtitle').setAttribute('aria-expanded',on); S.ui.open[sec.dataset.k]=on; }); }
+
+function groupCard(g){
+  const tm=t=>{const [h,m]=String(t||'').split(':').map(Number);return isNaN(h)?null:h*60+(m||0);};
+  const a=tm(g.start), b=tm(g.end); let dur='';
+  if(a!==null&&b!==null&&b>a){ const d=b-a, h=Math.floor(d/60), m=d%60; dur=(h?(h===1?'ساعة':h===2?'ساعتان':nAr(h)+' ساعات'):'')+(h&&m?' و':'')+(m?nAr(m)+' دقيقة':''); }
+  const days=g.days||[], today=DAYS[new Date().getDay()];
+  let next=''; if(days.length){ for(let i=0;i<7;i++){ const d=DAYS[(new Date().getDay()+i)%7]; if(days.includes(d)){ next=i===0?'اليوم':i===1?'غدًا':'يوم '+d; break; } } }
+  const cell=d=>{ const on=days.includes(d); return `<div class="gd ${on?'on':''} ${d===today?'today':''}"><b>${shortDay(d)}</b><i>${on?ic('check'):''}</i></div>`; };
+  return `<div class="gc-top"><div class="gc-ic">${ic('layers')}</div><div class="gc-nm"><small>المجموعة</small><b>${esc(g.name)}</b></div>${next?`<div class="gc-next"><small>الحصة القادمة</small><b>${next}</b></div>`:''}</div>
+    ${a!==null?`<div class="gc-time"><div class="gc-t"><small>من</small><b>${esc(fmtTime(g.start))}</b></div><div class="gc-mid"><i></i><span>${ic('clock')}${dur||'—'}</span><i></i></div><div class="gc-t"><small>إلى</small><b>${g.end?esc(fmtTime(g.end)):'—'}</b></div></div>`:''}
+    <div class="gc-days">${WEEK.map(cell).join('')}</div><div class="gc-cnt">${days.length===1?'يوم واحد':days.length===2?'يومان':nAr(days.length)+' أيام'} في الأسبوع</div>`;
+}
 function groupList(list){
   const m=new Map();
   list.forEach(s=>{ const k=s.stage+'|'+s.grade; if(!m.has(k)) m.set(k,{stage:s.stage,grade:s.grade,items:[]}); m.get(k).items.push(s); });
@@ -1533,7 +1569,7 @@ function openStudent(id,tab){
         <div class="acts-cell" style="justify-content:center"><button class="btn sm" onclick="downloadQR()">⬇️ تحميل</button><button class="btn sm" onclick="printCards([S.students.find(x=>x.id==='${id}')])">🖨️ طباعة الكارت</button></div></div>
       <div class="pdet">
         ${contact('واتساب الطالب',s.phone,'msg')}${contact('رقم ولي الأمر',s.parentPhone,'users')}
-        <div class="pcell full pa"><span>${ic('layers')}المجموعة</span>${g?`<b class="gname">${esc(g.name)}</b><div class="gtime">${ic('clock')}<span>${esc(groupTime(g))}</span></div><div class="dchips">${WEEK.map(x=>`<span class="dchip ${(g.days||[]).includes(x)?'on':''}">${shortDay(x)}</span>`).join('')}</div>`:`<b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
+        <div class="pcell full pa grpc">${g?groupCard(g):`<span>${ic('layers')}المجموعة</span><b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
         <div class="pcell pa"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
         <div class="pcell pa"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b>${MONTHS[+s.startMonth.split('-')[1]-1]}</b><em>${nAr(s.startMonth.split('-')[0])}</em></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
         ${s.notes?`<div class="pcell full pa"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
