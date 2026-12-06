@@ -818,6 +818,32 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .phero .ptags{justify-content:center}
 
 @media(min-width:701px){.pgrid{grid-template-columns:208px 1fr}.pqr{padding:12px 10px;gap:6px}.pqr .qrbox{padding:8px;border-radius:12px}.pqr b{font-size:16px}}
+
+/* الحضور — لوحة الإحصاء */
+.astats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.adate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-radius:20px;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 20%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));box-shadow:0 14px 34px -18px var(--gold)}
+.ad-l small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:700}.ad-l small svg.i{width:15px;height:15px;color:var(--gold)}
+.ad-l b{display:block;font-size:30px;font-weight:800;line-height:1.2;margin-top:4px}.ad-l span{color:var(--gold);font-size:13.5px;font-weight:700}
+.ar{--p:0;width:82px;height:82px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),color-mix(in srgb,var(--muted) 22%,transparent) 0);position:relative}
+.ar::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel)}
+.ar>div{position:relative;text-align:center;line-height:1.15}.ar b{font-size:19px;display:block}.ar small{font-size:9.5px;color:var(--muted)}
+.atile{--c:var(--gold);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px 10px 14px;border-radius:20px;background:var(--panel);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));color:inherit;font:inherit;text-align:center;transition:transform .2s,box-shadow .2s,border-color .2s}
+.atile::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--c) 22%,transparent),transparent 62%);pointer-events:none}
+.atile:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 14px 28px -14px var(--c)}.atile:active{transform:scale(.96)}
+.atile.ok{--c:var(--green)}.atile.bad{--c:var(--red)}.atile.wait{--c:var(--amber)}
+.atile .ai{position:relative;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);margin-bottom:4px}
+.atile .ai svg.i{width:23px;height:23px}
+.atile b{position:relative;font-size:30px;line-height:1.1;font-weight:800}.atile span{position:relative;font-size:13px;font-weight:700;color:var(--muted)}
+.atile u{position:relative;display:block;width:70%;height:5px;border-radius:9px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin-top:8px;overflow:hidden;text-decoration:none}
+.atile u s{display:block;height:100%;border-radius:9px;background:var(--c);transition:width .6s}
+.atile em{position:relative;font-style:normal;font-size:11px;color:var(--c);margin-top:6px;opacity:.9}
+.aseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;margin-bottom:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.aseg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;border-radius:14px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;transition:.2s}
+.aseg button i{display:grid}.aseg button i svg.i{width:17px;height:17px}.aseg button b{font-size:17px;color:var(--text)}
+.aseg button.on{background:linear-gradient(160deg,#f6dd8f,var(--gold));color:#1a1405;box-shadow:0 8px 18px -10px var(--gold)}.aseg button.on b{color:#1a1405}
+.aseg button.present.on{background:linear-gradient(160deg,#6ee7a6,#22b36a)}.aseg button.absent.on{background:linear-gradient(160deg,#ff9a9d,#e5484d)}.aseg button.none.on{background:linear-gradient(160deg,#fcd27a,#e8a21c)}
+@media(max-width:900px){.astats{grid-template-columns:repeat(3,1fr)}.adate{grid-column:1/-1}}
+@media(max-width:700px){.astats{gap:9px}.atile{padding:14px 4px 12px;border-radius:18px}.atile b{font-size:26px}.atile .ai{width:40px;height:40px;border-radius:13px}.atile .ai svg.i{width:20px;height:20px}.atile span{font-size:12.5px}.atile em{display:none}.adate{padding:14px 16px}.ad-l b{font-size:26px}.ar{width:74px;height:74px}.aseg button span{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -1388,11 +1414,11 @@ const V={
       const p=all.filter(s=>stOf(s)==='present').length, a=all.filter(s=>stOf(s)==='absent').length;
       const tab=S.attTab||'all';
       const list=tab==='all'?all:all.filter(s=>stOf(s)===(tab==='none'?'none':tab));
-      const tabs=`<div class="frow" style="margin:0 0 12px">`+[['all','الكل',all.length],['present','الحاضرون',p],['absent','الغائبون',a],['none','لم يُسجَّلوا',all.length-p-a]].map(([k,l,n])=>`<button class="chip ${tab===k?'on':''}" onclick="S.attTab='${k}';render()">${l} <span class="cnt">${n}</span></button>`).join('')+`</div>`;
-      const stats=`<div class="stats"><button type="button" class="stat click" onclick="showAttList('present')"><div><b>${p}</b><span>حاضر</span><em>اضغط لعرض الحاضرين ‹</em></div><div class="si">✅</div></button>
-        <button type="button" class="stat click un" onclick="showAttList('absent')"><div><b>${a}</b><span>غائب</span><em>اضغط لعرض الغائبين في كل مرحلة ‹</em></div><div class="si">🚫</div></button>
-        <button type="button" class="stat click" onclick="showAttList('none')"><div><b>${all.length-p-a}</b><span>لم يُسجَّل</span><em>اضغط لعرض من لم يُسجَّل ‹</em></div><div class="si">⏳</div></button>
-        <div class="stat"><div><b>${dayOf(d)}</b><span>${dateAr(d)}</span></div><div class="si">📅</div></div></div>`+tabs;
+      const tot=all.length, un=tot-p-a, pct=tot?Math.round((p+a)/tot*100):0, pw=v=>tot?Math.round(v/tot*100):0;
+      const tabs=`<div class="aseg">`+[['all','الكل',tot,'users'],['present','حاضر',p,'check'],['absent','غائب',a,'close'],['none','لم يُسجَّل',un,'clock']].map(([k,l,n,i])=>`<button class="${k} ${tab===k?'on':''}" onclick="S.attTab='${k}';render()"><i>${ic(i)}</i><b>${nAr(n)}</b><span>${l}</span></button>`).join('')+`</div>`;
+      const tile=(cls,fn,ico,n,lbl,w)=>`<button type="button" class="atile ${cls}" onclick="${fn}"><i class="ai">${ic(ico)}</i><b>${nAr(n)}</b><span>${lbl}</span><u><s style="width:${w}%"></s></u><em>عرض الأسماء ‹</em></button>`;
+      const stats=`<div class="astats"><div class="adate"><div class="ad-l"><small>${ic('cal')}يوم التسجيل</small><b>${dayOf(d)}</b><span>${dateAr(d)}</span></div><div class="ar" style="--p:${pct}"><div><b>${nAr(pct)}٪</b><small>تم تسجيلهم</small></div></div></div>
+        ${tile('ok',"showAttList('present')",'check',p,'حاضر',pw(p))}${tile('bad',"showAttList('absent')",'close',a,'غائب',pw(a))}${tile('wait',"showAttList('none')",'clock',un,'لم يُسجَّل',pw(un))}</div>`+tabs;
       if(!list.length) return stats+'<div class="card"><div class="empty">'+(tab==='present'?'لا يوجد طلاب حاضرون':tab==='absent'?'لا يوجد طلاب غائبون':tab==='none'?'تم تسجيل كل الطلاب':'لا يوجد طلاب')+' في '+dateArFull(d)+'</div></div>';
       return stats+`<div class="acc-tools"><button type="button" class="btn sm" onclick="toggleAllSecs(true)">${ic('chev')}فتح كل القوائم</button><button type="button" class="btn sm" onclick="toggleAllSecs(false)">${ic('chev')}طي الكل</button></div>`+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
         return srow(s,{tab:'att',status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?ic('check')+'حاضر':st==='absent'?ic('close')+'غائب':'لم يُسجَّل'}</span>`,
