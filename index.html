@@ -862,6 +862,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @keyframes ppPop{from{transform:scale(0)}to{transform:scale(1)}}
 @media(max-width:700px){.pprog{padding:14px 14px 12px;border-radius:20px}.pp-t b{font-size:14px}.pp-n b{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.pp-fill,.pp-fill::before,.pp-fill em{animation:none!important}}
+
+.astats.g3{grid-template-columns:1.6fr 1fr 1fr}
+.atile.static{cursor:default}.atile.static:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
+.atile.static span{text-align:center;line-height:1.35}
+@media(max-width:900px){.astats.g3{grid-template-columns:1fr 1fr}.astats.g3 .adate{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1413,9 +1418,10 @@ const V={
     body:()=>{
       const all=Object.values(S.groups), list=sortGroups(all.filter(gMatch));
       const inG=S.students.filter(x=>groupOf(x)).length, noG=S.students.filter(x=>x.status==='active'&&!groupOf(x)).length;
-      const stats=`<div class="stats"><div class="stat"><div><b>${all.length}</b><span>إجمالي المجاميع</span></div><div class="si">🗂️</div></div>
-        <div class="stat"><div><b>${inG}</b><span>طلاب داخل مجاميع</span></div><div class="si">✅</div></div>
-        <div class="stat"><div><b>${noG}</b><span>طلاب بدون مجموعة</span></div><div class="si">⚠️</div></div></div>`;
+      const act=S.students.filter(x=>x.status==='active').length, inA=act-noG, cov=act?Math.round(inA/act*100):0, wd=v=>act?Math.round(v/act*100):0;
+      const stile=(cls,ico,n,lbl,w)=>`<div class="atile static ${cls}"><i class="ai">${ic(ico)}</i><b>${nAr(n)}</b><span>${lbl}</span><u><s style="width:${w}%"></s></u></div>`;
+      const stats=`<div class="astats g3"><div class="adate"><div class="ad-l"><small>${ic('layers')}إجمالي المجاميع</small><b>${nAr(all.length)} ${all.length===1?'مجموعة':all.length===2?'مجموعتان':all.length<11?'مجاميع':'مجموعة'}</b><span>${nAr(act)} طالب نشط</span></div><div class="ar" style="--p:${cov}"><div><b>${nAr(cov)}٪</b><small>داخل مجاميع</small></div></div></div>
+        ${stile('ok','check',inG,'طلاب داخل مجاميع',wd(inA))}${stile(noG?'wait':'ok','alert',noG,'بدون مجموعة',wd(noG))}</div>`;
       if(!all.length) return stats+'<div class="card"><div class="empty">لا توجد مجاميع بعد. اضغط «إضافة مجموعة» لإنشاء أول مجموعة وتحديد أيامها وميعادها.</div></div>';
       if(!list.length) return stats+'<div class="card"><div class="empty">لا توجد مجاميع مطابقة للفلاتر.</div></div>';
       if(S.ui.gview==='week') return stats+weekView(list);
