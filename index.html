@@ -797,6 +797,25 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .gd.today{outline:2px solid var(--green);outline-offset:2px}
 .gc-cnt{text-align:center;color:var(--muted);font-size:12px;padding:4px 0 14px}
 @media(max-width:380px){.gc-t b{font-size:19px!important}.gc-next{display:none}}
+
+/* ملف الطالب — تنسيق مركزي بأيقونات */
+.pcell:not(.grpc){align-items:center;text-align:center;gap:10px;padding:18px 14px 16px}
+.pcell:not(.grpc)>span{flex-direction:column;gap:8px;font-size:13px;font-weight:700;letter-spacing:.2px}
+.pcell:not(.grpc)>span svg.i{width:42px!important;height:42px!important;padding:10px;border-radius:14px;flex:none;color:var(--k,var(--gold))!important;background:color-mix(in srgb,var(--k,var(--gold)) 15%,transparent);border:1px solid color-mix(in srgb,var(--k,var(--gold)) 38%,transparent);box-shadow:0 8px 18px -10px var(--k,var(--gold))}
+.k-msg{--k:#2fd27a}.k-users{--k:#5aa7ff}.k-fee{--k:var(--gold)}.k-st{--k:#b78cff}.k-nt{--k:#9aa3b2}
+.pcell .ctnum{text-align:center!important;width:100%}
+.pcell .ctbtns{width:100%}
+.pcell .feebig,.pcell .stbig{justify-content:center}
+.pcell .feepl{align-self:center}
+.pcell .row{justify-content:center}
+/* الهيرو */
+.phero .ph-top{flex-direction:column;align-items:center;text-align:center;position:relative;gap:12px}
+.phero .ph-top .pacts{position:absolute;top:0;inset-inline-start:0;margin:0}
+.phero .ph-top .av-ring{width:96px;height:96px;margin-top:30px}.phero .ph-top .av-ring .av{width:88px;height:88px}
+.phero .ph-top .ph-name{order:0!important;flex:none!important;width:100%;text-align:center}
+.phero .ph-top .ph-name h3{justify-content:center;text-align:center}
+.phero .ph-top .ph-name small{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.phero .ptags{justify-content:center}
 </style>
 </head>
 <body>
@@ -1558,7 +1577,7 @@ function openStudent(id,tab){
   const pc=att.filter(a=>a.status==='present').length, ac=att.length-pc, pcm=att.filter(a=>a.status==='present'&&a.date.startsWith(mNow)).length;
   const months=monthsFrom(s.startMonth), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
   const tel=v=>String(v||'').replace(/[^\d+]/g,'');
-  const contact=(label,v,ico)=>`<div class="pcell pa ct"><span>${ic(ico)}${label}</span><b class="ctnum" dir="ltr">${esc(v||'—')}</b>${v?`<div class="ctbtns"><a class="cbtn call" href="tel:${esc(tel(v))}">${ic('phone')}اتصال</a><button class="cbtn wa" onclick="wa('${esc(v)}','')">${ic('msg')}واتساب</button></div>`:''}</div>`;
+  const contact=(label,v,ico)=>`<div class="pcell pa ct k-${ico}"><span>${ic(ico)}${label}</span><b class="ctnum" dir="ltr">${esc(v||'—')}</b>${v?`<div class="ctbtns"><a class="cbtn call" href="tel:${esc(tel(v))}">${ic('phone')}اتصال</a><button class="cbtn wa" onclick="wa('${esc(v)}','')">${ic('msg')}واتساب</button></div>`:''}</div>`;
   const act=s.status==='active', gn=g?g.name:s.groupName;
   openModal(`<div class="phero"><div class="ph-top"><div class="av-ring"><div class="av ${c}">${avIn(s)}</div><i class="pdot ${act?'on':''}"></i></div>
       <div class="ph-name"><h3>${esc(s.name)}</h3><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>
@@ -1570,9 +1589,9 @@ function openStudent(id,tab){
       <div class="pdet">
         ${contact('واتساب الطالب',s.phone,'msg')}${contact('رقم ولي الأمر',s.parentPhone,'users')}
         <div class="pcell full pa grpc">${g?groupCard(g):`<span>${ic('layers')}المجموعة</span><b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
-        <div class="pcell pa"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
-        <div class="pcell pa"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b>${MONTHS[+s.startMonth.split('-')[1]-1]}</b><em>${nAr(s.startMonth.split('-')[0])}</em></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
-        ${s.notes?`<div class="pcell full pa"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
+        <div class="pcell pa k-fee"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
+        <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b>${MONTHS[+s.startMonth.split('-')[1]-1]}</b><em>${nAr(s.startMonth.split('-')[0])}</em></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
+        ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
       <div class="pst pa"><i>${ic('wallet')}</i><b dir="ltr">${paidN} / ${months.length}</b><small>شهور مدفوعة</small></div><div class="pst ${d.total?'red':'green'} pa"><i>${ic('alert')}</i><b data-n="${d.total}" data-money="1">${money(d.total)}</b><small>${d.months.length?d.months.length+' شهر مستحق':'لا مستحقات'}</small></div></div>
