@@ -1,7 +1,7 @@
 /* Service worker — يجعل لوحة التحكم تعمل بدون إنترنت.
    - الصفحة نفسها: الشبكة أولًا (حتى لا تظهر نسخة قديمة) ثم المخزّن عند انقطاع الاتصال.
    - مكتبات CDN والخطوط: من المخزّن أولًا ثم تحديثها بالخلفية. */
-const CACHE = 'centre-shell-v5';
+const CACHE = 'centre-shell-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.jpg'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -10,6 +10,8 @@ const CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
   'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap'
 ];
 const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
