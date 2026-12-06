@@ -837,7 +837,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .pcell:not(.grpc){align-items:center;text-align:center;gap:10px;padding:18px 14px 16px}
 .pcell:not(.grpc)>span{flex-direction:column;gap:8px;font-size:13px;font-weight:700;letter-spacing:.2px}
 .pcell:not(.grpc)>span svg.i{width:42px!important;height:42px!important;padding:10px;border-radius:14px;flex:none;color:var(--k,var(--gold))!important;background:color-mix(in srgb,var(--k,var(--gold)) 15%,transparent);border:1px solid color-mix(in srgb,var(--k,var(--gold)) 38%,transparent);box-shadow:0 8px 18px -10px var(--k,var(--gold))}
-.k-msg{--k:#2fd27a}.k-users{--k:#5aa7ff}.k-fee{--k:var(--gold)}.k-st{--k:#b78cff}.k-nt{--k:#9aa3b2}
+.k-msg{--k:#2fd27a}.k-users{--k:#5aa7ff}.k-fee{--k:var(--gold)}.k-st{--k:#b78cff}.k-nt{--k:#9aa3b2}.k-tc{--k:#f0b84a}
 .pcell .ctnum{text-align:center!important;width:100%}
 .pcell .ctbtns{width:100%}
 .pcell .feebig,.pcell .stbig{justify-content:center}
@@ -1644,8 +1644,11 @@ function refresh(){ if(S.view==='scan'){ renderScanList(); return; } if(S.view==
 /* ---------- الطلاب ---------- */
 function nextCode(){ let max=1000; S.students.forEach(s=>{const n=parseInt(s.code); if(n>max) max=n;}); return String(max+1); }
 function studentForm(id){
-  const s=id?S.students.find(x=>x.id===id):{stage:'',grade:'',status:'active',startMonth:ym(new Date())};
+  const s=id?S.students.find(x=>x.id===id):{stage:'',grade:'',status:'active',startMonth:ym(new Date()),startDate:ymd(new Date())};
   curGroup=s.groupId||'';
+  const tl=Object.entries(S.teachers).map(([k,t])=>({...t,id:t.id||k})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  const tsel=id?(s.teacherId&&S.teachers[s.teacherId]?s.teacherId:''):(tl[0]?tl[0].id:''), tchOpts=tl.length?`<option value="">بدون معلم</option>`+tl.map(t=>`<option value="${esc(t.id)}" ${t.id===tsel?'selected':''}>${esc(t.name)}</option>`).join(''):'';
+  const subj=id?(s.subject||''):((tsel&&S.teachers[tsel]&&S.teachers[tsel].subject)||'');
   curFee=(id&&!s.planId&&Number(s.fee)>0)?Number(s.fee):0; curPlan=s.planId||(curFee?'__keep':'');
   openModal(`<h3>${id?'تعديل بيانات طالب':'إضافة طالب'}</h3><div class="fg">
     <div class="full"><label>اسم الطالب *</label><input id="fName" value="${esc(s.name)}"></div>
@@ -1658,7 +1661,9 @@ function studentForm(id){
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup"></select></div>
     <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
-    <div><label>بداية الاشتراك (شهر)</label><input id="fStart" type="month" value="${esc(s.startMonth||ym(new Date()))}"></div>
+    ${tchOpts?`<div><label>المعلم</label><select id="fTeacher" onchange="fSubjFill()">${tchOpts}</select></div>`:''}
+    <div ${tchOpts?'':'class="full"'}><label>المادة</label><input id="fSubject" value="${esc(subj)}" placeholder="المادة الدراسية"></div>
+    <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
     <div><label>ملاحظات</label><input id="fNotes" value="${esc(s.notes)}"></div></div>
     <div class="mfoot"><button class="btn gold" onclick="saveStudent('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
@@ -1700,6 +1705,7 @@ function feeData(){
   if(v&&S.plans[v]) return {planId:v,fee:Number(S.plans[v].amount)};
   return null;
 }
+function fSubjFill(){ const t=S.teachers[$('#fTeacher').value]; $('#fSubject').value=(t&&t.subject)||''; }
 function setGender(v){ const g=$('#fGender'); g.dataset.v=v; g.classList.remove('err'); g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 async function saveStudent(id){
   const name=$('#fName').value.trim(), stage=$('#fStage').value, grade=$('#fGrade').value;
@@ -1707,7 +1713,7 @@ async function saveStudent(id){
   const gender=$('#fGender').dataset.v; if(!gender){ $('#fGender').classList.add('err'); toast('اختر نوع الطالب (ذكر / أنثى)','err'); return; }
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
-    ...fd,...groupData(),startMonth:$('#fStart').value||ym(new Date()),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
+    ...fd,...groupData(),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),teacherId:$('#fTeacher')?$('#fTeacher').value:'',teacherName:($('#fTeacher')&&S.teachers[$('#fTeacher').value])?S.teachers[$('#fTeacher').value].name:'',subject:$('#fSubject').value.trim(),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
     else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
@@ -1757,7 +1763,8 @@ function openStudent(id,tab){
         ${contact('واتساب الطالب',s.phone,'msg')}${contact('رقم ولي الأمر',s.parentPhone,'users')}
         <div class="pcell full pa grpc">${g?groupCard(g):`<span>${ic('layers')}المجموعة</span><b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
         <div class="pcell pa k-fee"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
-        <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b>${MONTHS[+s.startMonth.split('-')[1]-1]}</b><em>${nAr(s.startMonth.split('-')[0])}</em></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
+        <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b>${s.startDate?nAr(+s.startDate.split('-')[2])+' ':''}${MONTHS[+s.startMonth.split('-')[1]-1]}</b><em>${nAr(s.startMonth.split('-')[0])}</em></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
+        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}المعلم والمادة</span><b>${esc(s.teacherName||'—')}${s.subject?' • '+esc(s.subject):''}</b></div>`:''}
         ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
