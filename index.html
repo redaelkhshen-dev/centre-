@@ -1513,7 +1513,7 @@ const V={
   },
   payments:{
     head:()=>banner('💰','المدفوعات','تسجيل دفع الشهور بالتاريخ واليوم',
-      `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||ym(new Date());render()">`)+filterBar(false),
+      `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||ym(new Date());render()"><button class="btn white prbtn" onclick="payRepOpen()">${ic('download')}تقارير وطباعة</button>`)+filterBar(false),
     body:()=>{
       const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active');
       const pay=s=>S.pays[s.id+'_'+m];
@@ -2610,6 +2610,54 @@ function tReportHtml(t,m){
     <h3 class="blk">سجل الشهور</h3>
     ${rows?`<table class="srp-t"><thead><tr><th>الشهر</th><th>المدفوع للمدرس</th><th>حصة السنتر</th><th>اعتذار</th><th>الحصص</th></tr></thead><tbody>${rows}<tr class="blk tot"><td>الإجمالي</td><td>${money(tot.paid)}</td><td>${money(tot.sh)}</td><td>${nAr(tot.ap)}</td><td>${nAr(tot.ab)}</td></tr></tbody></table>`:'<div class="srp-empty blk">لا توجد سجلات شهرية بعد</div>'}
     <div class="srp-f blk">الإيراد المقدّر = المبلغ المدفوع ÷ (١ − نسبة السنتر) • ${esc(S.settings.centerName)} • صدر بتاريخ ${dateAr(stamp())}</div></div>`;
+}
+
+/* ---------- تقارير المدفوعات (دفعوا / لم يدفعوا) ---------- */
+const PREP={type:'paid',stage:'',grade:''};
+function payRepList(){
+  const m=S.payMonth, base=sorted(S.students.filter(s=>s.status==='active'&&(!PREP.stage||s.stage===PREP.stage)&&(!PREP.grade||s.grade===PREP.grade)));
+  return {m,base,paid:base.filter(s=>S.pays[s.id+'_'+m]),unpaid:base.filter(s=>!S.pays[s.id+'_'+m])};
+}
+function payRepHtml(){
+  const {m,paid,unpaid,base}=payRepList(), isPaid=PREP.type==='paid', list=isPaid?paid:unpaid;
+  const scope=(PREP.stage||'كل المراحل')+(PREP.grade?' • '+PREP.grade:'');
+  const tot=isPaid?list.reduce((a,s)=>a+(+S.pays[s.id+'_'+m].amount||0),0):list.reduce((a,s)=>a+feeOf(s),0);
+  const rows=list.map((s,i)=>{ const p=S.pays[s.id+'_'+m];
+    return isPaid
+      ?`<tr class="blk"><td>${nAr(i+1)}</td><td>${esc(s.name)}</td><td>${esc(s.grade||'')}</td><td><b class="ok">${money(p.amount)}</b></td><td>${monthLabel(m)}</td><td>${dateAr(p.date)}</td><td>${esc(nAr(p.time||'—'))}</td></tr>`
+      :`<tr class="blk"><td>${nAr(i+1)}</td><td>${esc(s.name)}</td><td>${esc(s.grade||'')}</td><td>${esc(nAr(s.code||'—'))}</td><td dir="ltr" style="text-align:right">${esc(nAr(s.parentPhone||s.phone||'—'))}</td><td><b class="bad">${feeOf(s)?money(feeOf(s)):'بدون سعر'}</b></td></tr>`; }).join('');
+  const head=isPaid?'<th>#</th><th>اسم الطالب</th><th>الصف</th><th>المبلغ</th><th>الشهر المدفوع</th><th>تاريخ الدفع</th><th>الوقت</th>'
+                   :'<th>#</th><th>اسم الطالب</th><th>الصف</th><th>الكود</th><th>هاتف ولي الأمر</th><th>المستحق</th>';
+  const foot=isPaid?`<tr class="blk tot"><td></td><td colspan="2">الإجمالي (${nAr(list.length)} طالب)</td><td>${money(tot)}</td><td colspan="3"></td></tr>`
+                   :`<tr class="blk tot"><td></td><td colspan="4">إجمالي المستحق (${nAr(list.length)} طالب)</td><td>${money(tot)}</td></tr>`;
+  return `<div class="srp" id="srp">
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>${isPaid?'كشف الطلاب الذين دفعوا':'كشف الطلاب الذين لم يدفعوا'} — ${monthLabel(m)}</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
+    <div class="srp-cards blk"><div class="c w"><b>${esc(scope)}</b><span>النطاق</span></div><div class="c ${isPaid?'ok':'bad'}"><b>${nAr(list.length)}</b><span>${isPaid?'دفعوا':'لم يدفعوا'}</span></div><div class="c ${isPaid?'bad':'ok'}"><b>${nAr(isPaid?unpaid.length:paid.length)}</b><span>${isPaid?'لم يدفعوا':'دفعوا'}</span></div><div class="c w"><b>${money(tot)}</b><span>${isPaid?'المحصّل':'المستحق'}</span></div></div>
+    <h3 class="blk">${isPaid?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا'} (${nAr(list.length)} من ${nAr(base.length)})</h3>
+    ${rows?`<table class="srp-t"><thead><tr>${head}</tr></thead><tbody>${rows}${foot}</tbody></table>`:`<div class="srp-empty blk">${isPaid?'لا يوجد طلاب دفعوا':'🎉 كل الطلاب دفعوا'} في هذا النطاق</div>`}
+    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateAr(stamp())}</div></div>`;
+}
+function payRepOpen(){
+  openModal(`<h3>${ic('download')} تقارير المدفوعات — ${monthLabel(S.payMonth)}</h3>
+    <div class="fg"><div><label>نوع الكشف</label><select id="prType" onchange="payRepSet()"><option value="paid">الذين دفعوا</option><option value="unpaid">الذين لم يدفعوا</option></select></div>
+    <div><label>المرحلة</label><select id="prStage" onchange="PREP.grade='';payRepSet()"><option value="">كل المراحل</option>${Object.keys(STAGES).map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div class="full"><label>الصف</label><select id="prGrade" onchange="payRepSet()"></select></div></div>
+    <div class="siacts" style="position:static;margin:12px 0"><button class="btn gold" onclick="payRepPrint()">🖨️ طباعة</button><button class="btn" onclick="payRepPdf()">${ic('download')} تنزيل PDF</button><button class="btn" onclick="closeModal()">إغلاق</button></div>
+    <div class="sipaper" id="prv"></div>`,true);
+  $('#prType').value=PREP.type; $('#prStage').value=PREP.stage; payRepSet(true);
+}
+function payRepSet(init){
+  PREP.type=$('#prType').value; PREP.stage=$('#prStage').value;
+  const g=$('#prGrade'); if(!init&&g) PREP.grade=PREP.grade&&gradesOf(PREP.stage).includes(PREP.grade)?PREP.grade:(g.value&&gradesOf(PREP.stage).includes(g.value)?g.value:'');
+  g.innerHTML='<option value="">'+(PREP.stage?'كل الصفوف':'كل الصفوف (اختر مرحلة أولًا)')+'</option>'+gradesOf(PREP.stage).map(x=>`<option ${PREP.grade===x?'selected':''}>${x}</option>`).join('');
+  g.onchange=()=>{PREP.grade=g.value;payRepSet(true);};
+  $('#prv').innerHTML=payRepHtml();
+}
+function payRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=payRepHtml(); setTimeout(()=>window.print(),300); }
+async function payRepPdf(){
+  toast('جارٍ تجهيز ملف PDF…');
+  try{ siSave(await siMakePdf(payRepHtml()),(PREP.type==='paid'?'كشف الذين دفعوا ':'كشف الذين لم يدفعوا ')+(PREP.stage||'كل المراحل')+' '+S.payMonth+'.pdf'); toast('تم تنزيل الملف','ok'); }
+  catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
 }
 let tRepId='';
 function tReport(id){
