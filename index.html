@@ -751,6 +751,28 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .srp-f{margin-top:22px;padding-top:10px;border-top:1px solid #e5e1d4;text-align:center;color:#8a8372;font-size:12px}
 @media print{#printArea.report .srp{width:auto;box-shadow:none;border-radius:0;padding:0}#printArea.report .srp-t tr,#printArea.report .blk{page-break-inside:avoid}}
 @media(max-width:700px){.sibar{gap:8px}.siqr span{display:none}.siqr{padding:0 14px}.sipaper{padding:8px}.sipaper .srp{zoom:.42}}
+
+/* بحث احترافي + مدفوعات */
+.sbx{position:relative;flex:1;min-width:220px;display:flex;align-items:center}
+.sbx>i{position:absolute;inset-inline-start:14px;color:var(--gold);display:grid;pointer-events:none}
+.sbx>i svg.i{width:20px;height:20px}
+.sbx input.search{width:100%;height:52px;padding-inline:46px 44px;font-size:16px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);transition:border-color .2s,box-shadow .25s}
+.sbx input.search:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 18%,transparent),0 8px 24px -10px color-mix(in srgb,var(--gold) 55%,transparent)}
+.sbx input::-webkit-search-cancel-button{display:none}
+.sbx-x{position:absolute;inset-inline-end:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--panel2);color:var(--muted);display:grid;place-items:center}
+.sbx-x svg.i{width:15px;height:15px}.sbx-x:active{transform:scale(.88)}
+.stat .si svg.i{width:22px;height:22px}
+.stat .si.ok{color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)}
+.stat .si.wait{color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent)}
+.stat .si.gold{color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.pfbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.pfbar .chips{flex:none}.pfx{display:flex;gap:8px}
+@media(max-width:700px){
+  .pstats{grid-template-columns:1fr 1fr!important}.pstats .stat:nth-child(3){grid-column:1/-1}
+  .pstats .stat{flex-direction:row-reverse;gap:8px}.pstats .stat b{font-size:24px}.pstats .stat span{font-size:12.5px}
+  .pfbar{flex-direction:column;align-items:stretch}.pfbar .chips{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.pfx .btn{flex:1}
+  .sbx{min-width:0;width:100%}
+}
 </style>
 </head>
 <body>
@@ -881,7 +903,7 @@ const qrText = s => `${s.code}|${s.name}|${s.grade||''}`;
 /* ---------- الحالة ---------- */
 const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards',group:true,layout:(window.innerWidth<700?'grid':'table'),sort:'grade'}, settings:{centerName:'إدارة سنتر مسيو رضا الخشن'},
   view:'scan', f:{q:'',stage:'',grade:'',status:''}, attDate:ymd(new Date()), payMonth:ym(new Date()),
-  sinfo:{q:'',id:''}, scan:{mode:'att', month:'auto', amount:'', facing:'environment', auto:true, camErr:'', res:null, last:null, busy:false, open:{}} };
+  sinfo:{q:'',id:''}, payF:'all', scan:{mode:'att', month:'auto', amount:'', facing:'environment', auto:true, camErr:'', res:null, last:null, busy:false, open:{}} };
 let unsubs=[];
 
 /* ---------- الدخول ---------- */
@@ -930,6 +952,7 @@ const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'
 
 /* ---------- التنقل ---------- */
 const ICONS={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
  flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
  wifioff:'<path d="M2 8.8a15 15 0 0 1 4.2-2.600M22 8.800A15 15 0 0 0 9.500 5.100"/><path d="M5 12.500a10 10 0 0 1 3-2M19 12.500a10 10 0 0 0-5.500-2.900"/><path d="M8.500 16.300a5 5 0 0 1 5.600-.8"/><path d="M12 20h.01"/><path d="m3 3 18 18"/>',
  sync:'<path d="M21 12a9 9 0 0 1-15.500 6.200L3 16"/><path d="M3 12a9 9 0 0 1 15.500-6.200L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
@@ -998,17 +1021,18 @@ function go(v){
 function banner(icon,title,sub,acts=''){
   return `<div class="banner"><div class="t"><div class="bi">${bicon(icon)}</div><div><h2>${title}</h2><p>${sub}</p></div></div><div class="acts">${acts}</div></div>`;
 }
+const searchBox=ph=>`<div class="sbx"><i>${ic('search')}</i><input class="search" id="fq" type="search" placeholder="${ph}" value="${esc(S.f.q)}" oninput="S.f.q=this.value;sbxSync(this);refreshList()" autocomplete="off" enterkeyhint="search"><button type="button" class="sbx-x" style="${S.f.q?'':'display:none'}" onclick="sbxClear()" aria-label="مسح البحث">${ic('close')}</button></div>`;
+function sbxSync(i){ const b=i.parentNode.querySelector('.sbx-x'); if(b) b.style.display=i.value?'':'none'; }
+function sbxClear(){ const i=$('#fq'); if(!i) return; i.value=''; S.f.q=''; sbxSync(i); refreshList(); i.focus(); }
 function filterBar(showStatus){
-  const st=Object.keys(STAGES);
+  const st=Object.keys(STAGES), ch=(on,fn,l)=>`<button class="chip ${on?'on':''}" onclick="${fn}">${l}</button>`;
   return `<div class="filters">
-    <div class="frow"><input class="search" id="fq" placeholder="${S.view==='groups'?'🔎 ابحث باسم المجموعة':'ابحث بالاسم أو رقم الواتس أو الكود'}" value="${esc(S.f.q)}" oninput="S.f.q=this.value;refreshList()"></div>
-    <div class="frow"><span class="fl">المرحلة</span>
-      <button class="chip ${!S.f.stage?'on':''}" onclick="setStage('')">كل المراحل</button>
-      ${st.map(x=>`<button class="chip ${S.f.stage===x?'on':''}" onclick="setStage('${x}')">${x}</button>`).join('')}
-      ${S.f.stage?`<select onchange="S.f.grade=this.value;S.f.group='';render()"><option value="">كل الصفوف</option>${gradesOf(S.f.stage).map(g=>`<option ${S.f.grade===g?'selected':''}>${g}</option>`).join('')}</select>`:''}
-      ${S.f.grade&&S.view!=='groups'?groupSelect():''}
-      ${showStatus?`<select onchange="S.f.status=this.value;refreshList()"><option value="">كل الحالات</option><option value="active" ${S.f.status==='active'?'selected':''}>نشط</option><option value="stopped" ${S.f.status==='stopped'?'selected':''}>موقوف</option></select>`:''}
-    </div></div>`;
+    <div class="frow">${searchBox(S.view==='groups'?'ابحث باسم المجموعة':'ابحث بالاسم أو رقم الواتس أو الكود')}</div>
+    <div class="frow col"><span class="fl">${ic('layers')}المرحلة</span><div class="chips">${ch(!S.f.stage,"setStage('')",'كل المراحل')}${st.map(x=>ch(S.f.stage===x,`setStage('${x}')`,x)).join('')}</div></div>
+    ${S.f.stage?`<div class="frow col"><span class="fl">${ic('cal')}الصف</span><div class="chips one"><select onchange="S.f.grade=this.value;S.f.group='';render()"><option value="">كل الصفوف</option>${gradesOf(S.f.stage).map(g=>`<option ${S.f.grade===g?'selected':''}>${g}</option>`).join('')}</select></div></div>`:''}
+    ${S.f.grade&&S.view!=='groups'?`<div class="frow col"><span class="fl">${ic('users')}المجموعة</span><div class="chips one">${groupSelect()}</div></div>`:''}
+    ${showStatus?`<div class="frow col"><span class="fl">${ic('flag')}الحالة</span><div class="chips one"><select onchange="S.f.status=this.value;refreshList()"><option value="">كل الحالات</option><option value="active" ${S.f.status==='active'?'selected':''}>نشط</option><option value="stopped" ${S.f.status==='stopped'?'selected':''}>موقوف</option></select></div></div>`:''}
+  </div>`;
 }
 function setStage(x){ S.f.stage=x; S.f.grade=''; S.f.group=''; render(); }
 
@@ -1032,7 +1056,7 @@ function studentsBar(){
   const chip=(on,fn,label,n)=>`<button class="chip ${on?'on':''}" onclick="${fn}">${label}<span class="cnt">${n}</span></button>`;
   const hasF=S.f.q||S.f.stage||S.f.grade||S.f.status||S.f.group;
   return `<div class="filters">
-    <div class="frow"><input class="search" id="fq" placeholder="🔎 ابحث بالاسم أو رقم الواتس أو الكود" value="${esc(S.f.q)}" oninput="S.f.q=this.value;refreshList()">
+    <div class="frow">${searchBox('ابحث بالاسم أو رقم الواتس أو الكود')}
       <select onchange="setUi('sort',this.value)"><option value="grade" ${S.ui.sort==='grade'?'selected':''}>ترتيب: المرحلة والصف</option><option value="name" ${S.ui.sort==='name'?'selected':''}>ترتيب: الاسم</option><option value="dues" ${S.ui.sort==='dues'?'selected':''}>ترتيب: الأعلى مستحقات</option><option value="newest" ${S.ui.sort==='newest'?'selected':''}>ترتيب: الأحدث</option></select>
       <div class="seg"><button class="${S.ui.group?'on':''}" onclick="setUi('group',!S.ui.group)" title="تجميع حسب المرحلة والصف">☰ تجميع</button></div>
       <div class="seg"><button class="${S.ui.layout==='table'?'on':''}" onclick="setUi('layout','table')" title="جدول">☰</button><button class="${S.ui.layout==='grid'?'on':''}" onclick="setUi('layout','grid')" title="كروت">▦</button></div></div>
@@ -1324,18 +1348,22 @@ const V={
     head:()=>banner('💰','المدفوعات','تسجيل دفع الشهور بالتاريخ واليوم',
       `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||ym(new Date());render()">`)+filterBar(false),
     body:()=>{
-      const m=S.payMonth; const list=filtered(S.students).filter(s=>s.status==='active');
+      const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active');
       const pay=s=>S.pays[s.id+'_'+m];
-      const paid=list.filter(pay), sum=paid.reduce((a,s)=>a+(+pay(s).amount||0),0), exp=list.reduce((a,s)=>a+feeOf(s),0);
-      const stats=`<div class="stats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>اضغط لعرض الأسماء ‹</em></div><div class="si">✅</div></button>
-        <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${list.length-paid.length}</b><span>لم يدفعوا</span><em>اضغط لعرض الطلاب في كل مرحلة ‹</em></div><div class="si">⏳</div></button>
-        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si">💰</div></div></div>`;
-      if(!list.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
-      return stats+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
+      const paid=base.filter(pay), unpaid=base.filter(s=>!pay(s)), sum=paid.reduce((a,s)=>a+(+pay(s).amount||0),0), exp=base.reduce((a,s)=>a+feeOf(s),0);
+      const stats=`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
+        <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${unpaid.length}</b><span>لم يدفعوا</span><em>عرض الأسماء ‹</em></div><div class="si wait">${ic('clock')}</div></button>
+        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div></div>`;
+      if(!base.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
+      const F=S.payF||'all', pc=(k,l,n)=>`<button class="chip ${F===k?'on':''}" onclick="S.payF='${k}';refreshList()">${l}<span class="cnt">${nAr(n)}</span></button>`;
+      const bar=`<div class="pfbar"><div class="chips">${pc('all','الكل',base.length)}${pc('paid','دفعوا',paid.length)}${pc('unpaid','لم يدفعوا',unpaid.length)}</div><div class="pfx"><button class="btn sm" onclick="toggleAllSecs(true)">فتح الكل</button><button class="btn sm" onclick="toggleAllSecs(false)">طي الكل</button></div></div>`;
+      const list=F==='paid'?paid:F==='unpaid'?unpaid:base;
+      if(!list.length) return stats+bar+'<div class="card"><div class="empty">لا يوجد طلاب في هذا التصنيف</div></div>';
+      return stats+bar+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
         return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'}</span>`,
           meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['السعر',pl?esc(pl.name):'—'],['تاريخ الدفع',p?dateAr(p.date)+' • '+esc(nAr(p.time||'')):'—']],
           acts:p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">${ic('undo')}إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">${ic('wallet')}تسجيل دفع</button>`}); },
-        items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${c} من ${items.length} • ${money(t)}`; });
+        items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${nAr(c)} من ${nAr(items.length)} • ${money(t)}`; },'pay');
     }
   },
   dues:{
