@@ -867,6 +867,34 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .atile.static{cursor:default}.atile.static:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
 .atile.static span{text-align:center;line-height:1.35}
 @media(max-width:900px){.astats.g3{grid-template-columns:1fr 1fr}.astats.g3 .adate{grid-column:1/-1}}
+
+/* مدرسين السنتر */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tcard{padding:16px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 8%,var(--panel)),var(--panel) 55%);border:1px solid color-mix(in srgb,var(--gold) 28%,var(--line));animation:pfade .45s both;display:flex;flex-direction:column;gap:12px}
+.tc-top{display:flex;align-items:center;gap:12px}
+.tc-ph{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--gold),var(--gold2));flex:none;box-shadow:0 8px 20px -10px var(--gold)}
+.tc-ph img,.tc-ph .tph0{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--panel2);font-size:24px;font-weight:800;color:var(--gold)}
+.tph0 svg.i{width:26px;height:26px}
+.tc-id{flex:1;min-width:0}.tc-id b{display:block;font-size:17px;line-height:1.35}.tc-id small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.tc-sub{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}.tc-sub svg.i{width:13px;height:13px}
+.tc-acts{display:flex;gap:6px}
+.tc-mon{align-self:flex-start;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.tc-grid{display:grid;grid-template-columns:1.3fr 1fr 1.1fr;gap:8px}
+.tc-grid .k{padding:10px 8px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center}
+.tc-grid .k small{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}.tc-grid .k b{font-size:16px}
+.tc-grid .k.w b{color:var(--gold)}.tc-grid .k.ok b{color:var(--green)}
+.tc-cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tc-cnt>div{padding:10px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center}.tc-cnt small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.tstep{display:flex;align-items:center;justify-content:center;gap:12px}.tstep b{font-size:22px;min-width:26px}
+.tstep button{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:20px;line-height:1;transition:.15s}.tstep button:active{transform:scale(.88)}
+.tc-btns{display:flex;gap:8px;flex-wrap:wrap}.tc-btns .btn{display:inline-flex;align-items:center;gap:6px;flex:1;justify-content:center}.tc-btns .btn.wa{flex:none;padding-inline:14px}.tc-btns svg.i{width:16px;height:16px}
+.tf-ph{display:flex;align-items:center;gap:14px}
+.stat.tnet{grid-column:1/-1}
+.srp-tph{width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid #c9a227;flex:none;background:#faf5e4;display:grid;place-items:center;font-size:34px;font-weight:800;color:#8a6508}.srp-tph img{width:100%;height:100%;object-fit:cover}
+.srp-who{justify-content:flex-start!important}
+.srp-t tr.tot td{background:#faf5e4;font-weight:800;border-top:2px solid #c9a227}
+.modal.wide .sipaper{max-height:70vh;overflow:auto}
+@media(max-width:700px){.tgrid{grid-template-columns:1fr}.tc-grid .k b{font-size:14.5px}.modal.wide .sipaper .srp{zoom:.42}}
 </style>
 </head>
 <body>
@@ -997,7 +1025,7 @@ const qrText = s => `${s.code}|${s.name}|${s.grade||''}`;
 /* ---------- الحالة ---------- */
 const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards',group:true,layout:(window.innerWidth<700?'grid':'table'),sort:'grade'}, settings:{centerName:'إدارة سنتر مسيو رضا الخشن'},
   view:'scan', f:{q:'',stage:'',grade:'',status:''}, attDate:ymd(new Date()), payMonth:ym(new Date()),
-  sinfo:{q:'',id:''}, payF:'all', scan:{mode:'att', month:'auto', amount:'', facing:'environment', auto:true, camErr:'', res:null, last:null, busy:false, open:{}} };
+  sinfo:{q:'',id:''}, payF:'all', teachers:{}, tm:{}, tMonth:ym(new Date()), scan:{mode:'att', month:'auto', amount:'', facing:'environment', auto:true, camErr:'', res:null, last:null, busy:false, open:{}} };
 let unsubs=[];
 
 /* ---------- الدخول ---------- */
@@ -1019,6 +1047,8 @@ function listen(){
   unsubs.push(db.collection('payments').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.pays=o; refresh(); }));
   unsubs.push(db.collection('plans').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.plans=o; refresh(); },e=>toast('خطأ في تحميل الأسعار: '+e.code,'err')));
   unsubs.push(db.collection('groups').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.groups=o; refresh(); },e=>toast('خطأ في تحميل المجاميع: '+e.code,'err')));
+  unsubs.push(db.collection('teachers').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.teachers=o; refresh(); },e=>toast('خطأ في تحميل المدرسين: '+e.code,'err')));
+  unsubs.push(db.collection('teacherMonths').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.tm=o; refresh(); }));
   unsubs.push(db.collection('settings').doc('main').onSnapshot(d=>{ if(d.exists) S.settings={...S.settings,...d.data()}; applyAvatar(); $('#centerName').textContent=S.settings.centerName; refresh(); }));
 }
 function stopListen(){ unsubs.forEach(u=>u()); unsubs=[]; }
@@ -1047,6 +1077,7 @@ const planScope = p => p.grade?p.grade:(p.stage?p.stage+' (كل الصفوف)':'
 /* ---------- التنقل ---------- */
 const ICONS={
  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v6"/>',
  flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
  wifioff:'<path d="M2 8.8a15 15 0 0 1 4.2-2.600M22 8.800A15 15 0 0 0 9.500 5.100"/><path d="M5 12.500a10 10 0 0 1 3-2M19 12.500a10 10 0 0 0-5.500-2.900"/><path d="M8.500 16.300a5 5 0 0 1 5.600-.8"/><path d="M12 20h.01"/><path d="m3 3 18 18"/>',
  sync:'<path d="M21 12a9 9 0 0 1-15.500 6.200L3 16"/><path d="M3 12a9 9 0 0 1 15.500-6.200L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
@@ -1082,7 +1113,7 @@ const ICONS={
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const EMO2ICON={'👥':'users','🗂️':'layers','✅':'check','💰':'wallet','⚠️':'alert','🏷️':'tag','📊':'chart','📷':'scan'};
 const bicon=e=>EMO2ICON[e]?ic(EMO2ICON[e]):e;
-const NAV=[['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['sinfo','idcard','بيانات طالب'],['plans','tag','أسعار الشهور'],['overview','chart','نظرة عامة']];
+const NAV=[['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['sinfo','idcard','بيانات طالب'],['teachers','cap','مدرسين السنتر'],['plans','tag','أسعار الشهور'],['overview','chart','نظرة عامة']];
 const BNAV=[['students','users','الطلاب'],['attendance','check','الحضور'],['scan','scan','المسح'],['payments','wallet','الدفع']];
 function renderNav(){
   $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1])}</span>${n[2]}</button>`).join('')+`<div class="sdiv"></div><button class="nav" onclick="openSettings()"><span class="ic">${ic('sliders')}</span>الإعدادات</button>`;
@@ -1100,6 +1131,7 @@ function openMore(){
     ${b("closeModal();go('plans')",'tag','أسعار الشهور','خطط الاشتراك')}
     ${b("closeModal();go('overview')",'chart','نظرة عامة','أرقام السنتر')}
     ${b("closeModal();go('sinfo')",'idcard','بيانات طالب','تقرير PDF وواتساب')}
+    ${b("closeModal();go('teachers')",'cap','مدرسين السنتر','الحسابات والتقارير')}
     ${isStandalone()?'':b('closeModal();installApp()','download','تثبيت كتطبيق','على الشاشة')}
     ${b('openSettings()','sliders','الإعدادات','الأمان والنسخ')}
     ${b('closeModal();doLogout()','logout','تسجيل الخروج','إنهاء الجلسة','danger wide2')}
@@ -1462,7 +1494,7 @@ const V={
       const progress=`<div class="pprog"><div class="pp-top"><div class="pp-t"><i>${ic('check')}</i><b>تم دفع اشتراك ${monthLabel(m)}</b></div><div class="pp-n"><b>${nAr(paid.length)}</b> / ${nAr(base.length)} <span>طالب</span></div></div><div class="pp-bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><div class="pp-fill" style="--w:${pp}%"><em></em></div></div><div class="pp-bot"><span>${nAr(pp)}٪ نسبة السداد</span><span>${unpaid.length?nAr(unpaid.length)+' متبقّي':'اكتمل السداد 🎉'}</span></div></div>`;
       const stats=progress+`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
         <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${unpaid.length}</b><span>لم يدفعوا</span><em>عرض الأسماء ‹</em></div><div class="si wait">${ic('clock')}</div></button>
-        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div></div>`;
+        <div class="stat"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div>${tNetStat(m)}</div>`;
       if(!base.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
       const F=S.payF||'all', pc=(k,l,n)=>`<button class="chip ${F===k?'on':''}" onclick="S.payF='${k}';refreshList()">${l}<span class="cnt">${nAr(n)}</span></button>`;
       const bar=`<div class="pfbar"><div class="chips">${pc('all','الكل',base.length)}${pc('paid','دفعوا',paid.length)}${pc('unpaid','لم يدفعوا',unpaid.length)}</div><div class="pfx"><button class="btn sm" onclick="toggleAllSecs(true)">فتح الكل</button><button class="btn sm" onclick="toggleAllSecs(false)">طي الكل</button></div></div>`;
@@ -1496,6 +1528,12 @@ const V={
     head:()=>`<div class="banner"><div class="t"><div class="bi">${ic('idcard')}</div><div><h2>بيانات طالب</h2><p>ابحث عن الطالب بالاسم أو الكود أو امسح الـ QR، ثم اطبع تقريره أو نزّله PDF أو أرسله لولي الأمر</p></div></div></div>
       <div class="sibar"><div class="sisearch"><input id="siq" placeholder="🔎 اسم الطالب أو الكود أو رقم الهاتف" autocomplete="off" value="${esc(S.sinfo.q)}" oninput="siSearch(this.value)"></div><button class="btn gold siqr" onclick="siScan()">${ic('scan')}<span>مسح QR</span></button></div>`,
     body:()=>siBody()
+  },
+
+  teachers:{
+    head:()=>banner(ic('cap'),'مدرسين السنتر','بيانات المدرسين وحساباتهم الشهرية',
+      `<input type="month" style="width:auto" value="${S.tMonth}" onchange="S.tMonth=this.value||ym(new Date());render()"><button class="btn white" onclick="teacherForm()">＋ إضافة مدرس</button>`),
+    body:()=>tBody()
   },
   scan:{
     head:()=>`<div class="scanpage">
@@ -1865,7 +1903,7 @@ function renderScanList(){
 }
 
 /* ---------- الإعدادات ---------- */
-function backupCounts(){ return {students:S.students.length,attendance:Object.keys(S.att).length,payments:Object.keys(S.pays).length,groups:Object.keys(S.groups).length,plans:Object.keys(S.plans).length}; }
+function backupCounts(){ return {students:S.students.length,attendance:Object.keys(S.att).length,payments:Object.keys(S.pays).length,groups:Object.keys(S.groups).length,plans:Object.keys(S.plans).length,teachers:Object.keys(S.teachers).length}; }
 const avSrc=()=>S.settings.avatar||window.__av||'logo.jpg';
 function applyAvatar(){
   const a=S.settings.avatar||'';
@@ -1930,6 +1968,7 @@ const WIPES=[
  {k:'att',t:'مسح الحضور والغياب',d:'كل سجلات الحضور والغياب. الطلاب والمدفوعات تبقى.'},
  {k:'pays',t:'مسح المدفوعات',d:'كل سجلات دفع الشهور. الطلاب والحضور يبقون.'},
  {k:'students',t:'مسح الطلاب',d:'كل الطلاب مع حضورهم ومدفوعاتهم. المجاميع والأسعار تبقى.'},
+ {k:'teachers',t:'مسح المدرسين',d:'كل المدرسين وسجلاتهم الشهرية. الطلاب والمدفوعات تبقى.'},
  {k:'groups',t:'مسح المجاميع',d:'كل المجاميع. بيانات الطلاب تبقى.'},
  {k:'plans',t:'مسح أسعار الشهور',d:'كل الأسعار المسجلة. الطلاب يحتفظون بآخر سعر لهم.'},
  {k:'reset',t:'إرجاع النظام للوضع الافتراضي',d:'يمسح كل شيء (طلاب، حضور، مدفوعات، مجاميع، أسعار) ويعيد الإعدادات كأول تشغيل. الرقم السري لا يتغيّر.'}
@@ -1954,7 +1993,7 @@ async function doWipe(){
   if(!confirm('تأكيد نهائي: '+w.t+'\nلا يمكن التراجع عن هذه العملية. هل أنت متأكد؟')){ btn.disabled=false; return; }
   btn.textContent='جارٍ المسح…';
   try{
-    const cols={att:['attendance'],pays:['payments'],students:['attendance','payments','students'],groups:['groups'],plans:['plans'],reset:['attendance','payments','students','groups','plans']}[k];
+    const cols={att:['attendance'],pays:['payments'],students:['attendance','payments','students'],groups:['groups'],teachers:['teachers','teacherMonths'],plans:['plans'],reset:['attendance','payments','students','groups','plans','teachers','teacherMonths']}[k];
     let total=0; for(const c of cols) total+=await wipeCol(c);
     if(k==='reset'){ await db.collection('settings').doc('main').set({centerName:'إدارة سنتر مسيو رضا الخشن',lastBackupAt:null}); }
     S.f={q:'',stage:'',grade:'',status:'',group:''}; closeModal(); render();
@@ -2006,7 +2045,7 @@ const TEXTCOLS={students:[2,3],dues:[4,5],attendance:[],payments:[],groups:[]};
 function exportJSON(){
   const strip=o=>({...o});
   const out={app:'center-management',version:1,exportedAt:new Date().toISOString(),counts:backupCounts(),
-    data:{students:S.students.map(strip),attendance:Object.values(S.att).map(strip),payments:Object.values(S.pays).map(strip),groups:Object.values(S.groups).map(strip),plans:Object.values(S.plans).map(strip),settings:{...S.settings}}};
+    data:{students:S.students.map(strip),attendance:Object.values(S.att).map(strip),payments:Object.values(S.pays).map(strip),groups:Object.values(S.groups).map(strip),plans:Object.values(S.plans).map(strip),teachers:Object.values(S.teachers).map(strip),teacherMonths:Object.values(S.tm).map(strip),settings:{...S.settings}}};
   dl(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),`centre-backup-${stamp()}.json`); markBackup(); toast('تم تنزيل النسخة الكاملة','ok');
 }
 function exportXLSX(){
@@ -2378,7 +2417,7 @@ function siPrint(){
 async function siMakePdf(s){
   if(typeof html2canvas==='undefined'||!window.jspdf) throw new Error('lib');
   const host=document.createElement('div'); host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';
-  host.innerHTML=siReport(s); document.body.appendChild(host);
+  host.innerHTML=typeof s==='string'?s:siReport(s); document.body.appendChild(host);
   try{
     const el=host.firstElementChild; el.classList.add('pdfmode');
     await Promise.all([...host.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;})));
@@ -2436,6 +2475,140 @@ addEventListener('popstate',()=>{
   if(now-Back.last<2500){ Back.ready=false; history.back(); return; }
   Back.last=now; toast('اضغط رجوع مرة أخرى للخروج'); backGuard();
 });
+
+
+/* ---------- مدرسين السنتر ---------- */
+let tfPhoto='';
+const tmOf=(id,m)=>S.tm[id+'_'+m]||{};
+const tPaid=(id,m)=>+tmOf(id,m).paid||0;
+const tPaidAll=m=>Object.keys(S.teachers).reduce((a,id)=>a+tPaid(id,m),0);
+const monthCollected=m=>Object.entries(S.pays).filter(([k])=>k.endsWith('_'+m)).reduce((a,[,p])=>a+(+p.amount||0),0);
+function tCalc(t,m){
+  const paid=tPaid(t.id,m), pct=Math.min(99,Math.max(0,+t.centerPct||0));
+  const total=pct>0&&paid>0?paid/(1-pct/100):paid, share=total-paid;
+  const rec=tmOf(t.id,m);
+  return {paid,pct,total,share,ap:+rec.apologies||0,ab:+rec.absences||0,notes:rec.notes||''};
+}
+function tNetStat(m){
+  if(!Object.keys(S.teachers).length) return '';
+  const col=monthCollected(m), tp=tPaidAll(m);
+  return `<div class="stat tnet"><div><b>${money(col-tp)}</b><span>الصافي بعد خصم المدرسين</span><em>المحصّل ${money(col)} − المدرسين ${money(tp)}</em></div><div class="si gold">${ic('cap')}</div></div>`;
+}
+function imgToSquare(file,size){
+  return new Promise((res,rej)=>{
+    if(!file||!/^image\//.test(file.type)) return rej(new Error('type'));
+    const rd=new FileReader(); rd.onerror=()=>rej(new Error('read'));
+    rd.onload=()=>{ const im=new Image(); im.onerror=()=>rej(new Error('img'));
+      im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=size; const x=c.getContext('2d'); const m=Math.min(im.width,im.height);
+        x.fillStyle='#fff'; x.fillRect(0,0,size,size); x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size); res(c.toDataURL('image/jpeg',.86)); };
+      im.src=rd.result; };
+    rd.readAsDataURL(file);
+  });
+}
+const tPhotoHtml=(t,cls='')=>t.photo?`<img class="${cls}" src="${esc(t.photo)}" alt="">`:`<span class="${cls} tph0">${esc((t.name||'؟').trim().charAt(0))}</span>`;
+function tBody(){
+  const m=S.tMonth, list=Object.values(S.teachers).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  const col=monthCollected(m), tp=tPaidAll(m), net=col-tp, pc=col>0?Math.min(100,Math.round(tp/col*100)):0;
+  const sh=list.reduce((a,t)=>a+tCalc(t,m).share,0);
+  const tile=(cls,ico,v,l)=>`<div class="atile static ${cls}"><i class="ai">${ic(ico)}</i><b>${money(v)}</b><span>${l}</span></div>`;
+  const stats=`<div class="astats g3"><div class="adate"><div class="ad-l"><small>${ic('cap')}صافي محصّل ${monthLabel(m)}</small><b>${money(net)}</b><span>${nAr(list.length)} ${list.length===1?'مدرس':list.length===2?'مدرسان':'مدرسين'}${sh>0?' • حصة السنتر '+money(sh):''}</span></div><div class="ar" style="--p:${pc}"><div><b>${nAr(pc)}٪</b><small>للمدرسين</small></div></div></div>
+    ${tile('ok','cash',col,'محصّل الشهر')}${tile('wait','wallet',tp,'مدفوع للمدرسين')}</div>`;
+  if(!list.length) return stats+`<div class="card"><div class="empty">${ic('cap')}<br>لا يوجد مدرسون بعد<br><small style="color:var(--muted)">اضغط «إضافة مدرس» لتسجيل أول مدرس</small></div></div>`;
+  return stats+`<div class="tgrid">${list.map(t=>tCard(t,m)).join('')}</div>`;
+}
+function tCard(t,m){
+  const c=tCalc(t,m), step=(f,v)=>`<div class="tstep"><button onclick="tmStep('${t.id}','${f}',-1)" aria-label="إنقاص">−</button><b>${nAr(v)}</b><button onclick="tmStep('${t.id}','${f}',1)" aria-label="زيادة">+</button></div>`;
+  return `<div class="tcard"><div class="tc-top"><div class="tc-ph">${tPhotoHtml(t)}</div><div class="tc-id"><b>${esc(t.name)}</b>${t.subject?`<span class="tc-sub">${ic('cap')}${esc(t.subject)}</span>`:''}<small dir="auto">${esc(t.phone||'—')}${t.address?' • '+esc(t.address):''}</small></div>
+      <div class="tc-acts"><button class="ib" onclick="teacherForm('${t.id}')" title="تعديل">${ic('edit')}</button><button class="ib" onclick="delTeacher('${t.id}')" title="حذف">${ic('trash')}</button></div></div>
+    <div class="tc-mon">${monthLabel(m)}</div>
+    <div class="tc-grid"><div class="k w"><small>المبلغ المدفوع للمدرس</small><b>${money(c.paid)}</b></div><div class="k"><small>نسبة السنتر</small><b>${nAr(c.pct)}٪</b></div><div class="k ok"><small>حصة السنتر</small><b>${money(c.share)}</b></div></div>
+    <div class="tc-cnt"><div><small>اعتذار عن الحصة</small>${step('apologies',c.ap)}</div><div><small>غياب عن الحصة</small>${step('absences',c.ab)}</div></div>
+    <div class="tc-btns"><button class="btn sm gold" onclick="tMonthForm('${t.id}')">${ic('wallet')}تسجيل المبلغ</button><button class="btn sm" onclick="tReport('${t.id}')">${ic('download')}تقرير PDF</button>${t.phone?`<button class="btn sm wa" onclick="wa('${esc(t.phone)}','')">${ic('msg')}</button>`:''}</div></div>`;
+}
+function teacherForm(id){
+  const t=id?S.teachers[id]:{name:'',phone:'',address:'',subject:'',centerPct:'',photo:''}; tfPhoto=t.photo||'';
+  openModal(`<h3>${id?'تعديل مدرس':'إضافة مدرس'}</h3><div class="fg">
+    <div class="full tf-ph"><div class="av-prev" id="tfPrev">${tfPhoto?`<img src="${esc(tfPhoto)}" alt="">`:`<span class="tph0">${ic('cap')}</span>`}</div><div class="av-act"><label class="btn gold sm" for="tfFile">${ic('camera')} رفع صورة</label><input id="tfFile" type="file" accept="image/*" hidden onchange="tfPick(this)"><button class="btn sm" type="button" onclick="tfPhoto='';tfPrevSet()">إزالة</button></div></div>
+    <div class="full"><label>اسم المدرس *</label><input id="tName" value="${esc(t.name)}"></div>
+    <div><label>رقم الواتساب</label><input id="tPhone" inputmode="tel" dir="ltr" value="${esc(t.phone)}"></div>
+    <div><label>المادة الدراسية</label><input id="tSub" value="${esc(t.subject)}"></div>
+    <div class="full"><label>عنوان المدرس</label><input id="tAddr" value="${esc(t.address)}"></div>
+    <div><label>نسبة السنتر (٪)</label><input id="tPct" type="number" min="0" max="99" step="0.5" value="${esc(t.centerPct)}"></div></div>
+    <div class="mfoot"><button class="btn gold" onclick="saveTeacher('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+}
+function tfPrevSet(){ const e=$('#tfPrev'); if(e) e.innerHTML=tfPhoto?`<img src="${tfPhoto}" alt="">`:`<span class="tph0">${ic('cap')}</span>`; }
+async function tfPick(inp){ const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; try{ tfPhoto=await imgToSquare(f,320); tfPrevSet(); }catch(e){ toast('تعذر قراءة الصورة','err'); } }
+async function saveTeacher(id){
+  const name=$('#tName').value.trim(); if(!name){ toast('اكتب اسم المدرس','err'); return; }
+  const pct=$('#tPct').value===''?0:Number($('#tPct').value); if(isNaN(pct)||pct<0||pct>=100){ toast('نسبة السنتر يجب أن تكون بين ٠ و ٩٩','err'); return; }
+  const data={name,phone:$('#tPhone').value.trim(),subject:$('#tSub').value.trim(),address:$('#tAddr').value.trim(),centerPct:pct,photo:tfPhoto||''};
+  try{ if(id){ await db.collection('teachers').doc(id).set(data,{merge:true}); toast('تم حفظ التعديلات','ok'); } else { data.createdAt=Date.now(); await db.collection('teachers').add(data); toast('تمت إضافة المدرس','ok'); } closeModal(); }
+  catch(e){ toast('تعذر الحفظ: '+(e.code||''),'err'); }
+}
+async function delTeacher(id){
+  const t=S.teachers[id]; if(!t||!confirm('حذف المدرس «'+t.name+'» وكل سجلاته الشهرية؟')) return;
+  try{ const b=db.batch(); b.delete(db.collection('teachers').doc(id)); Object.keys(S.tm).filter(k=>k.startsWith(id+'_')).forEach(k=>b.delete(db.collection('teacherMonths').doc(k))); await b.commit(); toast('تم حذف المدرس','ok'); }
+  catch(e){ toast('تعذر الحذف','err'); }
+}
+function tMonthForm(id){
+  const t=S.teachers[id], m=S.tMonth, r=tmOf(id,m);
+  openModal(`<h3>${esc(t.name)} — ${monthLabel(m)}</h3><div class="fg">
+    <div class="full"><label>المبلغ المدفوع للمدرس (ج)</label><input id="tmPaid" type="number" min="0" inputmode="decimal" value="${esc(r.paid??'')}"></div>
+    <div><label>مرات الاعتذار عن الحصة</label><input id="tmAp" type="number" min="0" value="${esc(r.apologies??0)}"></div>
+    <div><label>مرات الغياب عن الحصة</label><input id="tmAb" type="number" min="0" value="${esc(r.absences??0)}"></div>
+    <div class="full"><label>ملاحظات</label><input id="tmNotes" value="${esc(r.notes||'')}"></div></div>
+    <div class="mfoot"><button class="btn gold" onclick="saveTM('${id}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+}
+async function saveTM(id){
+  const m=S.tMonth, n=x=>{const v=Number($(x).value||0); return isNaN(v)||v<0?0:v;};
+  try{ await db.collection('teacherMonths').doc(id+'_'+m).set({teacherId:id,month:m,paid:n('#tmPaid'),apologies:Math.round(n('#tmAp')),absences:Math.round(n('#tmAb')),notes:$('#tmNotes').value.trim()},{merge:true}); closeModal(); toast('تم الحفظ — وخُصم المبلغ من محصّل الشهر','ok'); }
+  catch(e){ toast('تعذر الحفظ','err'); }
+}
+async function tmStep(id,f,d){
+  const m=S.tMonth, cur=+(tmOf(id,m)[f])||0, v=Math.max(0,cur+d); if(v===cur) return;
+  try{ await db.collection('teacherMonths').doc(id+'_'+m).set({teacherId:id,month:m,[f]:v},{merge:true}); }catch(e){ toast('تعذر الحفظ','err'); }
+}
+function tReportHtml(t,m){
+  const c=tCalc(t,m), kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+  const ms=Object.values(S.tm).filter(x=>x.teacherId===t.id).sort((a,b)=>b.month.localeCompare(a.month));
+  const tot=ms.reduce((a,x)=>{const k=tCalc(t,x.month); a.paid+=k.paid;a.sh+=k.share;a.ap+=k.ap;a.ab+=k.ab;return a;},{paid:0,sh:0,ap:0,ab:0});
+  const rows=ms.map(x=>{const k=tCalc(t,x.month);return `<tr class="blk"><td>${monthLabel(x.month)}</td><td>${money(k.paid)}</td><td>${money(k.share)}</td><td>${nAr(k.ap)}</td><td>${nAr(k.ab)}</td></tr>`;}).join('');
+  return `<div class="srp" id="srp">
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>تقرير المدرس</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
+    <div class="srp-who blk"><div class="srp-tph">${t.photo?`<img src="${esc(t.photo)}" alt="">`:`<span>${esc((t.name||'؟').trim().charAt(0))}</span>`}</div><div class="srp-nm"><h2>${esc(t.name)}</h2><div class="srp-tags">${t.subject?`<span>${esc(t.subject)}</span>`:''}<span class="g">${monthLabel(m)}</span></div></div></div>
+    <div class="srp-grid blk">${kv('رقم الواتساب','<span dir="ltr">'+esc(t.phone||'—')+'</span>')}${kv('العنوان',esc(t.address||'—'))}${kv('المادة الدراسية',esc(t.subject||'—'))}${kv('نسبة السنتر',nAr(c.pct)+'٪')}</div>
+    <div class="srp-cards blk"><div class="c w"><b>${money(c.paid)}</b><span>المبلغ المدفوع</span></div><div class="c ok"><b>${money(c.share)}</b><span>حصة السنتر</span></div><div class="c w"><b>${money(c.total)}</b><span>الإيراد المقدّر</span></div><div class="c ${c.ap?'w':'ok'}"><b>${nAr(c.ap)}</b><span>مرات الاعتذار</span></div><div class="c ${c.ab?'bad':'ok'}"><b>${nAr(c.ab)}</b><span>مرات الغياب</span></div></div>
+    ${c.notes?`<div class="srp-note blk"><b>ملاحظات الشهر:</b> ${esc(c.notes)}</div>`:''}
+    <h3 class="blk">سجل الشهور</h3>
+    ${rows?`<table class="srp-t"><thead><tr><th>الشهر</th><th>المدفوع للمدرس</th><th>حصة السنتر</th><th>اعتذار</th><th>غياب</th></tr></thead><tbody>${rows}<tr class="blk tot"><td>الإجمالي</td><td>${money(tot.paid)}</td><td>${money(tot.sh)}</td><td>${nAr(tot.ap)}</td><td>${nAr(tot.ab)}</td></tr></tbody></table>`:'<div class="srp-empty blk">لا توجد سجلات شهرية بعد</div>'}
+    <div class="srp-f blk">الإيراد المقدّر = المبلغ المدفوع ÷ (١ − نسبة السنتر) • ${esc(S.settings.centerName)} • صدر بتاريخ ${dateAr(stamp())}</div></div>`;
+}
+let tRepId='';
+function tReport(id){
+  const t=S.teachers[id]; if(!t) return; tRepId=id;
+  openModal(`<div class="siacts" style="position:static"><button class="btn gold" onclick="tPrint()">🖨️ طباعة</button><button class="btn" onclick="tPdf()">${ic('download')} تنزيل PDF</button><button class="btn wa" onclick="tSend()">${ic('msg')} إرسال للمدرس</button><button class="btn" onclick="closeModal()">إغلاق</button></div><div class="sipaper">${tReportHtml(t,S.tMonth)}</div>`,true);
+}
+function tPrint(){ const t=S.teachers[tRepId]; if(!t) return; const pa=$('#printArea'); pa.className='report'; pa.innerHTML=tReportHtml(t,S.tMonth); setTimeout(()=>window.print(),300); }
+const tFileName=t=>'تقرير المدرس '+String(t.name||'').replace(/[^؀-ۿa-zA-Z0-9 ]/g,'').trim()+' '+S.tMonth+'.pdf';
+async function tPdf(){
+  const t=S.teachers[tRepId]; if(!t) return; toast('جارٍ تجهيز ملف PDF…');
+  try{ siSave(await siMakePdf(tReportHtml(t,S.tMonth)),tFileName(t)); toast('تم تنزيل الملف','ok'); }
+  catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
+}
+async function tSend(){
+  const t=S.teachers[tRepId]; if(!t) return; const c=tCalc(t,S.tMonth);
+  const msg=`السلام عليكم أ/ ${t.name}\nتقرير ${monthLabel(S.tMonth)} — ${S.settings.centerName}\n\n💰 المبلغ المدفوع: ${money(c.paid)}\n📌 نسبة السنتر: ${nAr(c.pct)}٪\n🙏 مرات الاعتذار: ${nAr(c.ap)}\n❌ مرات الغياب: ${nAr(c.ab)}\n\nمرفق التقرير الكامل PDF.`;
+  toast('جارٍ تجهيز التقرير…');
+  try{
+    const blob=await siMakePdf(tReportHtml(t,S.tMonth)), name=tFileName(t), file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:'تقرير '+t.name,text:msg}); toast('اختر واتساب ثم محادثة المدرس'+(t.phone?' ('+t.phone+')':''),'ok'); return; }
+      catch(e){ if(e&&e.name==='AbortError') return; }
+    }
+    siSave(blob,name); toast('تم تنزيل الملف — أرفقه في محادثة واتساب','ok');
+    if(t.phone) setTimeout(()=>wa(t.phone,msg),600);
+  }catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر تجهيز التقرير','err'); }
+}
 
 /* ---------- العمل بدون إنترنت ---------- */
 const Net=(()=>{
