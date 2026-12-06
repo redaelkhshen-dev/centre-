@@ -2487,7 +2487,7 @@ function tCalc(t,m){
   const paid=tPaid(t.id,m), pct=Math.min(99,Math.max(0,+t.centerPct||0));
   const total=pct>0&&paid>0?paid/(1-pct/100):paid, share=total-paid;
   const rec=tmOf(t.id,m);
-  return {paid,pct,total,share,ap:+rec.apologies||0,ab:+rec.absences||0,notes:rec.notes||''};
+  return {paid,pct,total,share,ap:+rec.apologies||0,ab:+rec.sessions||0,notes:rec.notes||''};
 }
 function tNetStat(m){
   if(!Object.keys(S.teachers).length) return '';
@@ -2522,7 +2522,7 @@ function tCard(t,m){
       <div class="tc-acts"><button class="ib" onclick="teacherForm('${t.id}')" title="تعديل">${ic('edit')}</button><button class="ib" onclick="delTeacher('${t.id}')" title="حذف">${ic('trash')}</button></div></div>
     <div class="tc-mon">${monthLabel(m)}</div>
     <div class="tc-grid"><div class="k w"><small>المبلغ المدفوع للمدرس</small><b>${money(c.paid)}</b></div><div class="k"><small>نسبة السنتر</small><b>${nAr(c.pct)}٪</b></div><div class="k ok"><small>حصة السنتر</small><b>${money(c.share)}</b></div></div>
-    <div class="tc-cnt"><div><small>اعتذار عن الحصة</small>${step('apologies',c.ap)}</div><div><small>غياب عن الحصة</small>${step('absences',c.ab)}</div></div>
+    <div class="tc-cnt"><div><small>اعتذار عن الحصة</small>${step('apologies',c.ap)}</div><div><small>حضر كام حصة</small>${step('sessions',c.ab)}</div></div>
     <div class="tc-btns"><button class="btn sm gold" onclick="tMonthForm('${t.id}')">${ic('wallet')}تسجيل المبلغ</button><button class="btn sm" onclick="tReport('${t.id}')">${ic('download')}تقرير PDF</button>${t.phone?`<button class="btn sm wa" onclick="wa('${esc(t.phone)}','')">${ic('msg')}</button>`:''}</div></div>`;
 }
 function teacherForm(id){
@@ -2555,13 +2555,13 @@ function tMonthForm(id){
   openModal(`<h3>${esc(t.name)} — ${monthLabel(m)}</h3><div class="fg">
     <div class="full"><label>المبلغ المدفوع للمدرس (ج)</label><input id="tmPaid" type="number" min="0" inputmode="decimal" value="${esc(r.paid??'')}"></div>
     <div><label>مرات الاعتذار عن الحصة</label><input id="tmAp" type="number" min="0" value="${esc(r.apologies??0)}"></div>
-    <div><label>مرات الغياب عن الحصة</label><input id="tmAb" type="number" min="0" value="${esc(r.absences??0)}"></div>
+    <div><label>عدد الحصص التي حضرها</label><input id="tmAb" type="number" min="0" value="${esc(r.sessions??0)}"></div>
     <div class="full"><label>ملاحظات</label><input id="tmNotes" value="${esc(r.notes||'')}"></div></div>
     <div class="mfoot"><button class="btn gold" onclick="saveTM('${id}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
 }
 async function saveTM(id){
   const m=S.tMonth, n=x=>{const v=Number($(x).value||0); return isNaN(v)||v<0?0:v;};
-  try{ await db.collection('teacherMonths').doc(id+'_'+m).set({teacherId:id,month:m,paid:n('#tmPaid'),apologies:Math.round(n('#tmAp')),absences:Math.round(n('#tmAb')),notes:$('#tmNotes').value.trim()},{merge:true}); closeModal(); toast('تم الحفظ — وخُصم المبلغ من محصّل الشهر','ok'); }
+  try{ await db.collection('teacherMonths').doc(id+'_'+m).set({teacherId:id,month:m,paid:n('#tmPaid'),apologies:Math.round(n('#tmAp')),sessions:Math.round(n('#tmAb')),notes:$('#tmNotes').value.trim()},{merge:true}); closeModal(); toast('تم الحفظ — وخُصم المبلغ من محصّل الشهر','ok'); }
   catch(e){ toast('تعذر الحفظ','err'); }
 }
 async function tmStep(id,f,d){
@@ -2577,10 +2577,10 @@ function tReportHtml(t,m){
     <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>تقرير المدرس</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
     <div class="srp-who blk"><div class="srp-tph">${t.photo?`<img src="${esc(t.photo)}" alt="">`:`<span>${esc((t.name||'؟').trim().charAt(0))}</span>`}</div><div class="srp-nm"><h2>${esc(t.name)}</h2><div class="srp-tags">${t.subject?`<span>${esc(t.subject)}</span>`:''}<span class="g">${monthLabel(m)}</span></div></div></div>
     <div class="srp-grid blk">${kv('رقم الواتساب','<span dir="ltr">'+esc(t.phone||'—')+'</span>')}${kv('العنوان',esc(t.address||'—'))}${kv('المادة الدراسية',esc(t.subject||'—'))}${kv('نسبة السنتر',nAr(c.pct)+'٪')}</div>
-    <div class="srp-cards blk"><div class="c w"><b>${money(c.paid)}</b><span>المبلغ المدفوع</span></div><div class="c ok"><b>${money(c.share)}</b><span>حصة السنتر</span></div><div class="c w"><b>${money(c.total)}</b><span>الإيراد المقدّر</span></div><div class="c ${c.ap?'w':'ok'}"><b>${nAr(c.ap)}</b><span>مرات الاعتذار</span></div><div class="c ${c.ab?'bad':'ok'}"><b>${nAr(c.ab)}</b><span>مرات الغياب</span></div></div>
+    <div class="srp-cards blk"><div class="c w"><b>${money(c.paid)}</b><span>المبلغ المدفوع</span></div><div class="c ok"><b>${money(c.share)}</b><span>حصة السنتر</span></div><div class="c w"><b>${money(c.total)}</b><span>الإيراد المقدّر</span></div><div class="c ${c.ap?'w':'ok'}"><b>${nAr(c.ap)}</b><span>مرات الاعتذار</span></div><div class="c ok"><b>${nAr(c.ab)}</b><span>الحصص التي حضرها</span></div></div>
     ${c.notes?`<div class="srp-note blk"><b>ملاحظات الشهر:</b> ${esc(c.notes)}</div>`:''}
     <h3 class="blk">سجل الشهور</h3>
-    ${rows?`<table class="srp-t"><thead><tr><th>الشهر</th><th>المدفوع للمدرس</th><th>حصة السنتر</th><th>اعتذار</th><th>غياب</th></tr></thead><tbody>${rows}<tr class="blk tot"><td>الإجمالي</td><td>${money(tot.paid)}</td><td>${money(tot.sh)}</td><td>${nAr(tot.ap)}</td><td>${nAr(tot.ab)}</td></tr></tbody></table>`:'<div class="srp-empty blk">لا توجد سجلات شهرية بعد</div>'}
+    ${rows?`<table class="srp-t"><thead><tr><th>الشهر</th><th>المدفوع للمدرس</th><th>حصة السنتر</th><th>اعتذار</th><th>الحصص</th></tr></thead><tbody>${rows}<tr class="blk tot"><td>الإجمالي</td><td>${money(tot.paid)}</td><td>${money(tot.sh)}</td><td>${nAr(tot.ap)}</td><td>${nAr(tot.ab)}</td></tr></tbody></table>`:'<div class="srp-empty blk">لا توجد سجلات شهرية بعد</div>'}
     <div class="srp-f blk">الإيراد المقدّر = المبلغ المدفوع ÷ (١ − نسبة السنتر) • ${esc(S.settings.centerName)} • صدر بتاريخ ${dateAr(stamp())}</div></div>`;
 }
 let tRepId='';
@@ -2597,7 +2597,7 @@ async function tPdf(){
 }
 async function tSend(){
   const t=S.teachers[tRepId]; if(!t) return; const c=tCalc(t,S.tMonth);
-  const msg=`السلام عليكم أ/ ${t.name}\nتقرير ${monthLabel(S.tMonth)} — ${S.settings.centerName}\n\n💰 المبلغ المدفوع: ${money(c.paid)}\n📌 نسبة السنتر: ${nAr(c.pct)}٪\n🙏 مرات الاعتذار: ${nAr(c.ap)}\n❌ مرات الغياب: ${nAr(c.ab)}\n\nمرفق التقرير الكامل PDF.`;
+  const msg=`السلام عليكم أ/ ${t.name}\nتقرير ${monthLabel(S.tMonth)} — ${S.settings.centerName}\n\n💰 المبلغ المدفوع: ${money(c.paid)}\n📌 نسبة السنتر: ${nAr(c.pct)}٪\n🙏 مرات الاعتذار: ${nAr(c.ap)}\n✅ الحصص التي حضرها: ${nAr(c.ab)}\n\nمرفق التقرير الكامل PDF.`;
   toast('جارٍ تجهيز التقرير…');
   try{
     const blob=await siMakePdf(tReportHtml(t,S.tMonth)), name=tFileName(t), file=new File([blob],name,{type:'application/pdf'});
