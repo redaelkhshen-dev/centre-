@@ -348,6 +348,23 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.ovg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.ovc{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;background:var(--panel);border:1px solid var(--line);--c:var(--gold)}
+.ovc::after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
+.ovc .ovi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.ovc .ovi svg.i{width:25px;height:25px}
+.ovc span{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}.ovc b{display:block;font-size:26px;line-height:1.2}.ovc small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.ovc.c-st{--c:#a78bfa}.ovc.c-ok{--c:var(--green)}.ovc.c-bad{--c:var(--red)}.ovc.c-wr{--c:var(--amber)}
+.ovmoney{border-radius:22px;padding:18px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line))}
+.ovm-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:15px}.ovm-h i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--gold);color:#1a1303}.ovm-h svg.i{width:18px;height:18px}
+.ovm-b{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ovmoney.solo .ovm-b{grid-template-columns:1fr}
+.ovs{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);min-width:0}
+.ovs>i{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}.ovs>i svg.i{width:21px;height:21px}
+.ovs span{display:block;color:var(--muted);font-size:12.5px}.ovs b{display:block;font-size:24px;line-height:1.25}.ovs small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.ovs.out>i{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+.ovs.net{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:transparent;color:#1a1303}.ovs.net>i{background:rgba(26,19,3,.14);color:#1a1303}.ovs.net span,.ovs.net small{color:rgba(26,19,3,.75)}.ovs.net b{font-size:27px}
+.ovbar{height:8px;border-radius:99px;background:var(--panel2);margin-top:14px;overflow:hidden}.ovbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--gold));transition:width .8s}
+@media(max-width:900px){.ovg{grid-template-columns:repeat(2,1fr);gap:10px}.ovc{gap:10px;padding:12px}.ovc .ovi{width:42px;height:42px;border-radius:13px}.ovc .ovi svg.i{width:21px;height:21px}.ovc b{font-size:20px}.ovc span{font-size:12px}.ovc small{font-size:11px;margin-top:1px}.ovm-b{grid-template-columns:1fr;gap:8px}.ovmoney{padding:14px}.ovs{padding:11px}.ovs b,.ovs.net b{font-size:21px}.ovm-h{margin-bottom:10px}}
 .tchero{text-align:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1303;margin-bottom:12px;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--gold) 70%,transparent)}
 .tchero small{display:block;font-size:13px;font-weight:700;opacity:.8}.tchero b{display:block;font-size:30px;font-weight:900;line-height:1.3}.tchero em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#7a1115}
 .tchero.neg{background:linear-gradient(135deg,#f3b4b6,#e07a7e)}
@@ -1449,12 +1466,17 @@ const V={
       const owed=act.reduce((a,s)=>a+duesOf(s).total,0);
       const owing=act.filter(s=>duesOf(s).months.length).length;
       const recent=[...Object.values(S.att).map(a=>({...a,k:'att'})),...Object.values(S.pays).map(p=>({...p,k:'pay'}))].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,12);
-      return `<div class="stats">
-        <div class="stat"><div><b>${S.students.length}</b><span>إجمالي الطلاب</span></div><div class="si">👥</div></div>
-        <div class="stat"><div><b>${pres}</b><span>حضور اليوم</span></div><div class="si">✅</div></div>
-        <div class="stat"><div><b>${abs}</b><span>غياب اليوم</span></div><div class="si">🚫</div></div>
-        <div class="stat"><div><b>${money(coll)}</b><span>محصّل ${monthLabel(m)}</span></div><div class="si">💰</div></div>
-        <div class="stat"><div><b>${money(owed)}</b><span>إجمالي المستحقات (${owing} طالب)</span></div><div class="si">⚠️</div></div></div>
+      const hasT=Object.keys(S.teachers).length>0, tp=hasT?tPaidAll(m):0, net=coll-tp, tpc=coll>0?Math.min(100,Math.round(tp/coll*100)):0;
+      const oc=(cl,ico,v,l,sub)=>`<div class="ovc ${cl}"><i class="ovi">${ic(ico)}</i><div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
+      const seg=(cl,ico,l,v,sub)=>`<div class="ovs ${cl}"><i>${ic(ico)}</i><div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
+      return `<div class="ovg">
+        ${oc('c-st','users',nAr(S.students.length),'إجمالي الطلاب',nAr(act.length)+' نشط')}
+        ${oc('c-ok','check',nAr(pres),'حضور اليوم','')}
+        ${oc('c-bad','close',nAr(abs),'غياب اليوم','')}
+        ${oc('c-wr','alert',money(owed),'إجمالي المستحقات',nAr(owing)+' طالب')}</div>
+        <div class="ovmoney ${hasT?'':'solo'}"><div class="ovm-h"><i>${ic('wallet')}</i><b>الحسابات — ${monthLabel(m)}</b></div>
+          <div class="ovm-b">${seg('gold','cash','محصّل الشهر',money(coll),'من اشتراكات الطلاب')}${hasT?seg('out','cap','مدفوع للمدرسين',money(tp),nAr(tpc)+'٪ من المحصّل')+seg('net','chart','الصافي بعد خصم المدرسين',money(net),'نصيب السنتر'):''}</div>
+          ${hasT?`<div class="ovbar" title="نسبة ما دُفع للمدرسين"><i style="width:${tpc}%"></i></div>`:''}</div>
         <div class="card"><div class="sec" style="max-height:none;border:0"><h5>آخر العمليات</h5>
         ${recent.length?recent.map(r=>`<div class="line"><span>${r.k==='att'?(r.status==='present'?'✅ حضور':'🚫 غياب'):'💰 دفع '+monthLabel(r.month)} — <b>${esc(r.studentName)}</b></span><small style="color:var(--muted)">${r.day} ${r.date||''} ${r.time||''}</small></div>`).join(''):'<div class="empty">لا توجد عمليات بعد</div>'}</div></div>`;
     }
