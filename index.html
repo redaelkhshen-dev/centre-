@@ -784,6 +784,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .srp-nm h2{font-size:24px;margin:0 0 8px;color:#111}.srp-tags{display:flex;gap:6px;flex-wrap:wrap}
 .srp-tags span{padding:3px 12px;border-radius:99px;background:#fff;border:1px solid #d9c780;font-size:12.5px;font-weight:700}
 .srp-tags .g{background:#dcfce7;border-color:#86efac;color:#166534}.srp-tags .r{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.srp-ic{width:15px;height:15px;vertical-align:-3px;margin-inline-end:6px;display:inline-block}
 .srp-code{text-align:center;display:flex;align-items:center;gap:14px;margin-inline-start:auto;padding-inline-start:20px;border-inline-start:1px dashed #d8c77f}.srp-qr{width:68px;height:68px;padding:3px;background:#fff;border:1px solid #e6d79b;border-radius:8px;image-rendering:pixelated}
 .srp-code{text-align:center}.srp-code small{display:block;color:#6b6454;font-size:11px}.srp-code b{font-size:26px;color:#8a6508}
 .srp-lvl{border:1px solid #e5e1d4;border-radius:14px;padding:14px 18px;margin-bottom:14px}
@@ -2473,11 +2474,13 @@ function siStats(s){
   if(score!==null){ const x=score*100; [lvl,col]=x>=90?['ممتاز','#15803d']:x>=75?['جيد جدًا','#0f766e']:x>=60?['جيد','#b45309']:x>=40?['مقبول','#c2410c']:['ضعيف','#b91c1c']; }
   return {att,pres,abs,months,paid,d,fee,attRate,payRate,score,lvl,col};
 }
+const SRP_OK='<svg class="srp-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#16a34a"/><path d="M4.5 8.2l2.4 2.4 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SRP_NO='<svg class="srp-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#dc2626"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>';
 function siReport(s){
   const st=siStats(s), g=groupOf(s), p=planOf(s), gn=g?g.name:(s.groupName||'بدون مجموعة');
   const pct=v=>v===null?'—':nAr(Math.round(v*100))+'٪';
   const days=g?(g.days||[]).map(shortDay).join(' • '):'—';
-  const rows=st.att.map(a=>`<tr class="blk"><td dir="ltr" style="text-align:right">${dateNum(a.date)}</td><td>${esc(a.day||dayOf(a.date))}</td><td><b class="${a.status==='present'?'ok':'bad'}">${a.status==='present'?'حاضر':'غائب'}</b></td><td>${esc(a.time||'—')}</td></tr>`).join('');
+  const rows=st.att.map(a=>`<tr class="blk"><td dir="ltr" style="text-align:right">${dateNum(a.date)}</td><td>${esc(a.day||dayOf(a.date))}</td><td><b class="${a.status==='present'?'ok':'bad'}">${a.status==='present'?SRP_OK+'حاضر':SRP_NO+'غائب'}</b></td><td>${esc(a.time||'—')}</td></tr>`).join('');
   const mrows=st.months.slice().reverse().map(m=>{const pay=S.pays[s.id+'_'+m];return `<tr class="blk"><td>${monthLabel(m)}</td><td><b class="${pay?'ok':'bad'}">${pay?'مدفوع':'غير مدفوع'}</b></td><td>${pay?money(pay.amount):money(st.fee)}</td><td dir="ltr" style="text-align:right">${pay?dateNum(pay.date):'—'}</td></tr>`;}).join('');
   const kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   return `<div class="srp" id="srp">
