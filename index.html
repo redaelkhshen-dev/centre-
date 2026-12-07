@@ -473,9 +473,12 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #printArea.cards .pc-head{padding:1.6mm 2mm;font-size:10.5px;flex:none}
 #printArea.cards .pc-head img{width:6.5mm;height:6.5mm}
 #printArea.cards .pc-body{flex:1;padding:1.5mm 2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm;min-height:0}
-#printArea.cards .qrbox{box-sizing:border-box;width:32mm;height:32mm;padding:2mm;margin:0;border-radius:0;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:visible}
-#printArea.cards .qrbox img,#printArea.cards .qrbox canvas{width:28mm!important;height:28mm!important;max-width:none;image-rendering:pixelated;display:block}
+#printArea.cards .pc-qr{position:relative;box-sizing:border-box;width:30mm;height:30mm;padding:2.4mm;flex:none;background:#fff;border-radius:3mm;border:.35mm solid #d9ac3f;box-shadow:0 0 0 .9mm #fbf3d8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea.cards .pc-qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+#printArea.cards .qrbox{box-sizing:border-box;width:30mm;height:30mm;padding:2.4mm;margin:0;border-radius:3mm;border:.35mm solid #d9ac3f;display:flex;align-items:center;justify-content:center;flex:none}
+#printArea.cards .qrbox img,#printArea.cards .qrbox canvas{width:100%!important;height:100%!important;max-width:none;display:block;image-rendering:pixelated}
 #printArea.cards .qrbox canvas{display:none!important}
+#printArea.cards .pc-body{gap:1.2mm;padding-top:2.2mm}
 #printArea.cards .pcard b{font-size:12.5px;margin:1mm 0 0}
 #printArea.cards .pcard small{font-size:9.5px}
 #printArea.cards .pc-grp{font-size:9px;padding:.6mm 2.6mm;margin-top:.6mm}}
@@ -2027,8 +2030,8 @@ function downloadQR(){
 }
 function printCards(list){
   if(!list.length){ toast('لا يوجد طلاب للطباعة','err'); return; }
-  const pa=$('#printArea'); pa.className='cards'; const _sl=sorted(list); pa.innerHTML=_sl.map((s,i)=>(i%12===0?(i?'</div>':'')+'<div class="pcpage">':'')+`<div class="pcard"><div class="pc-head"><img src="${esc(avSrc())}" alt=""><span>${esc(S.settings.centerName)}</span></div><div class="pc-body"><div class="qrbox" id="pq${i}"></div><b>${esc(s.name)}</b><small>${esc(s.stage)} — ${esc(s.grade)}</small>${groupOf(s)?`<span class="pc-grp">${esc(groupOf(s).name)} • ${esc((groupOf(s).days||[]).map(shortDay).join('، '))}</span>`:''}<small dir="ltr" style="font-weight:700;margin-top:4px">#${esc(s.code)}</small></div></div>`).join('')+'</div>';
-  sorted(list).forEach((s,i)=>makeQR($('#pq'+i),qrText(s),120));
+  const pa=$('#printArea'); pa.className='cards'; const _sl=sorted(list); pa.innerHTML=_sl.map((s,i)=>(i%12===0?(i?'</div>':'')+'<div class="pcpage">':'')+`<div class="pcard"><div class="pc-head"><img src="${esc(avSrc())}" alt=""><span>${esc(S.settings.centerName)}</span></div><div class="pc-body">${(()=>{const u=qrDataUrl(qrText(s),360);return u?`<div class="pc-qr"><img src="${u}" alt="QR"></div>`:`<div class="qrbox" id="pq${i}"></div>`;})()}<b>${esc(s.name)}</b><small>${esc(s.stage)} — ${esc(s.grade)}</small>${groupOf(s)?`<span class="pc-grp">${esc(groupOf(s).name)} • ${esc((groupOf(s).days||[]).map(shortDay).join('، '))}</span>`:''}<small dir="ltr" style="font-weight:700;margin-top:4px">#${esc(s.code)}</small></div></div>`).join('')+'</div>';
+  _sl.forEach((s,i)=>{ const q=$('#pq'+i); if(q) makeQR(q,qrText(s),120); });
   setTimeout(()=>window.print(),400);
 }
 function remind(id){
