@@ -473,8 +473,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #printArea.cards .pc-head{padding:1.6mm 2mm;font-size:10.5px;flex:none}
 #printArea.cards .pc-head img{width:6.5mm;height:6.5mm}
 #printArea.cards .pc-body{flex:1;padding:1.5mm 2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm;min-height:0}
-#printArea.cards .qrbox{padding:0;margin:0}
-#printArea.cards .qrbox img,#printArea.cards .qrbox canvas{width:30mm!important;height:30mm!important}
+#printArea.cards .qrbox{box-sizing:border-box;width:32mm;height:32mm;padding:2mm;margin:0;border-radius:0;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:visible}
+#printArea.cards .qrbox img,#printArea.cards .qrbox canvas{width:28mm!important;height:28mm!important;max-width:none;image-rendering:pixelated;display:block}
+#printArea.cards .qrbox canvas{display:none!important}
 #printArea.cards .pcard b{font-size:12.5px;margin:1mm 0 0}
 #printArea.cards .pcard small{font-size:9.5px}
 #printArea.cards .pc-grp{font-size:9px;padding:.6mm 2.6mm;margin-top:.6mm}}
