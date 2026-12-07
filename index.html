@@ -1090,6 +1090,9 @@ const CONFIGURED = firebaseConfig.apiKey !== "YOUR_API_KEY";
    البريد = ADMIN_EMAIL  وكلمة المرور = PIN_PREFIX + الرقم السري  (مثال: centre-2027) */
 const ADMIN_EMAIL = "admin@example.com";
 const PIN_PREFIX = "centre-";
+const USER_EMAIL = "user@example.com";
+const USER_VIEWS = ['scan','students','attendance','payments'];
+const isUser = () => (window.ROLE||'admin')==='user';
 let db, auth;
 if (CONFIGURED) {
   firebase.initializeApp(firebaseConfig); db = firebase.firestore(); auth = firebase.auth();
@@ -1214,7 +1217,14 @@ async function doLogin(){
   if(!CONFIGURED){ toast('اربط Firebase أولاً','err'); return; }
   const pin=$('#lPass').value.trim();
   if(!pin){ toast('أدخل الرقم السري','err'); return; }
-  try{ await auth.signInWithEmailAndPassword(ADMIN_EMAIL, PIN_PREFIX+pin); $('#lPass').value=''; }
+  try{
+    try{ await auth.signInWithEmailAndPassword(ADMIN_EMAIL, PIN_PREFIX+pin); }
+    catch(e1){
+      if(!/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e1.code||'')) throw e1;
+      try{ await auth.signInWithEmailAndPassword(USER_EMAIL, PIN_PREFIX+pin); }catch(e2){ throw e1; }
+    }
+    $('#lPass').value='';
+  }
   catch(e){ toast(e.code==='auth/too-many-requests'?'محاولات كثيرة، انتظر قليلًا ثم حاول مرة أخرى':e.code==='auth/network-request-failed'?'لا يوجد إنترنت — تسجيل الدخول الأول يحتاج اتصالًا. بعد دخولك مرة سيعمل التطبيق بدون إنترنت.':'الرقم السري غير صحيح','err'); }
 }
 function doLogout(){ stopScan(); Back.ready=false; auth.signOut(); }
@@ -1295,13 +1305,15 @@ const bicon=e=>EMO2ICON[e]?ic(EMO2ICON[e]):e;
 const NAV=[['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['sinfo','idcard','بيانات طالب'],['teachers','cap','مدرسين السنتر'],['plans','tag','أسعار الشهور'],['overview','chart','نظرة عامة']];
 const BNAV=[['students','users','الطلاب'],['attendance','check','الحضور'],['scan','scan','المسح'],['payments','wallet','الدفع']];
 function renderNav(){
-  $('#side').innerHTML='<div class="lbl">القائمة</div>'+NAV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1])}</span>${n[2]}</button>`).join('')+`<div class="sdiv"></div><button class="nav" onclick="openSettings()"><span class="ic">${ic('sliders')}</span>الإعدادات</button>`;
+  const NV=isUser()?NAV.filter(n=>USER_VIEWS.includes(n[0])):NAV;
+  $('#side').innerHTML='<div class="lbl">القائمة</div>'+NV.map(n=>`<button class="nav ${S.view===n[0]?'active':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1])}</span>${n[2]}</button>`).join('')+(isUser()?`<div class="sdiv"></div><button class="nav" onclick="doLogout()"><span class="ic">${ic('logout')}</span>تسجيل الخروج</button>`:`<div class="sdiv"></div><button class="nav" onclick="openSettings()"><span class="ic">${ic('sliders')}</span>الإعدادات</button>`);
   const more=!BNAV.some(n=>n[0]===S.view);
   $('#bnav').innerHTML=BNAV.map(n=>`<button class="${S.view===n[0]?'on':''}${n[0]==='scan'?' fab':''}" onclick="go('${n[0]}')"><span class="bi">${ic(n[1])}</span><span>${n[2]}</span></button>`).join('')+`<button class="${more?'on':''}" onclick="openMore()"><span class="bi">${ic('grid')}</span><span>المزيد</span></button>`;
 }
 function openMore(){
   let i=0;
   const b=(act,ic_,l,d,c)=>`<button class="mt ${c||''}" style="--i:${i++}" onclick="${act}"><span class="mi">${ic(ic_)}</span><span class="mx"><b>${l}</b><small>${d}</small></span></button>`;
+  if(isUser()){ openModal(`<div class="mgrab"></div><div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div><div class="moregrid">${b('closeModal();doLogout()','logout','تسجيل الخروج','إنهاء الجلسة','danger wide2')}</div>`,false,'more'); return; }
   openModal(`<div class="mgrab"></div>
     <div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div>
     <div class="moregrid">
@@ -1317,6 +1329,7 @@ function openMore(){
     </div>`,false,'more');
 }
 function go(v){
+  if(isUser()&&!USER_VIEWS.includes(v)) v='scan';
   if(S.view==='scan'&&v!=='scan') stopScan(); if(v==='scan') S.scan.auto=true;
   S.view=v; S.f={q:'',stage:'',grade:'',status:''};
   const m=$('#main'); m.classList.remove('anim'); render(); void m.offsetWidth; m.classList.add('anim');
@@ -1657,7 +1670,7 @@ const V={
       const last=lastAttMap();
       const owing=all.filter(s=>duesOf(s).months.length), owed=owing.reduce((a,s)=>a+duesOf(s).total,0);
       const nAct=all.filter(s=>s.status==='active').length, nStop=all.length-nAct, pAct=all.length?Math.round(nAct/all.length*100):0;
-      const stats=`<div class="ovg">${ovCard('c-st','users',nAr(all.length),'إجمالي الطلاب',nAr(nAct)+' نشط • '+nAr(nStop)+' موقوف')}${ovCard('c-ok','check',nAr(nAct),'الطلاب النشطون',nAr(pAct)+'٪ من الإجمالي')}${ovCard('c-wr','alert',nAr(owing.length),'طلاب عليهم مستحقات',owing.length?'يحتاجون متابعة':'لا يوجد متأخرون')}${ovCard('c-bad','cash',money(owed),'إجمالي المستحقات',owing.length?'على '+nAr(owing.length)+' طالب':'')}</div>`;
+      const stats=`<div class="ovg">${ovCard('c-st','users',nAr(all.length),'إجمالي الطلاب',nAr(nAct)+' نشط • '+nAr(nStop)+' موقوف')}${ovCard('c-ok','check',nAr(nAct),'الطلاب النشطون',nAr(pAct)+'٪ من الإجمالي')}${ovCard('c-wr','alert',nAr(owing.length),'طلاب عليهم مستحقات',owing.length?'يحتاجون متابعة':'لا يوجد متأخرون')}${isUser()?'':ovCard('c-bad','cash',money(owed),'إجمالي المستحقات',owing.length?'على '+nAr(owing.length)+' طالب':'')}</div>`;
       const info=`<div style="color:var(--muted);font-size:13px;margin:0 2px 10px">عرض ${list.length} من ${all.length} طالب</div>`;
       if(!list.length) return stats+info+`<div class="card"><div class="empty">${all.length?'لا توجد نتائج مطابقة للفلاتر.':'لا يوجد طلاب. اضغط «إضافة طالب» للبدء.'}</div></div>`;
       const head='<thead><tr><th>الطالب</th><th>الواتساب / ولي الأمر</th><th>المرحلة / الصف</th><th>الاشتراك</th><th>الحالة</th><th>الحضور</th><th>المستحق</th><th>إجراءات</th></tr></thead>';
@@ -1725,7 +1738,7 @@ const V={
   },
   payments:{
     head:()=>banner('💰','المدفوعات','تسجيل دفع الشهور بالتاريخ واليوم',
-      `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||ym(new Date());render()"><button class="btn white prbtn" onclick="payRepOpen()">${ic('download')}تقارير وطباعة</button>`)+filterBar(false),
+      `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||ym(new Date());render()">${isUser()?'':`<button class="btn white prbtn" onclick="payRepOpen()">${ic('download')}تقارير وطباعة</button>`}`)+filterBar(false),
     body:()=>{
       const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active');
       const pay=s=>S.pays[s.id+'_'+m];
@@ -1734,7 +1747,7 @@ const V={
       const progress=`<div class="pprog"><div class="pp-top"><div class="pp-t"><i>${ic('check')}</i><b>تم دفع اشتراك ${monthLabel(m)}</b></div><div class="pp-n"><b>${nAr(paid.length)}</b> / ${nAr(base.length)} <span>طالب</span></div></div><div class="pp-bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><div class="pp-fill" style="--w:${pp}%"><em></em></div></div><div class="pp-bot"><span>${nAr(pp)}٪ نسبة السداد</span><span>${unpaid.length?nAr(unpaid.length)+' متبقّي':'اكتمل السداد 🎉'}</span></div></div>`;
       const stats=progress+`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
         <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${unpaid.length}</b><span>لم يدفعوا</span><em>عرض الأسماء ‹</em></div><div class="si wait">${ic('clock')}</div></button>
-        <div class="stat dsk"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div><div class="stat pcol mob"><div class="si gold">${ic('cash')}</div><span>المحصّل من اشتراك ${monthLabel(m)}</span><b>${money(sum)}</b><div class="pcbar"><s style="width:${exp?Math.min(100,Math.round(sum/exp*100)):0}%"></s></div><em>من أصل ${money(exp)} • ${nAr(exp?Math.round(sum/exp*100):0)}٪ تم تحصيله</em></div>${tNetStat(m)}</div>`;
+        ${isUser()?'':`<div class="stat dsk"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div><div class="stat pcol mob"><div class="si gold">${ic('cash')}</div><span>المحصّل من اشتراك ${monthLabel(m)}</span><b>${money(sum)}</b><div class="pcbar"><s style="width:${exp?Math.min(100,Math.round(sum/exp*100)):0}%"></s></div><em>من أصل ${money(exp)} • ${nAr(exp?Math.round(sum/exp*100):0)}٪ تم تحصيله</em></div>${tNetStat(m)}`}</div>`;
       if(!base.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
       const F=S.payF||'all', pc=(k,l,n)=>`<button class="chip ${F===k?'on':''}" onclick="S.payF='${k}';refreshList()">${l}<span class="cnt">${nAr(n)}</span></button>`;
       const bar=`<div class="pfbar"><div class="chips">${pc('all','الكل',base.length)}${pc('paid','دفعوا',paid.length)}${pc('unpaid','لم يدفعوا',unpaid.length)}</div><div class="pfx"><button class="btn sm" onclick="toggleAllSecs(true)">فتح الكل</button><button class="btn sm" onclick="toggleAllSecs(false)">طي الكل</button></div></div>`;
@@ -2137,16 +2150,16 @@ function renderScanList(){
   let totColl=0;
   const tiles=Object.keys(STAGES).map(st=>{ const a=active.filter(x=>x.stage===st); if(!a.length) return ''; const d=a.filter(rec).length;
     if(mode==='pay'){ const c=collOf(st), e=a.reduce((t,x)=>t+feeOf(x),0); totColl+=c;
-      return `<div class="stile"><small>${st}</small><b dir="ltr">${d}<span style="font-size:13px;color:var(--muted)"> / ${a.length}</span></b><div class="pbar"><i style="width:${e?Math.min(100,Math.round(c*100/e)):0}%"></i></div><div class="acc">محصّل <b dir="ltr">${money(c)}</b><br>من ${money(e)}</div></div>`; }
+      return `<div class="stile"><small>${st}</small><b dir="ltr">${d}<span style="font-size:13px;color:var(--muted)"> / ${a.length}</span></b><div class="pbar"><i style="width:${e?Math.min(100,Math.round(c*100/e)):0}%"></i></div>${isUser()?'':`<div class="acc">محصّل <b dir="ltr">${money(c)}</b><br>من ${money(e)}</div>`}</div>`; }
     return `<div class="stile"><small>${st}</small><b dir="ltr">${d}<span style="font-size:13px;color:var(--muted)"> / ${a.length}</span></b><div class="pbar"><i style="width:${Math.round(d*100/a.length)}%"></i></div></div>`; }).join('');
   const groups=groupList(sorted(active)).map(g=>{
     const key=g.stage+'|'+g.grade, ok=g.items.filter(rec), pend=g.items.filter(x=>!rec(x));
     ok.sort((a,b)=>String((rec(b)||{}).createdAt||0).localeCompare(String((rec(a)||{}).createdAt||0),undefined,{numeric:true}));
-    return `<details class="grp" ${S.scan.open[key]?'open':''} ontoggle="S.scan.open['${esc(key)}']=this.open"><summary><span>${esc(g.stage)} — ${esc(g.grade)}</span><span style="display:flex;gap:8px;align-items:center">${mode==='pay'?`<small style="color:var(--muted)">${money(ok.reduce((t,x)=>t+(+(rec(x)||{}).amount||0),0))}</small>`:''}<span class="badge ${ok.length===g.items.length?'b-green':'b-amber'}"><bdi dir="ltr">${ok.length} / ${g.items.length}</bdi></span></span></summary><div class="gbody">
+    return `<details class="grp" ${S.scan.open[key]?'open':''} ontoggle="S.scan.open['${esc(key)}']=this.open"><summary><span>${esc(g.stage)} — ${esc(g.grade)}</span><span style="display:flex;gap:8px;align-items:center">${mode==='pay'&&!isUser()?`<small style="color:var(--muted)">${money(ok.reduce((t,x)=>t+(+(rec(x)||{}).amount||0),0))}</small>`:''}<span class="badge ${ok.length===g.items.length?'b-green':'b-amber'}"><bdi dir="ltr">${ok.length} / ${g.items.length}</bdi></span></span></summary><div class="gbody">
       ${ok.map(x=>{const r=rec(x);return `<div class="line"><span>${esc(x.name)}</span><small style="color:var(--muted)">${mode==='att'?esc(r.time||''):money(r.amount)+' • '+esc(r.date||'')}</small></div>`}).join('')||'<div style="color:var(--muted);font-size:13px;padding:6px 0">لم يُسجَّل أحد بعد</div>'}
       ${pend.length?`<div class="pend"><b>${mode==='att'?'لم يحضر بعد':'لم يدفع'} (${pend.length}):</b> ${pend.slice(0,15).map(x=>esc(x.name)).join('، ')}${pend.length>15?' …':''}</div>`:''}</div></details>`;
   }).join('');
-  el.innerHTML=`<div class="slhead"><span>${title}</span><small>${done} من ${active.length}${mode==='pay'?' • إجمالي المحصّل '+money(totColl):''}</small></div><div class="stiles ${mode==='pay'?'pay':''}">${tiles}</div>${groups}`;
+  el.innerHTML=`<div class="slhead"><span>${title}</span><small>${done} من ${active.length}${mode==='pay'&&!isUser()?' • إجمالي المحصّل '+money(totColl):''}</small></div><div class="stiles ${mode==='pay'?'pay':''}">${tiles}</div>${groups}`;
 }
 
 /* ---------- الإعدادات ---------- */
@@ -2181,6 +2194,7 @@ async function saveAvatar(url){
   }catch(e){ toast('تعذر حفظ الصورة','err'); }
 }
 function openSettings(){
+  if(isUser()) return;
   const c=backupCounts(), lb=S.settings.lastBackupAt;
   const age=lb?Math.floor((Date.now()-lb)/86400000):null;
   openModal(`<h3>⚙️ الإعدادات</h3>
@@ -2196,6 +2210,9 @@ function openSettings(){
       <div><label>الرقم السري الجديد</label><input id="pinNew" type="password" inputmode="numeric" autocomplete="off" dir="ltr"></div>
       <div><label>تأكيد الرقم الجديد</label><input id="pinCf" type="password" inputmode="numeric" autocomplete="off" dir="ltr" onkeydown="if(event.key==='Enter')changePin()"></div></div>
       <div class="mfoot"><button class="btn gold" onclick="changePin()">تغيير الرقم السري</button></div></div>
+    <div class="setsec"><h5>👤 حساب المستخدم</h5><div class="sub">مستخدم بصلاحيات محدودة: ماسح QR، الطلاب، الحضور والغياب، المدفوعات فقط — بدون الإيراد المحصّل أو إجمالي المستحقات. ${S.settings.userPin?'الرقم الحالي: <b dir="ltr">'+esc(S.settings.userPin)+'</b>':'لم يتم إنشاء حساب المستخدم بعد.'}</div>
+      <div class="fg"><div class="full"><label>الرقم السري للمستخدم (أرقام فقط، 4 على الأقل)</label><input id="uPin" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(S.settings.userPin||'5555')}"></div></div>
+      <div class="mfoot"><button class="btn gold" onclick="saveUserPin()">${S.settings.userPin?'تغيير رقم المستخدم':'إنشاء حساب المستخدم'}</button></div></div>
     <div class="setsec"><h5>💾 النسخ الاحتياطي</h5><div class="sub">نزّل نسخة من بياناتك بالصيغة التي تناسبك: ${c.students} طالب • ${c.attendance} سجل حضور • ${c.payments} دفعة • ${c.groups} مجموعة • ${c.plans} سعر.</div>
       <div class="lastbk ${lb?(age>7?'b-amber':'b-green'):'b-red'}">${lb?'آخر نسخة احتياطية: '+new Date(lb).toLocaleString('ar-EG')+(age>7?' — مضى أكثر من أسبوع':''):'لم تُنزَّل نسخة احتياطية بعد'}</div>
       <div class="bk">
@@ -2246,6 +2263,29 @@ async function doWipe(){
     S.f={q:'',stage:'',grade:'',status:'',group:''}; closeModal(); render();
     toast('تم المسح بنجاح ('+total+' سجل)','ok');
   }catch(e){ btn.disabled=false; btn.textContent='مسح نهائي'; toast('تعذر إتمام المسح: '+(e.code||e.message||''),'err'); }
+}
+async function saveUserPin(){
+  const pin=$('#uPin').value.trim(), old=S.settings.userPin;
+  if(!/^\d{4,}$/.test(pin)){ toast('أرقام فقط وبحد أدنى 4','err'); return; }
+  if(pin===old){ toast('هذا هو الرقم الحالي','err'); return; }
+  const adminPin=null; let app2=null;
+  try{
+    try{ app2=firebase.app('secondary'); }catch(e){ app2=firebase.initializeApp(firebaseConfig,'secondary'); }
+    const a2=app2.auth();
+    try{ await a2.createUserWithEmailAndPassword(USER_EMAIL,PIN_PREFIX+pin); }
+    catch(e){
+      if(e.code!=='auth/email-already-in-use') throw e;
+      if(!old) throw {code:'need-old'};
+      await a2.signInWithEmailAndPassword(USER_EMAIL,PIN_PREFIX+old);
+      await a2.currentUser.updatePassword(PIN_PREFIX+pin);
+    }
+    await a2.signOut();
+    await db.collection('settings').doc('main').set({userPin:pin},{merge:true});
+    S.settings.userPin=pin; toast('تم حفظ حساب المستخدم','ok'); openSettings();
+  }catch(e){
+    const m={'auth/operation-not-allowed':'فعّل تسجيل الدخول بالبريد وكلمة المرور في Firebase','auth/weak-password':'الرقم ضعيف','need-old':'الحساب موجود مسبقًا والرقم القديم غير محفوظ — احذف المستخدم user@example.com من Firebase Authentication ثم أعد المحاولة','auth/invalid-credential':'تعذر تعديل الحساب: الرقم القديم غير مطابق','auth/network-request-failed':'لا يوجد إنترنت'};
+    toast(m[e.code]||'تعذر حفظ المستخدم ('+(e.code||e.message||'')+')','err');
+  }
 }
 async function changePin(){
   const cur=$('#pinCur').value.trim(), nw=$('#pinNew').value.trim(), cf=$('#pinCf').value.trim();
@@ -3016,7 +3056,7 @@ const Net=(()=>{
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
-else auth.onAuthStateChanged(u=>{ if(u){ showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
+else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
 </script>
 </body>
 </html>
