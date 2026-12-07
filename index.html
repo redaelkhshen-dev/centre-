@@ -583,6 +583,44 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @keyframes lgshim{to{background-position:-220% 0}}
 :root[data-theme=light] #loginScreen{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(217,172,63,.28),transparent 70%),var(--bg)}
 :root[data-theme=light] #loginScreen .login-box{box-shadow:0 24px 60px rgba(90,70,20,.18)}
+
+/* ===== أزرار الدخول (أدمن / مستخدم) ===== */
+.lg-roles{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:5px;margin:0 0 16px;border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--gold) 28%,var(--line));box-shadow:inset 0 2px 10px rgba(0,0,0,.28)}
+.lg-pill{position:absolute;top:5px;bottom:5px;right:5px;width:calc(50% - 5px);border-radius:14px;background:linear-gradient(135deg,#f6dd8f,var(--gold) 60%,#c99a2e);box-shadow:0 6px 18px rgba(217,172,63,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:right .42s cubic-bezier(.65,0,.2,1)}
+.lg-roles[data-role=user] .lg-pill{right:50%}
+.lg-roles button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 6px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;border-radius:14px;transition:color .3s}
+.lg-roles button.on{color:#1a1405}
+.lg-roles .lr-i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--gold) 14%,transparent);transition:background .3s,transform .4s}
+.lg-roles .lr-i svg.i{width:20px;height:20px;stroke-width:2}
+.lg-roles button.on .lr-i{background:rgba(26,20,5,.14);animation:lrpop .6s cubic-bezier(.3,1.6,.5,1)}
+.lg-roles button.on .lr-i svg.i{animation:lrwig 2.6s ease-in-out .6s infinite}
+.lg-roles button:not(.on):hover .lr-i{transform:scale(1.12) rotate(-6deg);background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.lg-roles .lr-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;text-align:right}
+.lg-roles .lr-t b{font-size:15px}.lg-roles .lr-t small{font-size:11px;opacity:.75}
+@keyframes lrpop{0%{transform:scale(.5) rotate(-40deg)}100%{transform:none}}
+@keyframes lrwig{0%,70%,100%{transform:none}78%{transform:rotate(-12deg) scale(1.1)}86%{transform:rotate(10deg) scale(1.1)}94%{transform:rotate(-4deg)}}
+.lg-form{display:flex;flex-direction:column;gap:14px}
+.lg-field{position:relative;display:flex;align-items:center;border-radius:16px;background:#080806;border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
+:root[data-theme=light] .lg-field{background:#fff}
+.lg-field:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,172,63,.16),0 0 24px rgba(217,172,63,.18)}
+.lg-field .pin{flex:1;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;outline:0;text-align:center;letter-spacing:.35em;padding:18px 0}
+.lg-field .lf-l,.lg-field .lf-e{width:48px;height:48px;display:grid;place-items:center;flex:none;color:var(--gold);background:transparent;border:0;cursor:pointer}
+.lg-field .lf-l{cursor:default}
+.lg-field .lf-l svg.i{width:22px;height:22px;transition:transform .3s}
+.lg-field:focus-within .lf-l svg.i{animation:lrwig 1.2s ease-in-out 1}
+.lg-field .lf-e{color:var(--muted)}.lg-field .lf-e:hover,.lg-field .lf-e.on{color:var(--gold)}
+.lg-field .lf-e svg.i{width:21px;height:21px}
+.lg-field.err{animation:lgshake .45s;border-color:var(--red)}
+@keyframes lgshake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.lg-go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;font-size:16px;font-weight:800;border-radius:16px;box-shadow:0 10px 26px rgba(217,172,63,.3)}
+.lg-go::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:lgsweep 3.4s ease-in-out infinite}
+@keyframes lgsweep{0%,55%{left:-60%}100%{left:130%}}
+.lg-go .lg-ar svg.i{width:20px;height:20px;stroke-width:2.6;transition:transform .3s;animation:lgnudge 1.6s ease-in-out infinite}
+@keyframes lgnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+.lg-go:hover .lg-ar svg.i{transform:translateX(-6px)}
+.lg-go.busy{pointer-events:none;opacity:.8}
+@media(max-width:400px){.lg-roles .lr-t small{display:none}.lg-roles button{gap:6px}.lg-roles .lr-i{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.lg-roles *,.lg-go::after,.lg-go .lg-ar svg.i,.lg-field{animation:none!important}.lg-pill{transition:none}}
 @media(prefers-reduced-motion:reduce){.lg-wrap,.lg-wrap::before,.lg-wrap::after,.lg-orb,.lg-shine::before,#loginScreen .login-box h1,#loginScreen .login-box{animation:none!important}}
 .setsec.dz{border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:color-mix(in srgb,var(--red) 6%,transparent)}
 .setsec.dz h5{color:var(--red)}
@@ -1034,11 +1072,15 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
   <button type="button" class="installBtn lg-install" onclick="installApp()"><span class="ii"></span><span><b>تثبيت لوحة التحكم على التليفون</b><small>كتطبيق على الشاشة</small></span></button>
   <div class="login-box">
     <div class="lg-wrap"><i class="lg-orb o1"></i><i class="lg-orb o2"></i><img class="login-logo" src="logo.jpg" alt="مسيو رضا الخشن"><span class="lg-shine"></span></div><h1>إدارة سنتر مسيو رضا الخشن</h1>
-    <p>أدخل الرقم السري للدخول إلى لوحة التحكم</p>
+    <p id="lgSub">أدخل الرقم السري للدخول إلى لوحة التحكم</p>
     <div id="cfgWarn" class="warn" style="display:none">لم يتم ربط Firebase بعد. افتح ملف index.html وعدّل بيانات <b>firebaseConfig</b> في بداية السكريبت ببيانات مشروعك.</div>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <input id="lPass" class="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" dir="ltr" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn gold" onclick="doLogin()">دخول</button>
+    <div class="lg-roles" id="lgRoles" data-role="admin" role="tablist" aria-label="نوع الدخول"><i class="lg-pill"></i>
+      <button type="button" role="tab" class="on" data-r="admin" onclick="setLoginRole('admin')"><span class="lr-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="lr-t"><b>الأدمن</b><small>صلاحيات كاملة</small></span></button>
+      <button type="button" role="tab" data-r="user" onclick="setLoginRole('user')"><span class="lr-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="lr-t"><b>مستخدم</b><small>صلاحيات محدودة</small></span></button>
+    </div>
+    <div class="lg-form">
+      <div class="lg-field"><span class="lf-l"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.2"/></svg></span><input id="lPass" class="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" dir="ltr" aria-label="الرقم السري" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="lf-e" onclick="togglePin()" aria-label="إظهار الرقم"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <button class="btn gold lg-go" id="lgGo" onclick="doLogin()"><span id="lgGoT">دخول كأدمن</span><span class="lg-ar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></span></button>
     </div>
   </div>
 </div>
@@ -1213,19 +1255,27 @@ const Prayer=(()=>{
 })();
 function showLogin(){ try{Prayer.start();}catch(e){} $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); updInstall(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
 function showApp(){ try{backInit();}catch(e){} try{Prayer.stop();}catch(e){} Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
+let LG_ROLE='admin'; try{ LG_ROLE=localStorage.getItem('lgRole')==='user'?'user':'admin'; }catch(e){}
+function setLoginRole(r,init){
+  LG_ROLE=r; try{ localStorage.setItem('lgRole',r); }catch(e){}
+  const box=$('#lgRoles'); if(!box) return; box.dataset.role=r;
+  box.querySelectorAll('button').forEach(b=>{ const on=b.dataset.r===r; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+  $('#lgSub').textContent=r==='user'?'ادخل برقم المستخدم للوصول للمسح والطلاب والحضور والمدفوعات':'أدخل الرقم السري للدخول إلى لوحة التحكم';
+  $('#lgGoT').textContent=r==='user'?'دخول كمستخدم':'دخول كأدمن';
+  const i=$('#lPass'); i.value=''; if(!init){ try{ i.focus({preventScroll:true}); }catch(e){} }
+}
+function togglePin(){ const i=$('#lPass'), b=document.querySelector('.lf-e'); const sh=i.type==='password'; i.type=sh?'text':'password'; b.classList.toggle('on',sh); i.focus(); }
+function lgErr(){ const f=document.querySelector('.lg-field'); f.classList.remove('err'); void f.offsetWidth; f.classList.add('err'); setTimeout(()=>f.classList.remove('err'),600); }
+setTimeout(()=>setLoginRole(LG_ROLE,true),0);
 async function doLogin(){
   if(!CONFIGURED){ toast('اربط Firebase أولاً','err'); return; }
   const pin=$('#lPass').value.trim();
-  if(!pin){ toast('أدخل الرقم السري','err'); return; }
-  try{
-    try{ await auth.signInWithEmailAndPassword(ADMIN_EMAIL, PIN_PREFIX+pin); }
-    catch(e1){
-      if(!/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e1.code||'')) throw e1;
-      try{ await auth.signInWithEmailAndPassword(USER_EMAIL, PIN_PREFIX+pin); }catch(e2){ throw e1; }
-    }
-    $('#lPass').value='';
-  }
-  catch(e){ toast(e.code==='auth/too-many-requests'?'محاولات كثيرة، انتظر قليلًا ثم حاول مرة أخرى':e.code==='auth/network-request-failed'?'لا يوجد إنترنت — تسجيل الدخول الأول يحتاج اتصالًا. بعد دخولك مرة سيعمل التطبيق بدون إنترنت.':'الرقم السري غير صحيح','err'); }
+  if(!pin){ lgErr(); toast('أدخل الرقم السري','err'); return; }
+  const em=LG_ROLE==='user'?USER_EMAIL:ADMIN_EMAIL, go_=$('#lgGo');
+  go_.classList.add('busy');
+  try{ await auth.signInWithEmailAndPassword(em, PIN_PREFIX+pin); $('#lPass').value=''; }
+  catch(e){ lgErr(); toast(e.code==='auth/user-not-found'&&LG_ROLE==='user'?'لم يتم إنشاء حساب المستخدم بعد — أنشئه من الإعدادات':e.code==='auth/too-many-requests'?'محاولات كثيرة، انتظر قليلًا ثم حاول مرة أخرى':e.code==='auth/network-request-failed'?'لا يوجد إنترنت — تسجيل الدخول الأول يحتاج اتصالًا. بعد دخولك مرة سيعمل التطبيق بدون إنترنت.':'الرقم السري غير صحيح','err'); }
+  finally{ go_.classList.remove('busy'); }
 }
 function doLogout(){ stopScan(); Back.ready=false; auth.signOut(); }
 
