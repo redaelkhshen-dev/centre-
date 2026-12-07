@@ -784,6 +784,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .srp-nm h2{font-size:24px;margin:0 0 8px;color:#111}.srp-tags{display:flex;gap:6px;flex-wrap:wrap}
 .srp-tags span{padding:3px 12px;border-radius:99px;background:#fff;border:1px solid #d9c780;font-size:12.5px;font-weight:700}
 .srp-tags .g{background:#dcfce7;border-color:#86efac;color:#166534}.srp-tags .r{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.srp-code{text-align:center;display:flex;align-items:center;gap:14px}.srp-qr{width:68px;height:68px;padding:3px;background:#fff;border:1px solid #e6d79b;border-radius:8px;image-rendering:pixelated}
 .srp-code{text-align:center}.srp-code small{display:block;color:#6b6454;font-size:11px}.srp-code b{font-size:26px;color:#8a6508}
 .srp-lvl{border:1px solid #e5e1d4;border-radius:14px;padding:14px 18px;margin-bottom:14px}
 .srp-lvl .lv{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.srp-lvl .lv small{color:#6b6454;font-size:13px;font-weight:700}.srp-lvl .lv b{font-size:26px;color:var(--c)}
@@ -1102,6 +1103,12 @@ function wa(phone,msg){
 }
 function openModal(html,wide,cls){ $('#modal').className='modal'+(wide?' wide':'')+(cls?' '+cls:''); $('#overlay').classList.toggle('sheet',cls==='more'); $('#modal').innerHTML=html; $('#overlay').style.display='flex'; }
 function closeModal(){ try{siStop();}catch(e){} $('#overlay').style.display='none'; $('#overlay').classList.remove('sheet'); $('#modal').innerHTML=''; }
+const _qrCache={};
+function qrDataUrl(text,size=120){
+  const k=text+'|'+size; if(_qrCache[k]) return _qrCache[k];
+  try{ if(typeof QRCode==='undefined') return ''; const h=document.createElement('div'); h.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(h);
+    makeQR(h,text,size); const c=h.querySelector('canvas'), u=c?c.toDataURL('image/png'):((h.querySelector('img')||{}).src||''); h.remove(); if(u) _qrCache[k]=u; return u; }catch(e){ return ''; }
+}
 function makeQR(el,text,size=170){ el.innerHTML=''; new QRCode(el,{text,width:size,height:size,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M}); }
 const qrText = s => `${s.code}|${s.name}|${s.grade||''}`;
 
@@ -2475,7 +2482,7 @@ function siReport(s){
   const kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   return `<div class="srp" id="srp">
     <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>تقرير بيانات الطالب</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
-    <div class="srp-who blk"><div class="srp-nm"><h2>${esc(s.name)}</h2><div class="srp-tags"><span>${esc(s.stage||'')}</span><span>${esc(s.grade||'')}</span><span class="${s.status==='active'?'g':'r'}">${s.status==='active'?'نشط':'موقوف'}</span></div></div><div class="srp-code"><small>كود الطالب</small><b dir="ltr">#${esc(s.code)}</b></div></div>
+    <div class="srp-who blk"><div class="srp-nm"><h2>${esc(s.name)}</h2><div class="srp-tags"><span>${esc(s.stage||'')}</span><span>${esc(s.grade||'')}</span><span class="${s.status==='active'?'g':'r'}">${s.status==='active'?'نشط':'موقوف'}</span></div></div><div class="srp-code"><div><small>كود الطالب</small><b dir="ltr">#${esc(s.code)}</b></div>${(()=>{const q=qrDataUrl(qrText(s),132);return q?`<img class="srp-qr" src="${q}" alt="QR">`:'';})()}</div></div>
     <div class="srp-lvl blk" style="--c:${st.col}"><div class="lv"><small>مستوى الطالب خلال الفترة</small><b>${st.lvl}</b></div><div class="bar"><i style="width:${st.score===null?0:Math.round(st.score*100)}%"></i></div><div class="lvn">${st.score===null?'':'التقييم '+pct(st.score)+' • مبني على نسبة الحضور ('+pct(st.attRate)+') والالتزام بالدفع ('+pct(st.payRate)+')'}</div></div>
     <div class="srp-grid blk">${kv('واتساب الطالب','<span dir="ltr">'+esc(s.phone||'—')+'</span>')}${kv('رقم ولي الأمر','<span dir="ltr">'+esc(s.parentPhone||'—')+'</span>')}${kv('المجموعة',esc(gn))}${kv('ميعاد المجموعة',g&&g.start?esc(groupTime(g)):'—')}${kv('أيام الحضور',esc(days||'—'))}${kv('الاشتراك الشهري',st.fee?money(st.fee)+(p?' ('+esc(p.name)+')':''):'لم يُحدَّد')}${kv('بداية الاشتراك',s.startMonth?'<span dir="ltr">'+dateNum(s.startDate||s.startMonth+'-01')+'</span>'+(s.startDate?'':' <small>(بداية الشهر)</small>'):'—')}${kv('مدة الاشتراك',nAr(st.months.length)+' شهر')}</div>
     <div class="srp-cards blk"><div class="c ok"><b>${nAr(st.pres)}</b><span>مرات الحضور</span></div><div class="c bad"><b>${nAr(st.abs)}</b><span>مرات الغياب</span></div><div class="c ok"><b>${nAr(st.paid.length)}</b><span>شهور مدفوعة</span></div><div class="c ${st.d.months.length?'bad':'ok'}"><b>${nAr(st.d.months.length)}</b><span>شهور غير مدفوعة</span></div><div class="c w"><b>${money(st.d.total)}</b><span>إجمالي المستحق</span></div></div>
