@@ -2470,8 +2470,8 @@ function siReport(s){
   const st=siStats(s), g=groupOf(s), p=planOf(s), gn=g?g.name:(s.groupName||'بدون مجموعة');
   const pct=v=>v===null?'—':nAr(Math.round(v*100))+'٪';
   const days=g?(g.days||[]).map(shortDay).join(' • '):'—';
-  const rows=st.att.map(a=>`<tr class="blk"><td>${dateAr(a.date)}</td><td>${esc(a.day||dayOf(a.date))}</td><td><b class="${a.status==='present'?'ok':'bad'}">${a.status==='present'?'حاضر':'غائب'}</b></td><td>${esc(a.time||'—')}</td></tr>`).join('');
-  const mrows=st.months.slice().reverse().map(m=>{const pay=S.pays[s.id+'_'+m];return `<tr class="blk"><td>${monthLabel(m)}</td><td><b class="${pay?'ok':'bad'}">${pay?'مدفوع':'غير مدفوع'}</b></td><td>${pay?money(pay.amount):money(st.fee)}</td><td>${pay?dateAr(pay.date):'—'}</td></tr>`;}).join('');
+  const rows=st.att.map(a=>`<tr class="blk"><td dir="ltr" style="text-align:right">${dateNum(a.date)}</td><td>${esc(a.day||dayOf(a.date))}</td><td><b class="${a.status==='present'?'ok':'bad'}">${a.status==='present'?'حاضر':'غائب'}</b></td><td>${esc(a.time||'—')}</td></tr>`).join('');
+  const mrows=st.months.slice().reverse().map(m=>{const pay=S.pays[s.id+'_'+m];return `<tr class="blk"><td>${monthLabel(m)}</td><td><b class="${pay?'ok':'bad'}">${pay?'مدفوع':'غير مدفوع'}</b></td><td>${pay?money(pay.amount):money(st.fee)}</td><td dir="ltr" style="text-align:right">${pay?dateNum(pay.date):'—'}</td></tr>`;}).join('');
   const kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   return `<div class="srp" id="srp">
     <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>تقرير بيانات الطالب</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
