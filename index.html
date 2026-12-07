@@ -348,6 +348,12 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.prp-who{border-inline-start:6px solid var(--c)}
+.prp-big{text-align:center;padding-inline-start:18px;border-inline-start:1px dashed #d8c77f}.prp-big b{display:block;font-size:34px;line-height:1.1;color:var(--c)}.prp-big small{color:#6b6454;font-size:12px}
+.prp-t td.num{color:#8a8576;width:34px}.prp-t td.nm{font-weight:700}
+.srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
+.srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
+.prp-t tbody tr:nth-child(even):not(.grp):not(.tot){background:#faf8f1}
 .fsbtn svg.i{width:16px;height:16px}
 .fsctl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.fsctl label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .fssum{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--green) 16%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--green) 35%,var(--line));margin-bottom:6px}
@@ -2784,24 +2790,32 @@ function payRepList(){
   const m=S.payMonth, base=sorted(S.students.filter(s=>s.status==='active'&&(!PREP.stage||s.stage===PREP.stage)&&(!PREP.grade||s.grade===PREP.grade)));
   return {m,base,paid:base.filter(s=>S.pays[s.id+'_'+m]),unpaid:base.filter(s=>!S.pays[s.id+'_'+m])};
 }
+const payTime=t=>{ const en=String(t||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)), mt=en.match(/(\d{1,2}):(\d{2})/); if(!mt) return t?nAr(t):'—'; let h=+mt[1]; const ap=h>=12?'م':'ص'; h=h%12||12; return nAr(h)+':'+nAr(mt[2])+' '+ap; };
 function payRepHtml(){
   const {m,paid,unpaid,base}=payRepList(), isPaid=PREP.type==='paid', list=isPaid?paid:unpaid;
-  const scope=(PREP.stage||'كل المراحل')+(PREP.grade?' • '+PREP.grade:'');
-  const tot=isPaid?list.reduce((a,s)=>a+(+S.pays[s.id+'_'+m].amount||0),0):list.reduce((a,s)=>a+feeOf(s),0);
-  const rows=list.map((s,i)=>{ const p=S.pays[s.id+'_'+m];
+  const pay=x=>S.pays[x.id+'_'+m], amt=x=>isPaid?(+pay(x).amount||0):feeOf(x);
+  const tot=list.reduce((a,x)=>a+amt(x),0), rate=base.length?Math.round(paid.length/base.length*100):0;
+  const col=isPaid?'#15803d':'#b91c1c';
+  const tags=[PREP.stage||'كل المراحل']; if(PREP.grade) tags.push(PREP.grade);
+  const cols=isPaid?7:6; let n=0;
+  const head=isPaid?'<th>#</th><th>اسم الطالب</th><th>الكود</th><th>الشهر</th><th>المبلغ</th><th>تاريخ الدفع</th><th>الوقت</th>'
+                   :'<th>#</th><th>اسم الطالب</th><th>الكود</th><th>هاتف ولي الأمر</th><th>واتساب الطالب</th><th>المستحق</th>';
+  const rowOf=x=>{ n++; const ph=v=>`<td dir="ltr" style="text-align:right">${esc(nAr(v||'—'))}</td>`;
     return isPaid
-      ?`<tr class="blk"><td>${nAr(i+1)}</td><td>${esc(s.name)}</td><td>${esc(s.grade||'')}</td><td><b class="ok">${money(p.amount)}</b></td><td>${monthLabel(m)}</td><td>${dateAr(p.date)}</td><td>${esc(nAr(p.time||'—'))}</td></tr>`
-      :`<tr class="blk"><td>${nAr(i+1)}</td><td>${esc(s.name)}</td><td>${esc(s.grade||'')}</td><td>${esc(nAr(s.code||'—'))}</td><td dir="ltr" style="text-align:right">${esc(nAr(s.parentPhone||s.phone||'—'))}</td><td><b class="bad">${feeOf(s)?money(feeOf(s)):'بدون سعر'}</b></td></tr>`; }).join('');
-  const head=isPaid?'<th>#</th><th>اسم الطالب</th><th>الصف</th><th>المبلغ</th><th>الشهر المدفوع</th><th>تاريخ الدفع</th><th>الوقت</th>'
-                   :'<th>#</th><th>اسم الطالب</th><th>الصف</th><th>الكود</th><th>هاتف ولي الأمر</th><th>المستحق</th>';
-  const foot=isPaid?`<tr class="blk tot"><td></td><td colspan="2">الإجمالي (${nAr(list.length)} طالب)</td><td>${money(tot)}</td><td colspan="3"></td></tr>`
-                   :`<tr class="blk tot"><td></td><td colspan="4">إجمالي المستحق (${nAr(list.length)} طالب)</td><td>${money(tot)}</td></tr>`;
+      ?`<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td><td>${monthLabel(m)}</td><td><b class="ok">${money(pay(x).amount)}</b></td><td dir="ltr" style="text-align:right">${dateNum(pay(x).date)}</td><td>${payTime(pay(x).time)}</td></tr>`
+      :`<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td>${ph(x.parentPhone)}${ph(x.phone)}<td><b class="bad">${feeOf(x)?money(feeOf(x)):'بدون سعر'}</b></td></tr>`; };
+  const body=groupList(list).map(g=>{ const sub=g.items.reduce((a,x)=>a+amt(x),0);
+    return `<tr class="blk grp"><td colspan="${cols}"><span>${esc(g.stage)} — ${esc(g.grade)}</span><em>${nAr(g.items.length)} طالب • ${money(sub)}</em></td></tr>`+g.items.map(rowOf).join(''); }).join('');
+  const foot=`<tr class="blk tot"><td colspan="${cols-1}">${isPaid?'إجمالي المحصّل':'إجمالي المستحق'} (${nAr(list.length)} طالب)</td><td>${money(tot)}</td></tr>`;
   return `<div class="srp" id="srp">
-    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>${isPaid?'كشف الطلاب الذين دفعوا':'كشف الطلاب الذين لم يدفعوا'} — ${monthLabel(m)}</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
-    <div class="srp-cards blk"><div class="c w"><b>${esc(scope)}</b><span>النطاق</span></div><div class="c ${isPaid?'ok':'bad'}"><b>${nAr(list.length)}</b><span>${isPaid?'دفعوا':'لم يدفعوا'}</span></div><div class="c ${isPaid?'bad':'ok'}"><b>${nAr(isPaid?unpaid.length:paid.length)}</b><span>${isPaid?'لم يدفعوا':'دفعوا'}</span></div><div class="c w"><b>${money(tot)}</b><span>${isPaid?'المحصّل':'المستحق'}</span></div></div>
-    <h3 class="blk">${isPaid?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا'} (${nAr(list.length)} من ${nAr(base.length)})</h3>
-    ${rows?`<table class="srp-t"><thead><tr>${head}</tr></thead><tbody>${rows}${foot}</tbody></table>`:`<div class="srp-empty blk">${isPaid?'لا يوجد طلاب دفعوا':'🎉 كل الطلاب دفعوا'} في هذا النطاق</div>`}
-    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateAr(stamp())}</div></div>`;
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>كشف المدفوعات الشهرية</small></div><div class="srp-date">${dateNum(stamp())}</div></div>
+    <div class="srp-who blk prp-who" style="--c:${col}"><div class="srp-nm"><h2>${isPaid?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا'}</h2><div class="srp-tags"><span class="g">${monthLabel(m)} — شهر ${+m.split('-')[1]}</span>${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+      <div class="prp-big"><b>${nAr(list.length)}</b><small>من ${nAr(base.length)} طالب</small></div></div>
+    <div class="srp-lvl blk" style="--c:#15803d"><div class="lv"><small>نسبة السداد لهذا الشهر${PREP.stage?' في '+esc(PREP.grade||PREP.stage):''}</small><b>${nAr(rate)}٪</b></div><div class="bar"><i style="width:${rate}%"></i></div><div class="lvn">دفع ${nAr(paid.length)} طالب • لم يدفع ${nAr(unpaid.length)} طالب</div></div>
+    <div class="srp-cards blk" style="grid-template-columns:repeat(4,1fr)"><div class="c w"><b>${nAr(base.length)}</b><span>إجمالي الطلاب</span></div><div class="c ok"><b>${nAr(paid.length)}</b><span>دفعوا</span></div><div class="c bad"><b>${nAr(unpaid.length)}</b><span>لم يدفعوا</span></div><div class="c ${isPaid?'ok':'bad'}"><b>${money(tot)}</b><span>${isPaid?'المحصّل':'المستحق'}</span></div></div>
+    <h3 class="blk">${isPaid?'تفاصيل الدفع':'الطلاب المطلوب متابعتهم'} (${nAr(list.length)})</h3>
+    ${body?`<table class="srp-t prp-t"><thead><tr>${head}</tr></thead><tbody>${body}${foot}</tbody></table>`:`<div class="srp-empty blk">${isPaid?'لا يوجد طلاب دفعوا':'🎉 كل الطلاب دفعوا'} في هذا النطاق</div>`}
+    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateNum(stamp())}</div></div>`;
 }
 function payRepOpen(){
   openModal(`<h3>${ic('download')} تقارير المدفوعات — ${monthLabel(S.payMonth)}</h3>
