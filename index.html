@@ -348,6 +348,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mchip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .mchip small{color:var(--muted);font-size:11px}.mchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mchip.ok b{color:var(--green)}.mchip.bad b{color:var(--red)}.mchip.warn b{color:var(--amber)}
+.prayer{display:none;position:absolute;left:24px;bottom:24px;z-index:2;width:300px;padding:14px 16px;border-radius:22px;background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));box-shadow:0 18px 40px -18px rgba(0,0,0,.7);text-align:right}
+@media(min-width:901px){.prayer.on{display:block;animation:prIn .6s ease both}}
+@keyframes prIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pr-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pr-t{display:flex;align-items:center;gap:8px;font-size:14px}.pr-t i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}.pr-t svg.i{width:16px;height:16px}
+.pr-c{width:auto;min-width:0;padding:4px 8px;font-size:12px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.pr-n{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1303;margin-bottom:10px}
+.pr-n small{grid-column:1/-1;font-size:11.5px;font-weight:700;opacity:.75}.pr-n b{font-size:22px;line-height:1.2}.pr-n span{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.pr-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pr-i{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}.pr-i span{color:var(--muted)}.pr-i b{font-size:13px}
+.pr-i.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel2))}.pr-i.on span{color:var(--gold)}.pr-i.sr{opacity:.8}
 .prp-who{border-inline-start:6px solid var(--c)}
 .prp-big{text-align:center;padding-inline-start:18px;border-inline-start:1px dashed #d8c77f}.prp-big b{display:block;font-size:34px;line-height:1.1;color:var(--c)}.prp-big small{color:#6b6454;font-size:12px}
 .prp-t td.num{color:#8a8576;width:34px}.prp-t td.nm{font-weight:700}
@@ -1019,6 +1030,7 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
 <!-- تسجيل الدخول -->
 <div id="loginScreen">
   <canvas id="stars" aria-hidden="true"></canvas>
+  <div id="prayerBox" class="prayer" aria-label="مواعيد الصلاة"></div>
   <button type="button" class="installBtn lg-install" onclick="installApp()"><span class="ii"></span><span><b>تثبيت لوحة التحكم على التليفون</b><small>كتطبيق على الشاشة</small></span></button>
   <div class="login-box">
     <div class="lg-wrap"><i class="lg-orb o1"></i><i class="lg-orb o2"></i><img class="login-logo" src="logo.jpg" alt="مسيو رضا الخشن"><span class="lg-shine"></span></div><h1>إدارة سنتر مسيو رضا الخشن</h1>
@@ -1147,8 +1159,57 @@ const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards'
 let unsubs=[];
 
 /* ---------- الدخول ---------- */
-function showLogin(){ $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); updInstall(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
-function showApp(){ try{backInit();}catch(e){} Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
+
+/* ---------- مواعيد الصلاة (شاشة الدخول على الكمبيوتر) ---------- */
+const Prayer=(()=>{
+  const CITIES={'Cairo':'القاهرة','Giza':'الجيزة','Alexandria':'الإسكندرية','Mansoura':'المنصورة','Tanta':'طنطا','Zagazig':'الزقازيق','Ismailia':'الإسماعيلية','Suez':'السويس','Port Said':'بورسعيد','Fayoum':'الفيوم','Beni Suef':'بني سويف','Minya':'المنيا','Asyut':'أسيوط','Sohag':'سوهاج','Qena':'قنا','Luxor':'الأقصر','Aswan':'أسوان'};
+  const NAMES=[['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+  let timer=null, data=null, city='Cairo', started=false, lastK='';
+  const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
+  const mins=t=>{ const m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+  const t12=m=>{ const h=Math.floor(m/60)%24, mm=m%60; return nAr(h%12||12)+':'+nAr(String(mm).padStart(2,'0'))+' '+(h>=12?'م':'ص'); };
+  const dayKey=()=>ymd(new Date())+'|'+city;
+  async function load(){
+    const key=dayKey(); let cached=null;
+    try{ cached=JSON.parse(LS('prayerCache')||'null'); }catch(e){}
+    if(cached&&cached.key===key&&cached.t){ data=cached.t; return; }
+    try{
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),8000);
+      const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Egypt&method=5',{signal:ctl.signal}); clearTimeout(to);
+      const j=await r.json(), tm=j&&j.data&&j.data.timings; if(!tm) throw new Error('x');
+      const t={}; NAMES.forEach(([k])=>{ t[k]=mins(tm[k]); }); if(NAMES.some(([k])=>t[k]===null)) throw new Error('x');
+      data=t; LS('prayerCache',JSON.stringify({key,t}));
+    }catch(e){ data=null; }
+  }
+  function next(){
+    const now=new Date(), cur=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+    const order=NAMES.filter(([k])=>k!=='Sunrise').map(([k,n])=>({k,n,m:data[k]}));
+    let nx=order.find(x=>x.m>cur); let add=0; if(!nx){ nx=order[0]; add=1440; }
+    return {k:nx.k,n:nx.n,left:(nx.m+add-cur)*60};
+  }
+  const cdown=nx=>{ const sec=Math.max(0,Math.round(nx.left)), p2=v=>nAr(String(v).padStart(2,'0')); return p2(Math.floor(sec/3600))+':'+p2(Math.floor(sec%3600/60))+':'+p2(sec%60); };
+  function tick(){ if(!data) return; if(!$('#loginScreen').offsetParent){ stop(); return; } const nx=next(); if(nx.k!==lastK){ draw(); return; } const sp=document.querySelector('#prayerBox .pr-n span'); if(sp) sp.textContent=cdown(nx); }
+  function draw(){
+    const box=$('#prayerBox'); if(!box) return;
+    if(!data){ box.classList.remove('on'); return; }
+    const nx=next(); lastK=nx.k; const cd=cdown(nx);
+    box.innerHTML=`<div class="pr-h"><div class="pr-t"><i>${ic('clock')}</i><b>مواعيد الصلاة</b></div><select class="pr-c" data-enh="1" onchange="Prayer.setCity(this.value)" aria-label="المدينة">${Object.entries(CITIES).map(([k,v])=>`<option value="${k}" ${k===city?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="pr-n"><small>الصلاة القادمة</small><b>${nx.n}</b><span dir="ltr">${cd}</span></div>
+      <div class="pr-g">${NAMES.map(([k,n])=>`<div class="pr-i ${k===nx.k?'on':''} ${k==='Sunrise'?'sr':''}"><span>${n}</span><b>${t12(data[k])}</b></div>`).join('')}</div>`;
+    box.classList.add('on');
+  }
+  async function setCity(c){ city=c; LS('prayerCity',c); await load(); draw(); }
+  async function start(){
+    if(started||!window.matchMedia||!matchMedia('(min-width:901px)').matches) return; started=true;
+    city=LS('prayerCity')||'Cairo'; if(!CITIES[city]) city='Cairo';
+    await load(); draw();
+    clearInterval(timer); timer=setInterval(tick,1000);
+  }
+  function stop(){ clearInterval(timer); timer=null; started=false; }
+  return {start,stop,setCity};
+})();
+function showLogin(){ try{Prayer.start();}catch(e){} $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); updInstall(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
+function showApp(){ try{backInit();}catch(e){} try{Prayer.stop();}catch(e){} Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
 async function doLogin(){
   if(!CONFIGURED){ toast('اربط Firebase أولاً','err'); return; }
   const pin=$('#lPass').value.trim();
