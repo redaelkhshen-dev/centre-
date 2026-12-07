@@ -1074,7 +1074,7 @@ const dayOf = s => DAYS[new Date(s+'T00:00:00').getDay()];
 const nAr = n => String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const monthLabel = m => { const [y,mm]=m.split('-'); return MONTHS[+mm-1]+' '+nAr(y); };
 const dateAr = v => { if(!v) return '—'; const d=new Date(v+'T00:00:00'); return nAr(d.getDate())+' '+MONTHS[d.getMonth()]+' '+nAr(d.getFullYear()); };
-const dateNum = v => { if(!v) return '—'; const a=String(v).split('-'); return a.length<3?'—':(+a[2])+' / '+(+a[1])+' / '+a[0]; };
+const dateNum = v => { if(!v) return '—'; const a=String(v).split('-'); return a.length<3?'—':nAr(a[0]+'/'+String(+a[1]).padStart(2,'0')+'/'+String(+a[2]).padStart(2,'0')); };
 const dateArFull = v => { if(!v) return '—'; const d=new Date(v+'T00:00:00'); return DAYS[d.getDay()]+' '+dateAr(v); };
 const nowTime = () => { const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
