@@ -132,6 +132,7 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .chip.on .cnt{background:rgba(0,0,0,.15)}
 .ghead td{background:var(--panel2);font-weight:700;color:var(--gold);padding:10px 14px;border-bottom:1px solid var(--line)}
 .ghead small{color:var(--muted);font-weight:600;margin-inline-start:10px}
+.nm-link{cursor:pointer;border-radius:4px;transition:color .2s}.nm-link:hover,.nm-link:focus-visible{color:var(--gold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;outline:0}
 .gtitle{font-weight:700;color:var(--gold);margin:18px 2px 10px;display:flex;align-items:center;gap:10px}
 .gtitle small{color:var(--muted);font-weight:600}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -1571,7 +1572,7 @@ function studentsBar(){
 }
 function stuRow(s,cnt,last){
   const d=duesOf(s), p=planOf(s), c=stCls(s);
-  return `<tr><td><div class="who"><div class="av ${c}">${avIn(s)}</div><div class="nm"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
+  return `<tr><td><div class="who"><div class="av ${c}">${avIn(s)}</div><div class="nm"><b>${nmLink(s)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
     <td dir="ltr" style="text-align:right">${esc(s.phone||'-')}<br><small style="color:var(--muted)">${s.parentPhone?'ولي الأمر: '+esc(s.parentPhone):''}</small></td>
     <td><span class="tag ${c}">${esc(s.stage)}</span><br><small style="color:var(--muted)">${esc(s.grade)}</small>${gLine(s)}</td>
     <td>${feeOf(s)?`<b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'بدون خطة'}</small>`:'<span class="badge b-amber">بدون سعر</span>'}</td>
@@ -1585,7 +1586,7 @@ function stuActs(s){
 }
 function stuCard(s,cnt,last){
   const d=duesOf(s), p=planOf(s), c=stCls(s), g=groupOf(s);
-  return `<div class="scard ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
+  return `<div class="scard ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${nmLink(s)}</b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></div>
     <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${(g||s.groupName)?`<span class="tag grp">${esc(g?g.name:s.groupName)}</span>`:''}</div>
     ${g?`<div class="sched">${ic('cal')}<span>${esc((g.days||[]).map(shortDay).join('، '))} • ${esc(groupTime(g))}</span></div>`:''}
     <div class="mgrid2"><div class="mchip"><small>الاشتراك</small><b>${feeOf(s)?money(feeOf(s)):'بدون سعر'}</b></div>
@@ -1609,7 +1610,7 @@ const ovCard=(cl,ico,v,l,sub)=>`<div class="ovc ${cl}"><i class="ovi">${ic(ico)}
 const ovBtn=(cl,ico,v,l,hint,fn)=>`<button type="button" class="ovc click ${cl}" onclick="${fn}"><i class="ovi">${ic(ico)}</i><div><span>${l}</span><b>${v}</b><small class="ovh">${hint}<i>${ic('chev')}</i></small></div></button>`;
 function srow(s,o){
   const c=stCls(s), g=groupOf(s), gn=g?g.name:s.groupName;
-  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${esc(s.name)}<button type="button" class="sinfo" title="بيانات الطالب كاملة (حضور وغياب ومدفوعات)" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','${o.tab||'months'}')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
+  return `<div class="srow ${c}"><div class="sr-id"><div class="av ${c}">${avIn(s)}</div><div class="sr-name"><b>${nmLink(s)}<button type="button" class="sinfo" title="بيانات الطالب كاملة (حضور وغياب ومدفوعات)" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','${o.tab||'months'}')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${s.phone?' • '+esc(s.phone):''}</small></div>${o.status||''}</div>
     <div class="sr-tags"><span class="tag ${c}">${esc(s.stage)}</span><span class="tag">${esc(s.grade)}</span>${gn?`<span class="tag grp">${esc(gn)}</span>`:''}</div>
     <div class="sr-meta">${(o.meta||[]).map(m=>`<div class="mchip ${m[2]||''}"><small>${m[0]}</small><b>${m[1]}</b></div>`).join('')}</div>
     <div class="sr-act">${o.acts||''}</div>${o.extra?`<div class="sr-extra">${o.extra}</div>`:''}</div>`;
@@ -2100,6 +2101,7 @@ function ptabHtml(id){
       :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
+const nmLink=(s,tab)=>`<span class="nm-link" role="button" tabindex="0" title="عرض بيانات الطالب" onclick="openStudent('${s.id}'${tab?`,'${tab}'`:''})" onkeydown="if(event.key==='Enter')this.click()">${esc(s.name)}</span>`;
 function openStudent(id,tab){
   const s=S.students.find(x=>x.id===id); if(!s) return;
   if(tab) S.ui.ptab=tab;
@@ -2759,7 +2761,7 @@ function showPayList(paidMode){
   const secs=gradeSecs(list,'pl|'+(paidMode?'p':'u'),items=>isUser()?'':(paidMode?'المحصّل ':'المطلوب ')+money(items.reduce((a,s)=>a+amt(s),0)),s=>{
         const p=pay(s), gr=groupOf(s), gn=gr?gr.name:s.groupName, ph=s.parentPhone||s.phone;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
-          <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
+          <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
           <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
@@ -2785,7 +2787,7 @@ function showAttList(mode){
   const secs=gradeSecs(list,'al|'+mode,null,s=>{
         const gr=groupOf(s), gn=gr?gr.name:s.groupName, r=S.att[s.id+'_'+d];
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
-          <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','att')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}${r&&r.time?' • '+esc(nAr(r.time)):''}</small></div>
+          <div class="ur-main"><b>${nmLink(s,'att')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','att')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}${r&&r.time?' • '+esc(nAr(r.time)):''}</small></div>
           <div class="ur-act">${act(s)}</div></div>`;});
   openModal(`<h3>${ic(T[1])} ${T[0]} — ${dateArFull(d)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>${T[2]}</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${all.length}</b><span>إجمالي الطلاب</span></div></div>
@@ -2802,7 +2804,7 @@ function showDuesList(){
   const secs=gradeSecs(list,'dl',items=>'مستحق '+money(items.reduce((a,s)=>a+duesOf(s).total,0)),s=>{
         const d=duesOf(s), gr=groupOf(s), gn=gr?gr.name:s.groupName;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
-          <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
+          <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b></span>
           <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
           <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;});
