@@ -34,6 +34,9 @@ button{cursor:pointer}
 .login-box{text-align:center}.login-logo{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:block;margin:0 auto 14px}
 .pin{letter-spacing:12px;text-align:center;font-size:24px;font-weight:700}
 .brand b{display:block;font-size:16px}.brand small{color:var(--muted);font-size:12px}
+.today{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:13px;white-space:nowrap;margin-inline-start:auto;margin-inline-end:10px}
+.today svg.i{width:16px;height:16px;color:var(--gold)}.today small{color:var(--muted);font-weight:600}.today b{font-weight:800}
+@media(max-width:700px){.topbar{flex-wrap:wrap;row-gap:8px}.today{order:3;flex:1 0 100%;justify-content:center;margin:0;padding:6px 12px;font-size:12.5px}}
 .top-actions{display:flex;gap:8px}
 .layout{display:flex;gap:20px;padding:20px 24px;align-items:flex-start}
 .side{width:230px;flex-shrink:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;position:sticky;top:84px}
@@ -603,24 +606,28 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
  .frow .csb{width:100%}
 }
 /* ===== الوضع النهاري ===== */
-:root[data-theme=light]{--bg:#f3efe4;--panel:#ffffff;--panel2:#f7f2e5;--line:#e2d9c3;--gold:#a37700;--gold2:#8a6508;--text:#1d1a12;--muted:#6b6450;--green:#12975a;--red:#d23c3c;--amber:#b7791f;--blue:#2b78c8;color-scheme:light}
+:root[data-theme=light]{--bg:#eef2f8;--panel:#ffffff;--panel2:#f3f6fb;--line:#dde5f0;--gold:#a87306;--gold2:#8a5f08;--text:#17233b;--muted:#66758c;--green:#12975a;--red:#d23c3c;--amber:#b7791f;--blue:#2b78c8;color-scheme:light}
+:root[data-theme=light] .banner{background:linear-gradient(120deg,#ecc65f,#bf8f1f 78%);border-color:#d3a63a;box-shadow:0 12px 28px rgba(191,143,31,.3)}
+:root[data-theme=light] .chip.on,:root[data-theme=light] .btn.gold{background:linear-gradient(135deg,#fbe9b0,#e0b043);color:#2a1d02}
+:root[data-theme=light] .chips .chip.on{box-shadow:0 4px 14px rgba(224,176,67,.4)}
+:root[data-theme=light] .banner h2{color:#2a1d02}:root[data-theme=light] .banner p{color:rgba(42,29,2,.78)}
 :root[data-theme=light] .srow,:root[data-theme=light] .scard{background:var(--panel)}
-:root[data-theme=light] .srow:hover,:root[data-theme=light] .scard:hover{box-shadow:0 10px 26px rgba(90,70,20,.14)}
-:root[data-theme=light] #bnav{background:rgba(255,255,255,.92);border-color:rgba(163,119,0,.28);box-shadow:0 12px 30px rgba(90,70,20,.22),inset 0 1px 0 #fff}
+:root[data-theme=light] .srow:hover,:root[data-theme=light] .scard:hover{box-shadow:0 10px 26px rgba(40,60,100,.14)}
+:root[data-theme=light] #bnav{background:rgba(255,255,255,.92);border-color:rgba(163,119,0,.28);box-shadow:0 12px 30px rgba(40,60,100,.22),inset 0 1px 0 #fff}
 :root[data-theme=light] #bnav button{color:#7d7360}
 :root[data-theme=light] #bnav button.on{color:var(--gold)}
 :root[data-theme=light] #bnav button.on .bi{color:#8a6508;background:linear-gradient(135deg,rgba(217,172,63,.35),rgba(217,172,63,.12))}
 :root[data-theme=light] .warn{background:#fff4d6;color:#7a5600}
 :root[data-theme=light] .cnt{background:rgba(0,0,0,.08)}
-:root[data-theme=light] #overlay{background:rgba(40,32,12,.5)}
-:root[data-theme=light] .cs-back{background:rgba(40,32,12,.4)}
-:root[data-theme=light] .cs-pop{box-shadow:0 20px 50px rgba(90,70,20,.28)}
+:root[data-theme=light] #overlay{background:rgba(20,30,55,.5)}
+:root[data-theme=light] .cs-back{background:rgba(20,30,55,.4)}
+:root[data-theme=light] .cs-pop{box-shadow:0 20px 50px rgba(40,60,100,.28)}
 :root[data-theme=light] .cs-m.sel,:root[data-theme=light] .cs-d.sel,:root[data-theme=light] .cs-foot button.g{color:#fff}
 :root[data-theme=light] .brand .logo{color:#fff}
-:root[data-theme=light] .topbar{box-shadow:0 1px 0 var(--line)}
+:root[data-theme=light] .topbar{background:#fff;box-shadow:0 2px 16px rgba(40,60,100,.08)}
 :root[data-theme=light] .banner{box-shadow:0 10px 26px rgba(138,101,8,.22)}
-:root[data-theme=light] .toast{box-shadow:0 8px 24px rgba(90,70,20,.2)}
-:root[data-theme=light] .side{box-shadow:0 6px 20px rgba(90,70,20,.07)}
+:root[data-theme=light] .toast{box-shadow:0 8px 24px rgba(40,60,100,.2)}
+:root[data-theme=light] .side{box-shadow:0 6px 20px rgba(40,60,100,.07)}
 .theming,.theming *{transition:background-color .35s,color .35s,border-color .35s!important}
 #themeBtn svg.i{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #themeBtn:hover svg.i{transform:rotate(25deg) scale(1.12)}
@@ -662,7 +669,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @keyframes lgin{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes lgshim{to{background-position:-220% 0}}
 :root[data-theme=light] #loginScreen{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(217,172,63,.28),transparent 70%),var(--bg)}
-:root[data-theme=light] #loginScreen .login-box{box-shadow:0 24px 60px rgba(90,70,20,.18)}
+:root[data-theme=light] #loginScreen .login-box{box-shadow:0 24px 60px rgba(40,60,100,.18)}
 
 /* ===== أزرار الدخول (أدمن / مستخدم) ===== */
 .lg-roles{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:5px;margin:0 0 16px;border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--gold) 28%,var(--line));box-shadow:inset 0 2px 10px rgba(0,0,0,.28)}
@@ -1172,6 +1179,7 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
 <div id="app">
   <div class="topbar">
     <div class="brand"><div class="logo"><img src="logo.jpg" alt=""></div><div><b id="centerName">إدارة سنتر مسيو رضا الخشن</b><small>لوحة تحكم المدرس</small></div></div>
+    <div class="today" id="todayChip" aria-label="تاريخ اليوم"></div>
     <div class="top-actions">
       <button class="btn ico" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
       <button class="btn ico" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
@@ -2634,13 +2642,15 @@ function enhDate(inp){
 /* ---------- الوضع النهاري / الليلي ---------- */
 function applyTheme(t,save){
   const r=document.documentElement; r.dataset.theme=t;
-  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t==='light'?'#f3efe4':'#0b0a08';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t==='light'?'#eef2f8':'#0b0a08';
   const b=document.getElementById('themeBtn');
   if(b){ b.innerHTML=ic(t==='light'?'moon':'sun')+'<span>'+(t==='light'?'ليلي':'نهاري')+'</span>'; b.setAttribute('aria-label',t==='light'?'التبديل إلى الوضع الليلي':'التبديل إلى الوضع النهاري'); b.title=b.getAttribute('aria-label'); }
   if(save){ try{ localStorage.setItem('theme',t); }catch(e){} }
 }
 function toggleTheme(){ const r=document.documentElement; r.classList.add('theming'); applyTheme(r.dataset.theme==='light'?'dark':'light',true); setTimeout(()=>r.classList.remove('theming'),450); }
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
+function updToday(){ const el=document.getElementById('todayChip'); if(!el) return; let t=''; try{ t=new Date().toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ t=new Date().toLocaleDateString('ar-EG'); } const h=ic('cal')+'<small>اليوم</small><b>'+esc(t)+'</b>'; if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=h; } }
+updToday(); setInterval(updToday,60000);
 
 /* ---------- نجوم متحركة لشاشة الدخول ---------- */
 const Stars=(()=>{
