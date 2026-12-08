@@ -143,6 +143,20 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .ts-g{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold)}.ts-g b{font-size:13px}.ts-g small{color:var(--muted);font-size:11.5px}
 .ts-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}.ts-r span{font-weight:700}.ts-r em{font-style:normal;color:var(--muted);font-size:11.5px;white-space:nowrap}.ts-r.off{opacity:.55}
 .tcenter{border-style:dashed}
+.fh{color:var(--muted);font-weight:600;margin-inline-start:6px;font-size:11.5px}
+.tpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tp{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--panel2);border:1.5px solid var(--line);text-align:right;color:var(--text);cursor:pointer;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;font:inherit}
+.tp:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.tp i{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;font-style:normal;font-weight:800;font-size:16px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);border:2px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.tp i img{width:100%;height:100%;object-fit:cover}.tp-c i svg.i{width:19px;height:19px}
+.tp span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.tp b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp em{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px solid var(--line);color:transparent;transition:all .25s}.tp em svg.i{width:13px;height:13px;stroke-width:3}
+.tp.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel2));box-shadow:0 8px 20px -12px var(--gold)}
+.tp.on i{background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405;border-color:transparent}
+.tp.on em{background:var(--gold);border-color:var(--gold);color:#1a1405;animation:ppPop .35s cubic-bezier(.2,1.5,.4,1)}
+.ptch{display:flex;flex-direction:column;gap:6px;margin-top:6px}.ptch>div{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:color-mix(in srgb,var(--k,var(--gold)) 10%,transparent)}
+.ptch i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12.5px;background:var(--k,var(--gold));color:#1a1405;flex:none}.ptch b{font-size:13.5px}.ptch small{margin-inline-start:auto;color:var(--muted);font-size:11.5px}
+.ts-r em u{text-decoration:none;margin-inline-end:8px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);font-size:10.5px;font-weight:700}
 .gtitle{font-weight:700;color:var(--gold);margin:18px 2px 10px;display:flex;align-items:center;gap:10px}
 .gtitle small{color:var(--muted);font-weight:600}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -2026,8 +2040,9 @@ function studentForm(id){
   const s=id?S.students.find(x=>x.id===id):{stage:'',grade:'',status:'active',startMonth:ym(new Date()),startDate:ymd(new Date())};
   curGroup=s.groupId||'';
   const tl=Object.entries(S.teachers).map(([k,t])=>({...t,id:t.id||k})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
-  const tsel=id?(s.teacherId&&S.teachers[s.teacherId]?s.teacherId:''):(tl[0]?tl[0].id:''), tchOpts=tl.length?`<option value="" ${id&&!tsel?'selected':''}>السنتر — ${esc(S.settings.centerName||'السنتر')}</option>`+tl.map(t=>`<option value="${esc(t.id)}" ${t.id===tsel?'selected':''}>${esc(t.name)}</option>`).join(''):'';
-  const subj=id?(s.subject||''):((tsel&&S.teachers[tsel]&&S.teachers[tsel].subject)||'');
+  fTch=id?stuTids(s):(tl[0]?[tl[0].id]:[]);
+  const subj=id?(s.subject||''):fTch.map(i=>S.teachers[i]&&S.teachers[i].subject).filter(Boolean).join('، ');
+  const tchBox=tl.length?`<div class="full"><label>المعلمون / السنتر <small class="fh">اختر مدرسًا أو أكثر</small></label><div class="tpick" id="tPick">${tchChips(tl)}</div></div>`:'';
   curFee=(id&&!s.planId&&Number(s.fee)>0)?Number(s.fee):0; curPlan=s.planId||(curFee?'__keep':'');
   openModal(`<h3>${id?'تعديل بيانات طالب':'إضافة طالب'}</h3><div class="fg">
     <div class="full"><label>اسم الطالب *</label><input id="fName" value="${esc(s.name)}"></div>
@@ -2040,8 +2055,8 @@ function studentForm(id){
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup"></select></div>
     <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
-    ${tchOpts?`<div><label>المعلم / السنتر</label><select id="fTeacher" onchange="fSubjFill()">${tchOpts}</select></div>`:''}
-    ${tchOpts?`<div><label>المادة</label><input id="fSubject" value="${esc(subj)}" placeholder="المادة الدراسية"></div>`:''}
+    ${tchBox}
+    ${tchBox?`<div class="full"><label>المواد</label><input id="fSubject" value="${esc(subj)}" placeholder="تُملأ تلقائيًا من المدرسين المختارين"></div>`:''}
     <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
     <div><label>ملاحظات</label><input id="fNotes" value="${esc(s.notes)}"></div></div>
@@ -2084,7 +2099,18 @@ function feeData(){
   if(v&&S.plans[v]) return {planId:v,fee:Number(S.plans[v].amount)};
   return null;
 }
-function fSubjFill(){ const t=S.teachers[$('#fTeacher').value]; $('#fSubject').value=(t&&t.subject)||''; }
+let fTch=[];
+function tchChips(tl){
+  tl=tl||Object.entries(S.teachers).map(([k,t])=>({...t,id:t.id||k})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  const cen=!fTch.length;
+  return `<button type="button" class="tp tp-c ${cen?'on':''}" onclick="tchPick('')"><i>${ic('layers')}</i><span><b>السنتر</b><small>${esc(S.settings.centerName||'')}</small></span><em>${ic('check')}</em></button>`+
+    tl.map(t=>{ const on=fTch.includes(t.id); return `<button type="button" class="tp ${on?'on':''}" onclick="tchPick('${esc(t.id)}')"><i>${t.photo?`<img src="${esc(t.photo)}" alt="">`:esc((t.name||'؟').trim().charAt(0))}</i><span><b>${esc(t.name)}</b><small>${esc(t.subject||'—')}</small></span><em>${ic('check')}</em></button>`; }).join('');
+}
+function tchPick(id){
+  if(!id) fTch=[]; else fTch=fTch.includes(id)?fTch.filter(x=>x!==id):[...fTch,id];
+  const box=$('#tPick'); if(box) box.innerHTML=tchChips();
+  const sj=$('#fSubject'); if(sj) sj.value=fTch.map(i=>S.teachers[i]&&S.teachers[i].subject).filter(Boolean).join('، ');
+}
 function setGender(v){ const g=$('#fGender'); g.dataset.v=v; g.classList.remove('err'); g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 async function saveStudent(id){
   const name=$('#fName').value.trim(), stage=$('#fStage').value, grade=$('#fGrade').value;
@@ -2092,7 +2118,7 @@ async function saveStudent(id){
   const gender=$('#fGender').dataset.v; if(!gender){ $('#fGender').classList.add('err'); toast('اختر نوع الطالب (ذكر / أنثى)','err'); return; }
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
-    ...fd,...groupData(),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#fTeacher')?{teacherId:$('#fTeacher').value,teacherName:S.teachers[$('#fTeacher').value]?S.teachers[$('#fTeacher').value].name:'',subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
+    ...fd,...groupData(),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#tPick')?{teacherIds:[...fTch],teacherId:fTch[0]||'',teacherName:fTch.map(i=>S.teachers[i]?S.teachers[i].name:'').filter(Boolean).join('، '),subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
     else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
@@ -2144,7 +2170,7 @@ function openStudent(id,tab){
         <div class="pcell full pa grpc">${g?groupCard(g):`<span>${ic('layers')}المجموعة</span><b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
         <div class="pcell pa k-fee"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
         <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b dir="ltr">${dateNum(s.startDate||s.startMonth+'-01')}</b></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
-        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}المعلم والمادة</span><b>${esc(s.teacherName||'—')}${s.subject?' • '+esc(s.subject):''}</b></div>`:''}
+        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}${stuTids(s).length>1?'المعلمون والمواد':'المعلم والمادة'}</span>${stuTids(s).length>1?`<div class="ptch">${stuTids(s).map(i=>`<div><i>${esc((S.teachers[i].name||'؟').trim().charAt(0))}</i><b>${esc(S.teachers[i].name)}</b>${S.teachers[i].subject?`<small>${esc(S.teachers[i].subject)}</small>`:''}</div>`).join('')}</div>`:`<b>${esc(s.teacherName||'السنتر')}${s.subject?' • '+esc(s.subject):''}</b>`}</div>`:''}
         ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
@@ -3012,11 +3038,12 @@ function tBody(){
   const cs=tStudents(''); const cc=cs.length?`<div class="tcard tcenter"><div class="tc-top"><div class="tc-ph"><span class="tph0">${ic('layers')}</span></div><div class="tc-id"><b>${esc(S.settings.centerName||'السنتر')}</b><span class="tc-sub">${ic('cap')}طلاب السنتر (بدون مدرس)</span></div></div>${tStuBox('','الطلاب المسجّلون باسم السنتر','باسم السنتر')}</div>`:'';
   return stats+`<div class="tgrid">${list.map(t=>tCard(t,m)).join('')}${cc}</div>`;
 }
-const tStudents=id=>sorted(S.students.filter(x=>id?x.teacherId===id:(!x.teacherId||!S.teachers[x.teacherId])));
+const stuTids=x=>(Array.isArray(x.teacherIds)?x.teacherIds:(x.teacherId?[x.teacherId]:[])).filter(i=>S.teachers[i]);
+const tStudents=id=>sorted(S.students.filter(x=>id?stuTids(x).includes(id):!stuTids(x).length));
 function tStuBox(id,title,sub){
   const list=tStudents(id), act=list.filter(x=>x.status==='active').length;
   if(!list.length) return `<div class="tc-stu empty"><span>${ic('users')}لا يوجد طلاب مسجّلون ${sub||'مع المدرس'} بعد</span></div>`;
-  const rows=groupList(list).map(g=>`<div class="ts-g"><b>${esc(g.grade)}</b><small>${esc(g.stage)} • ${nAr(g.items.length)}</small></div>`+g.items.map(x=>`<div class="ts-r ${x.status==='active'?'':'off'}"><span class="nm-link" role="button" tabindex="0" onclick="openStudent('${x.id}')">${esc(x.name)}</span><em>${esc(x.grade||'')}</em></div>`).join('')).join('');
+  const rows=groupList(list).map(g=>`<div class="ts-g"><b>${esc(g.grade)}</b><small>${esc(g.stage)} • ${nAr(g.items.length)}</small></div>`+g.items.map(x=>`<div class="ts-r ${x.status==='active'?'':'off'}"><span class="nm-link" role="button" tabindex="0" onclick="openStudent('${x.id}')">${esc(x.name)}</span><em>${stuTids(x).length>1?`<u>+${nAr(stuTids(x).length-1)} مدرس</u>`:''}${esc(x.grade||'')}</em></div>`).join('')).join('');
   return `<details class="tc-stu"><summary><span>${ic('users')}${title}</span><b>${nAr(list.length)}</b><i>${ic('chev')}</i></summary><div class="ts-l">${rows}</div></details>`;
 }
 function tCard(t,m){
