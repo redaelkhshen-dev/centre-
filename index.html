@@ -367,6 +367,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .pr-cd b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.pr-cd small{display:block;font-size:10.5px;font-weight:700;opacity:.75;direction:rtl}
 .pr-bar{height:6px;border-radius:99px;background:rgba(26,19,3,.18);overflow:hidden}.pr-bar i{display:block;height:100%;border-radius:inherit;background:#1a1303;opacity:.75;transition:width 1s linear}
 .pr-at{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:700;opacity:.8}
+.pr-tg{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:14px;background:var(--panel2);border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s}
+.pr-tg:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel2))}
+.pr-tg span{display:flex;align-items:center;gap:8px}.pr-tg span svg.i{width:16px;height:16px;color:var(--gold)}
+.pr-tg em{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);transition:transform .4s cubic-bezier(.3,1.4,.5,1),background .2s}.pr-tg em svg.i{width:15px;height:15px}
+.pr-tg.open em{transform:rotate(180deg);background:var(--gold);color:#1a1405}
+.pr-x{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,.9,.3,1)}
+.pr-x>.pr-g{overflow:hidden;min-height:0;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .4s,padding-top .45s;padding-top:0}
+.pr-x.open{grid-template-rows:1fr}.pr-x.open>.pr-g{opacity:1;transform:none;padding-top:9px}
+.pr-x .pr-i{opacity:0;transform:translateY(8px) scale(.96);transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.pr-x.open .pr-i{opacity:1;transform:none}
+.pr-x.open .pr-i:nth-child(1){transition-delay:.05s}.pr-x.open .pr-i:nth-child(2){transition-delay:.1s}.pr-x.open .pr-i:nth-child(3){transition-delay:.15s}.pr-x.open .pr-i:nth-child(4){transition-delay:.2s}.pr-x.open .pr-i:nth-child(5){transition-delay:.25s}.pr-x.open .pr-i:nth-child(6){transition-delay:.3s}
 .pr-g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .pr-i{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;transition:transform .2s,border-color .2s}.pr-i:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
 .pr-i .pi{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;flex:none;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}.pr-i .pi svg.i{width:16px;height:16px}
@@ -1242,7 +1253,8 @@ const Prayer=(()=>{
   /* التوقيت: المنصورة فقط (بتوقيت القاهرة) */
   const LAT=31.0364, LNG=31.3807, TZ='Africa/Cairo';
   const NAMES=[['Fajr','الفجر','sunrise'],['Sunrise','الشروق','sun'],['Dhuhr','الظهر','sun'],['Asr','العصر','cloudsun'],['Maghrib','المغرب','sunset'],['Isha','العشاء','moon']];
-  let timer=null, data=null, started=false, lastK='';
+  let timer=null, data=null, started=false, lastK='', OPEN=false;
+  function toggle(){ OPEN=!OPEN; const b=document.querySelector('#prayerBox .pr-tg'), x=document.querySelector('#prayerBox .pr-x'); if(b){ b.classList.toggle('open',OPEN); b.setAttribute('aria-expanded',OPEN); } if(x) x.classList.toggle('open',OPEN); }
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const mins=t=>{ const m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
   const t12=m=>{ const h=Math.floor(m/60)%24, mm=m%60; return nAr(h%12||12)+':'+nAr(String(mm).padStart(2,'0'))+' '+(h>=12?'م':'ص'); };
@@ -1282,7 +1294,8 @@ const Prayer=(()=>{
       <div class="pr-n"><div class="pr-nt"><div><small>الصلاة القادمة</small><b>${nx.n}</b></div><em>${ic(nx.ico)}</em></div>
         <div class="pr-cd"><div><b>${p[2]}</b><small>ثانية</small></div><div><b>${p[1]}</b><small>دقيقة</small></div><div><b>${p[0]}</b><small>ساعة</small></div></div>
         <div class="pr-bar"><i style="width:${nx.pct.toFixed(1)}%"></i></div><div class="pr-at"><span>${nx.n} ${t12(data[nx.k])}</span><span>${Math.round(nx.pct)}٪ من الفترة</span></div></div>
-      <div class="pr-g">${NAMES.map(([k,n,ico])=>{ const done=k!==nx.k&&data[k]<=nx.cur0; return `<div class="pr-i ${k===nx.k?'on':''} ${done?'past':''} ${k==='Sunrise'?'sr':''}"><i class="pi">${ic(done?'check':ico)}</i><div class="px"><span>${n}</span><b>${t12(data[k])}</b></div></div>`; }).join('')}</div>`;
+      <button type="button" class="pr-tg ${OPEN?'open':''}" onclick="Prayer.toggle()" aria-expanded="${OPEN}"><span>${ic('clock')}كل مواعيد اليوم</span><em>${ic('chev')}</em></button>
+      <div class="pr-x ${OPEN?'open':''}"><div class="pr-g">${NAMES.map(([k,n,ico])=>{ const done=k!==nx.k&&data[k]<=nx.cur0; return `<div class="pr-i ${k===nx.k?'on':''} ${done?'past':''} ${k==='Sunrise'?'sr':''}"><i class="pi">${ic(done?'check':ico)}</i><div class="px"><span>${n}</span><b>${t12(data[k])}</b></div></div>`; }).join('')}</div></div>`;
     box.classList.add('on');
   }
   async function start(){
@@ -1291,7 +1304,7 @@ const Prayer=(()=>{
     clearInterval(timer); timer=setInterval(tick,1000);
   }
   function stop(){ clearInterval(timer); timer=null; started=false; }
-  return {start,stop};
+  return {start,stop,toggle};
 })();
 function showLogin(){ try{Prayer.start();}catch(e){} $('#app').style.display='none'; $('#loginScreen').style.display='flex'; $('#cfgWarn').style.display=CONFIGURED?'none':'block'; Stars.start(); updInstall(); const bn=$('#bnav'); if(bn) bn.style.display='none'; }
 function showApp(){ try{backInit();}catch(e){} try{Prayer.stop();}catch(e){} Stars.stop(); document.querySelectorAll('.lg-install').forEach(b=>b.style.display='none'); const bn=$('#bnav'); if(bn) bn.style.display=''; $('#loginScreen').style.display='none'; $('#app').style.display='block'; }
