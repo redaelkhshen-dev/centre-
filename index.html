@@ -1918,7 +1918,7 @@ const V={
         return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'}</span>`,
           meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['الصف الدراسي',esc(s.grade||'—')],...(p?[['تاريخ الدفع',payWhen(p),'pdt']]:[])],
           acts:p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">${ic('undo')}إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">${ic('wallet')}تسجيل دفع</button>`}); },
-        items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${nAr(c)} من ${nAr(items.length)} • ${money(t)}`; },'pay');
+        items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${nAr(c)} من ${nAr(items.length)}`+(isUser()?'':' • '+money(t)); },'pay');
     }
   },
   dues:{
@@ -2736,14 +2736,14 @@ function showPayList(paidMode){
   const amt=s=>paidMode?(+pay(s).amount||0):feeOf(s);
   const total=list.reduce((a,s)=>a+amt(s),0);
   const title=paidMode?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا';
-  const secs=gradeSecs(list,'pl|'+(paidMode?'p':'u'),items=>(paidMode?'المحصّل ':'المطلوب ')+money(items.reduce((a,s)=>a+amt(s),0)),s=>{
+  const secs=gradeSecs(list,'pl|'+(paidMode?'p':'u'),items=>isUser()?'':(paidMode?'المحصّل ':'المطلوب ')+money(items.reduce((a,s)=>a+amt(s),0)),s=>{
         const p=pay(s), gr=groupOf(s), gn=gr?gr.name:s.groupName, ph=s.parentPhone||s.phone;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${esc(s.name)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
-          <span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>
+          ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
           <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
-    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div></div>
+    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div>${isUser()?'':`<div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div>`}</div>
     ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
