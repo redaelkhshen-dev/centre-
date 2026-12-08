@@ -718,13 +718,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @keyframes pbar{to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.pa,.pqr,.phero::before,.av-ring::before,.pdot,.badge.live::before,.pst::after{animation:none!important}.pst::after{transform:none}}
 /* ===== تثبيت كتطبيق ===== */
-.lg-install{position:absolute;z-index:2;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);padding:10px 20px 10px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--panel) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);text-align:right;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:instin .8s .9s cubic-bezier(.2,.9,.3,1) both,instglow 3s 1.8s ease-in-out infinite}
-.lg-install b{display:block;font-size:14px;color:var(--gold)}
-.lg-install small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.lg-install .ii{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405}
-.lg-install .ii svg.i{width:20px;height:20px;stroke-width:2.4;animation:instbounce 1.8s ease-in-out infinite}
-.lg-install:hover{border-color:var(--gold)}
-@keyframes instin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+#loginScreen{flex-direction:column;gap:22px}
+.lg-install{position:relative;z-index:2;width:100%;max-width:400px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:20px;border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--panel) 90%,transparent),color-mix(in srgb,var(--panel2) 80%,transparent));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);text-align:right;cursor:pointer;font:inherit;box-shadow:0 14px 34px -14px rgba(0,0,0,.7);overflow:hidden;transition:transform .25s,border-color .25s;animation:instin .8s .9s cubic-bezier(.2,.9,.3,1) both}
+.lg-install::after{content:"";position:absolute;top:-30%;bottom:-30%;width:28%;left:-50%;background:linear-gradient(100deg,transparent,rgba(217,172,63,.22),transparent);transform:skewX(-18deg);animation:lgsweep 4.5s 2s ease-in-out infinite;pointer-events:none}
+.lg-install .it{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lg-install b{display:block;font-size:14.5px;color:var(--gold);line-height:1.3}
+.lg-install small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.lg-install .ii{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405;box-shadow:0 6px 16px rgba(217,172,63,.35)}
+.lg-install .ii svg.i{width:22px;height:22px;stroke-width:2.4;animation:instbounce 1.8s ease-in-out infinite}
+.lg-install .ig{flex:none;padding:8px 16px;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold);font-weight:800;font-size:13px;transition:background .2s,color .2s}
+.lg-install:hover{transform:translateY(-2px);border-color:var(--gold)}.lg-install:hover .ig{background:var(--gold);color:#1a1405}
+@keyframes instin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes instglow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(217,172,63,.0)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px 3px rgba(217,172,63,.35)}}
 @keyframes instbounce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){.lg-install,.lg-install .ii svg.i{animation:none!important}.lg-install{opacity:1}}
@@ -733,7 +737,6 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .inst-steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1405;font-weight:800}
 .inst-steps svg.i{display:inline-block;width:18px;height:18px;vertical-align:-4px;color:var(--gold)}
 .modal h3 svg.i{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-inline-end:6px}
-.lg-install b,.lg-install small{white-space:nowrap}
 .inst-note{background:color-mix(in srgb,var(--amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.8}
 .mst{display:flex;flex-direction:column;align-items:center;gap:6px}.mc .mt{align-items:flex-start}
 .mcash{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green);animation:mcpop .6s cubic-bezier(.3,1.5,.5,1) both,mcglow 2.8s 1s ease-in-out infinite}
@@ -1121,7 +1124,6 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
 <div id="loginScreen">
   <canvas id="stars" aria-hidden="true"></canvas>
   <div id="prayerBox" class="prayer" aria-label="مواعيد الصلاة"></div>
-  <button type="button" class="installBtn lg-install" onclick="installApp()"><span class="ii"></span><span><b>تثبيت لوحة التحكم على التليفون</b><small>كتطبيق على الشاشة</small></span></button>
   <div class="login-box">
     <div class="lg-wrap"><i class="lg-orb o1"></i><i class="lg-orb o2"></i><img class="login-logo" src="logo.jpg" alt="مسيو رضا الخشن"><span class="lg-shine"></span></div><h1>إدارة سنتر مسيو رضا الخشن</h1>
     <p id="lgSub">أدخل الرقم السري للدخول إلى لوحة التحكم</p>
@@ -1135,6 +1137,7 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
       <button class="btn gold lg-go" id="lgGo" onclick="doLogin()"><span id="lgGoT">دخول كأدمن</span><span class="lg-ar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></span></button>
     </div>
   </div>
+  <button type="button" class="installBtn lg-install" onclick="installApp()"><span class="ii"></span><span class="it"><b>ثبّت لوحة التحكم على هاتفك</b><small>تعمل كتطبيق كامل بدون متصفح</small></span><span class="ig">تثبيت</span></button>
 </div>
 
 <!-- التطبيق -->
