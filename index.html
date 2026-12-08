@@ -272,6 +272,34 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .dchip.on{background:linear-gradient(135deg,#f4d98a,var(--gold));color:#1a1405;border-color:transparent}
 .ginfo{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .ginfo b{color:var(--text)}
+/* ===== كروت المجاميع ===== */
+.gsh{display:flex;align-items:center;gap:12px;margin:22px 2px 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(90deg,var(--sc-bg,rgba(240,195,106,.1)),transparent 80%),var(--panel);border:1px solid var(--line);border-inline-start:5px solid var(--sc,var(--gold))}
+.gsh.s0{--sc:#5aa9ef;--sc-bg:rgba(90,169,239,.12)}.gsh.s1{--sc:#f0c36a;--sc-bg:rgba(240,195,106,.12)}.gsh.s2{--sc:#c49af0;--sc-bg:rgba(196,154,240,.12)}
+.gsh-i{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 20%,transparent);color:var(--sc)}.gsh-i svg.i{width:21px;height:21px}
+.gsh-t{flex:1;min-width:0}.gsh-t small{display:block;font-size:12px;color:var(--muted);font-weight:700}.gsh-t b{display:block;font-size:18px;line-height:1.35;color:var(--sc);font-weight:800}
+.gsh-c{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gsh-c span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}.gsh-c span svg.i{width:14px;height:14px;color:var(--sc)}.gsh-c b{color:var(--text);font-size:13.5px}
+.gx{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px;background:var(--panel);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s}
+.gx.s0{--sc:#5aa9ef}.gx.s1{--sc:#f0c36a}.gx.s2{--sc:#c49af0}
+.gx:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--sc) 55%,var(--line));box-shadow:0 18px 36px -18px rgba(0,0,0,.7)}
+.gx-bar{position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,var(--sc),transparent)}
+.gx-top{display:flex;align-items:center;gap:12px}
+.gx-ic{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 85%,#fff),var(--sc));color:#1a1303;box-shadow:0 8px 18px -8px var(--sc)}.gx-ic svg.i{width:23px;height:23px}
+.gx-nm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.gx-nm h4{font-size:17px;line-height:1.45;font-weight:800;overflow-wrap:anywhere;word-break:normal}
+.gx-cnt{--p:100;position:relative;flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sc) calc(var(--p)*1%),color-mix(in srgb,var(--sc) 16%,var(--panel2)) 0)}
+.gx-cnt::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel)}
+.gx-cnt>div{position:relative;text-align:center;line-height:1.05}.gx-cnt b{display:block;font-size:20px;font-weight:800;color:var(--text)}.gx-cnt small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-top:1px}
+.gx-cnt.full{background:conic-gradient(var(--red) 100%,var(--red) 0)}.gx-cnt.full b{color:var(--red)}
+.gx-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.gx-days span{text-align:center;padding:6px 0;border-radius:10px;font-size:11.5px;font-weight:700;background:var(--panel2);color:#6d6657;border:1px solid var(--line)}
+.gx-days span.on{background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405;border-color:transparent;box-shadow:0 4px 10px -4px rgba(217,172,63,.6)}
+.gx-time{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px dashed color-mix(in srgb,var(--gold) 40%,transparent)}
+.gx-ti{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);flex:none}.gx-ti svg.i{width:16px;height:16px}
+.gx-time b{font-size:14px;color:var(--gold);font-weight:800;flex:1 1 auto;white-space:nowrap}.gx-time em{margin-inline-start:auto;font-style:normal;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);white-space:nowrap}
+.gx-ex{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}.gx-ex span{display:flex;align-items:center;gap:7px}.gx-ex svg.i{width:14px;height:14px;color:var(--gold);flex:none}
+.gx-acts{display:flex;gap:8px;margin-top:2px}.gx-acts .btn{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:6px}.gx-acts .btn svg.i{width:15px;height:15px}.gx-acts .btn.gold{flex:1.4}
+@media(max-width:700px){.gsh{flex-wrap:wrap}.gsh-c{width:100%;justify-content:flex-start}}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .daysel{display:flex;gap:6px;flex-wrap:wrap}
 .week{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
@@ -1645,13 +1673,19 @@ function groupSelect(fn){
 }
 const gMatch=g=>(!S.f.stage||g.stage===S.f.stage)&&(!S.f.grade||g.grade===S.f.grade)&&(!S.f.q||(g.name||'').toLowerCase().includes(S.f.q.trim().toLowerCase()));
 function gcard(g){
-  const n=groupCount(g.id), cap=Number(g.capacity)||0, c='s'+stageIdx(g.stage);
-  return `<div class="gcard"><div class="gtop"><h4>${esc(g.name)}</h4><span class="tag ${c}">${esc(g.grade)}</span></div>
-    <div class="dchips">${WEEK.map(d=>`<span class="dchip ${(g.days||[]).includes(d)?'on':''}">${shortDay(d)}</span>`).join('')}</div>
-    <div class="ginfo"><div>🕒 <b>${esc(groupTime(g))}</b></div>${g.place?`<div>📍 ${esc(g.place)}</div>`:''}
-      <div>👥 <b>${n}</b> طالب${cap?` من ${cap}`:''}</div>${cap?`<div class="pbar"><i style="width:${Math.min(100,Math.round(n*100/cap))}%;${n>=cap?'background:var(--red)':''}"></i></div>`:''}
-      ${g.notes?`<div>📝 ${esc(g.notes)}</div>`:''}</div>
-    <div class="acts-cell"><button class="btn sm gold" onclick="viewGroupStudents('${g.id}')">👥 الطلاب</button><button class="btn sm" onclick="groupForm('${g.id}')">✏️ تعديل</button><button class="btn sm red" onclick="delGroup('${g.id}')">🗑️ حذف</button></div></div>`;
+  const n=groupCount(g.id), cap=Number(g.capacity)||0, si=Math.max(0,stageIdx(g.stage))%3;
+  const pct=cap?Math.min(100,Math.round(n*100/cap)):100, full=cap&&n>=cap, days=g.days||[];
+  const tm=t=>{const [h,m]=String(t||'').split(':').map(Number);return isNaN(h)?null:h*60+(m||0);};
+  const a=tm(g.start), b=tm(g.end); let dur='';
+  if(a!==null&&b!==null&&b>a){ const d=b-a, h=Math.floor(d/60), m=d%60; dur=(h?(h===1?'ساعة':h===2?'ساعتان':nAr(h)+' ساعات'):'')+(h&&m?' و':'')+(m?nAr(m)+' دقيقة':''); }
+  return `<div class="gx s${si}"><div class="gx-bar"></div>
+    <div class="gx-top"><div class="gx-ic">${ic('layers')}</div>
+      <div class="gx-nm"><h4>${esc(g.name)}</h4><span class="tag s${si}">${esc(g.grade)}</span></div>
+      <div class="gx-cnt ${full?'full':''}" style="--p:${pct}" title="عدد الطلاب"><div><b>${nAr(n)}</b><small>${cap?'من '+nAr(cap):'طالب'}</small></div></div></div>
+    <div class="gx-days">${WEEK.map(d=>`<span class="${days.includes(d)?'on':''}">${shortDay(d)}</span>`).join('')}</div>
+    ${a!==null?`<div class="gx-time"><span class="gx-ti">${ic('clock')}</span><b>${esc(groupTime(g))}</b>${dur?`<em>${dur}</em>`:''}</div>`:''}
+    ${g.place||g.notes?`<div class="gx-ex">${g.place?`<span>${ic('pin')}${esc(g.place)}</span>`:''}${g.notes?`<span>${ic('edit')}${esc(g.notes)}</span>`:''}</div>`:''}
+    <div class="gx-acts"><button class="btn sm gold" onclick="viewGroupStudents('${g.id}')">${ic('users')}الطلاب</button><button class="btn sm" onclick="groupForm('${g.id}')">${ic('edit')}تعديل</button><button class="btn sm red" onclick="delGroup('${g.id}')" aria-label="حذف">${ic('trash')}حذف</button></div></div>`;
 }
 
 /* ---------- المواعيد الفاضية ---------- */
@@ -1829,7 +1863,7 @@ const V={
       if(!all.length) return stats+'<div class="card"><div class="empty">لا توجد مجاميع بعد. اضغط «إضافة مجموعة» لإنشاء أول مجموعة وتحديد أيامها وميعادها.</div></div>';
       if(!list.length) return stats+'<div class="card"><div class="empty">لا توجد مجاميع مطابقة للفلاتر.</div></div>';
       if(S.ui.gview==='week') return stats+weekView(list);
-      return stats+groupList(list).map(g=>`<div class="gtitle">${esc(g.stage)} — ${esc(g.grade)}<small>${g.items.length} مجموعة</small></div><div class="ggrid">${g.items.map(gcard).join('')}</div>`).join('');
+      return stats+groupList(list).map(g=>`<div class="gsh s${Math.max(0,stageIdx(g.stage))%3}"><i class="gsh-i">${ic('layers')}</i><div class="gsh-t"><small>${esc(g.stage)}</small><b>${esc(g.grade)}</b></div><div class="gsh-c"><span>${ic('layers')}<b>${nAr(g.items.length)}</b> ${g.items.length===1?'مجموعة':g.items.length===2?'مجموعتان':'مجاميع'}</span><span>${ic('users')}<b>${nAr(g.items.reduce((t,x)=>t+groupCount(x.id),0))}</b> طالب</span></div></div><div class="ggrid">${g.items.map(gcard).join('')}</div>`).join('');
     }
   },
   attendance:{
