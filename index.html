@@ -133,6 +133,16 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .ghead td{background:var(--panel2);font-weight:700;color:var(--gold);padding:10px 14px;border-bottom:1px solid var(--line)}
 .ghead small{color:var(--muted);font-weight:600;margin-inline-start:10px}
 .nm-link{cursor:pointer;border-radius:4px;transition:color .2s}.nm-link:hover,.nm-link:focus-visible{color:var(--gold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;outline:0}
+.tc-stu{margin:2px 0 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.tc-stu>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;font-weight:700;font-size:13.5px}.tc-stu>summary::-webkit-details-marker{display:none}
+.tc-stu>summary span{flex:1;display:flex;align-items:center;gap:8px}.tc-stu>summary span svg.i{width:17px;height:17px;color:var(--gold)}
+.tc-stu>summary b{min-width:30px;text-align:center;padding:3px 10px;border-radius:99px;background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405;font-size:13px}
+.tc-stu>summary i{display:grid;place-items:center;color:var(--gold);transition:transform .3s}.tc-stu>summary i svg.i{width:16px;height:16px}.tc-stu[open]>summary i{transform:rotate(180deg)}
+.tc-stu.empty{padding:11px 14px;color:var(--muted);font-size:12.5px}.tc-stu.empty span{display:flex;align-items:center;gap:8px}.tc-stu.empty svg.i{width:16px;height:16px;color:var(--gold)}
+.ts-l{max-height:260px;overflow:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+.ts-g{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold)}.ts-g b{font-size:13px}.ts-g small{color:var(--muted);font-size:11.5px}
+.ts-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}.ts-r span{font-weight:700}.ts-r em{font-style:normal;color:var(--muted);font-size:11.5px;white-space:nowrap}.ts-r.off{opacity:.55}
+.tcenter{border-style:dashed}
 .gtitle{font-weight:700;color:var(--gold);margin:18px 2px 10px;display:flex;align-items:center;gap:10px}
 .gtitle small{color:var(--muted);font-weight:600}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -2016,7 +2026,7 @@ function studentForm(id){
   const s=id?S.students.find(x=>x.id===id):{stage:'',grade:'',status:'active',startMonth:ym(new Date()),startDate:ymd(new Date())};
   curGroup=s.groupId||'';
   const tl=Object.entries(S.teachers).map(([k,t])=>({...t,id:t.id||k})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
-  const tsel=id?(s.teacherId&&S.teachers[s.teacherId]?s.teacherId:''):(tl[0]?tl[0].id:''), tchOpts=tl.length?`<option value="">بدون معلم</option>`+tl.map(t=>`<option value="${esc(t.id)}" ${t.id===tsel?'selected':''}>${esc(t.name)}</option>`).join(''):'';
+  const tsel=id?(s.teacherId&&S.teachers[s.teacherId]?s.teacherId:''):(tl[0]?tl[0].id:''), tchOpts=tl.length?`<option value="" ${id&&!tsel?'selected':''}>السنتر — ${esc(S.settings.centerName||'السنتر')}</option>`+tl.map(t=>`<option value="${esc(t.id)}" ${t.id===tsel?'selected':''}>${esc(t.name)}</option>`).join(''):'';
   const subj=id?(s.subject||''):((tsel&&S.teachers[tsel]&&S.teachers[tsel].subject)||'');
   curFee=(id&&!s.planId&&Number(s.fee)>0)?Number(s.fee):0; curPlan=s.planId||(curFee?'__keep':'');
   openModal(`<h3>${id?'تعديل بيانات طالب':'إضافة طالب'}</h3><div class="fg">
@@ -2030,7 +2040,7 @@ function studentForm(id){
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup"></select></div>
     <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
-    ${tchOpts?`<div><label>المعلم</label><select id="fTeacher" onchange="fSubjFill()">${tchOpts}</select></div>`:''}
+    ${tchOpts?`<div><label>المعلم / السنتر</label><select id="fTeacher" onchange="fSubjFill()">${tchOpts}</select></div>`:''}
     ${tchOpts?`<div><label>المادة</label><input id="fSubject" value="${esc(subj)}" placeholder="المادة الدراسية"></div>`:''}
     <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
@@ -2999,12 +3009,21 @@ function tBody(){
   const stats=`<div class="astats g3"><div class="adate"><div class="ad-l"><small>${ic('cap')}صافي محصّل ${monthLabel(m)}</small><b>${money(net)}</b><span>${nAr(list.length)} ${list.length===1?'مدرس':list.length===2?'مدرسان':'مدرسين'}${sh>0?' • حصة السنتر '+money(sh):''}</span></div><div class="ar" style="--p:${pc}"><div><b>${nAr(pc)}٪</b><small>للمدرسين</small></div></div></div>
     ${tile('ok','cash',col,'محصّل الشهر')}${tile('wait','wallet',tp,'مدفوع للمدرسين')}</div>`;
   if(!list.length) return stats+`<div class="card"><div class="empty">${ic('cap')}<br>لا يوجد مدرسون بعد<br><small style="color:var(--muted)">اضغط «إضافة مدرس» لتسجيل أول مدرس</small></div></div>`;
-  return stats+`<div class="tgrid">${list.map(t=>tCard(t,m)).join('')}</div>`;
+  const cs=tStudents(''); const cc=cs.length?`<div class="tcard tcenter"><div class="tc-top"><div class="tc-ph"><span class="tph0">${ic('layers')}</span></div><div class="tc-id"><b>${esc(S.settings.centerName||'السنتر')}</b><span class="tc-sub">${ic('cap')}طلاب السنتر (بدون مدرس)</span></div></div>${tStuBox('','الطلاب المسجّلون باسم السنتر','باسم السنتر')}</div>`:'';
+  return stats+`<div class="tgrid">${list.map(t=>tCard(t,m)).join('')}${cc}</div>`;
+}
+const tStudents=id=>sorted(S.students.filter(x=>id?x.teacherId===id:(!x.teacherId||!S.teachers[x.teacherId])));
+function tStuBox(id,title,sub){
+  const list=tStudents(id), act=list.filter(x=>x.status==='active').length;
+  if(!list.length) return `<div class="tc-stu empty"><span>${ic('users')}لا يوجد طلاب مسجّلون ${sub||'مع المدرس'} بعد</span></div>`;
+  const rows=groupList(list).map(g=>`<div class="ts-g"><b>${esc(g.grade)}</b><small>${esc(g.stage)} • ${nAr(g.items.length)}</small></div>`+g.items.map(x=>`<div class="ts-r ${x.status==='active'?'':'off'}"><span class="nm-link" role="button" tabindex="0" onclick="openStudent('${x.id}')">${esc(x.name)}</span><em>${esc(x.grade||'')}</em></div>`).join('')).join('');
+  return `<details class="tc-stu"><summary><span>${ic('users')}${title}</span><b>${nAr(list.length)}</b><i>${ic('chev')}</i></summary><div class="ts-l">${rows}</div></details>`;
 }
 function tCard(t,m){
   const c=tCalc(t,m), step=(f,v)=>`<div class="tstep"><button onclick="tmStep('${t.id}','${f}',-1)" aria-label="إنقاص">−</button><b>${nAr(v)}</b><button onclick="tmStep('${t.id}','${f}',1)" aria-label="زيادة">+</button></div>`;
   return `<div class="tcard"><div class="tc-top"><div class="tc-ph">${tPhotoHtml(t)}</div><div class="tc-id"><b>${esc(t.name)}</b>${t.subject?`<span class="tc-sub">${ic('cap')}${esc(t.subject)}</span>`:''}<small dir="auto">${esc(t.phone||'—')}${t.address?' • '+esc(t.address):''}</small></div>
       <div class="tc-acts"><button class="ib" onclick="teacherForm('${t.id}')" title="تعديل">${ic('edit')}</button><button class="ib" onclick="delTeacher('${t.id}')" title="حذف">${ic('trash')}</button></div></div>
+    ${tStuBox(t.id,'الطلاب المسجّلون عند المدرس')}
     <div class="tc-mon">${monthLabel(m)}</div>
     <div class="tc-grid"><div class="k w"><small>المبلغ المدفوع للمدرس</small><b>${money(c.paid)}</b></div><div class="k"><small>نسبة السنتر</small><b>${nAr(c.pct)}٪</b></div><div class="k ok"><small>حصة السنتر</small><b>${money(c.share)}</b></div></div>
     <div class="tc-cnt"><div><small>اعتذار عن الحصة</small>${step('apologies',c.ap)}</div><div><small>حضر كام حصة</small>${step('sessions',c.ab)}</div></div>
@@ -3062,6 +3081,11 @@ function tStudCards(t,c,m){
   if(!cards.length&&!tiers) return '';
   return (cards.length?`<h3 class="blk">الطلاب — ${monthLabel(m)}</h3><div class="srp-cards blk" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.join('')}</div>`:'')+tiers;
 }
+function tStuTable(t){
+  const list=tStudents(t.id); if(!list.length) return '';
+  let n=0; const body=groupList(list).map(g=>`<tr class="blk grp"><td colspan="3"><span>${esc(g.stage)} — ${esc(g.grade)}</span><em>${nAr(g.items.length)} طالب</em></td></tr>`+g.items.map(x=>{n++;return `<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.grade||'—')}</td></tr>`;}).join('')).join('');
+  return `<h3 class="blk">الطلاب المسجّلون (${nAr(list.length)})</h3><table class="srp-t prp-t"><thead><tr><th>#</th><th>اسم الطالب</th><th>الصف الدراسي</th></tr></thead><tbody>${body}</tbody></table>`;
+}
 function tReportHtml(t,m){
   const c=tCalc(t,m), kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   const ms=Object.values(S.tm).filter(x=>x.teacherId===t.id).sort((a,b)=>b.month.localeCompare(a.month));
@@ -3073,6 +3097,7 @@ function tReportHtml(t,m){
     <div class="srp-grid blk">${kv('رقم الواتساب','<span dir="ltr">'+esc(t.phone||'—')+'</span>')}${kv('العنوان',esc(t.address||'—'))}${kv('المادة الدراسية',esc(t.subject||'—'))}${kv('نسبة السنتر',nAr(c.pct)+'٪')}</div>
     <div class="srp-cards blk"><div class="c w"><b>${money(c.paid)}</b><span>المبلغ المدفوع</span></div><div class="c ok"><b>${money(c.share)}</b><span>حصة السنتر</span></div><div class="c w"><b>${money(c.total)}</b><span>الإيراد المقدّر</span></div><div class="c ${c.ap?'w':'ok'}"><b>${nAr(c.ap)}</b><span>مرات الاعتذار</span></div><div class="c ok"><b>${nAr(c.ab)}</b><span>الحصص التي حضرها</span></div></div>
     ${tStudCards(t,c,m)}
+    ${tStuTable(t)}
     ${c.notes?`<div class="srp-note blk"><b>ملاحظات الشهر:</b> ${esc(c.notes)}</div>`:''}
     <h3 class="blk">سجل الشهور</h3>
     ${rows?`<table class="srp-t"><thead><tr><th>الشهر</th><th>المدفوع للمدرس</th><th>حصة السنتر</th><th>اعتذار</th><th>الحصص</th></tr></thead><tbody>${rows}<tr class="blk tot"><td>الإجمالي</td><td>${money(tot.paid)}</td><td>${money(tot.sh)}</td><td>${nAr(tot.ap)}</td><td>${nAr(tot.ab)}</td></tr></tbody></table>`:'<div class="srp-empty blk">لا توجد سجلات شهرية بعد</div>'}
