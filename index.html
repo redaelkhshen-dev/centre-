@@ -1215,6 +1215,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
   .pstats .stat.tnet .si{width:56px;height:56px;border-radius:18px;flex:none}.pstats .stat.tnet .si svg.i{width:26px;height:26px}
 }
 @media(min-width:701px) and (max-width:1100px){.pstats .stat.tnet{flex-wrap:wrap}.pstats .stat.tnet .tn-f{flex:1 1 100%;order:3}}
+.ptc-n{font-style:normal;margin-inline-start:auto;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;font-weight:800;font-size:11px;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.k-tc>span:first-child{display:flex;align-items:center;gap:6px;width:100%}
 </style>
 </head>
 <body>
@@ -2209,7 +2211,7 @@ function openStudent(id,tab){
         <div class="pcell full pa grpc">${g?groupCard(g):`<span>${ic('layers')}المجموعة</span><b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
         <div class="pcell pa k-fee"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
         <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b dir="ltr">${dateNum(s.startDate||s.startMonth+'-01')}</b></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
-        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}${stuTids(s).length>1?'المعلمون والمواد':'المعلم والمادة'}</span>${stuTids(s).length>1?`<div class="ptch">${stuTids(s).map(i=>`<div><i>${esc((S.teachers[i].name||'؟').trim().charAt(0))}</i><b>${esc(S.teachers[i].name)}</b>${S.teachers[i].subject?`<small>${esc(S.teachers[i].subject)}</small>`:''}</div>`).join('')}</div>`:`<b>${esc(s.teacherName||'السنتر')}${s.subject?' • '+esc(s.subject):''}</b>`}</div>`:''}
+        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}${stuTids(s).length>1?'المعلمون والمواد':'المعلم والمادة'}${stuTids(s).length>1?`<em class="ptc-n">${nAr(stuTids(s).length)} ${stuTids(s).length===2?'مدرسين':stuTids(s).length<=10?'مدرسين':'مدرس'}</em>`:''}</span>${stuTids(s).length>1?`<div class="ptch">${stuTids(s).map(i=>`<div><i>${esc((S.teachers[i].name||'؟').trim().charAt(0))}</i><b>${esc(S.teachers[i].name)}</b>${S.teachers[i].subject?`<small>${esc(S.teachers[i].subject)}</small>`:''}</div>`).join('')}</div>`:`<b>${esc(s.teacherName||'السنتر')}${s.subject?' • '+esc(s.subject):''}</b>`}</div>`:''}
         ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
