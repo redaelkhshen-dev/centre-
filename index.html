@@ -1276,7 +1276,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 <script>try{window.__av=localStorage.getItem('avatar')||''}catch(e){window.__av=''}</script>
 <div id="splash" aria-hidden="true"><div class="sp-logo"><i></i><i></i><i></i><span class="sp-spin"></span><img src="logo.jpg" alt=""></div><h1>سنتر مسيو رضا</h1><p>لوحة الإدارة</p><div class="sp-bar"><b></b></div></div>
 <script>(function(){var sp=document.getElementById('splash');if(window.__av){var im=sp.querySelector('img');if(im)im.src=window.__av;}for(var i=0;i<18;i++){var d=document.createElement('span');d.className='sp-star';d.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+(Math.random()*3).toFixed(2)+'s';sp.appendChild(d);}
-var t0=Date.now();function hide(){var w=Math.max(0,1900-(Date.now()-t0));setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},700)},w)}
+var t0=Date.now();function hide(){var seen=0;try{seen=sessionStorage.getItem('spSeen');sessionStorage.setItem('spSeen','1')}catch(e){}var w=Math.max(0,(seen?150:900)-(Date.now()-t0));setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},700)},w)}
 if(document.readyState==='complete')hide();else addEventListener('load',hide);setTimeout(function(){if(document.getElementById('splash'))hide()},6000);})();</script>
 
 
@@ -1354,6 +1354,7 @@ const isUser = () => (window.ROLE||'admin')==='user';
 let db, auth;
 if (CONFIGURED) {
   firebase.initializeApp(firebaseConfig); db = firebase.firestore(); auth = firebase.auth();
+  try{ db.settings({cacheSizeBytes:firebase.firestore.CACHE_SIZE_UNLIMITED,merge:true}); }catch(e){}
   /* العمل بدون إنترنت: تخزين البيانات على الجهاز، والتسجيلات تُحفظ محليًا وتُرسل تلقائيًا عند عودة الاتصال */
   try{ db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('offline persistence:',e.code)); }catch(e){ console.warn(e); }
 }
@@ -1514,16 +1515,17 @@ async function doLogin(){
 }
 function doLogout(){ stopScan(); Back.ready=false; auth.signOut(); }
 
+let _rT=0; const refreshSoon=()=>{ clearTimeout(_rT); _rT=setTimeout(()=>{ try{refresh();}catch(e){console.error(e);} },70); };
 function listen(){
   stopListen();
-  unsubs.push(db.collection('students').onSnapshot(sn=>{ S.students=sn.docs.map(d=>({id:d.id,...d.data()})); refresh(); },e=>toast('خطأ في تحميل الطلاب: '+e.code,'err')));
-  unsubs.push(db.collection('attendance').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.att=o; refresh(); }));
-  unsubs.push(db.collection('payments').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.pays=o; refresh(); }));
-  unsubs.push(db.collection('plans').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.plans=o; refresh(); },e=>toast('خطأ في تحميل الأسعار: '+e.code,'err')));
-  unsubs.push(db.collection('groups').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.groups=o; refresh(); },e=>toast('خطأ في تحميل المجاميع: '+e.code,'err')));
-  unsubs.push(db.collection('teachers').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.teachers=o; refresh(); },e=>toast('خطأ في تحميل المدرسين: '+e.code,'err')));
-  unsubs.push(db.collection('teacherMonths').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.tm=o; refresh(); }));
-  unsubs.push(db.collection('settings').doc('main').onSnapshot(d=>{ if(d.exists) S.settings={...S.settings,...d.data()}; applyAvatar(); $('#centerName').textContent=S.settings.centerName; refresh(); }));
+  unsubs.push(db.collection('students').onSnapshot(sn=>{ S.students=sn.docs.map(d=>({id:d.id,...d.data()})); refreshSoon(); },e=>toast('خطأ في تحميل الطلاب: '+e.code,'err')));
+  unsubs.push(db.collection('attendance').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.att=o; refreshSoon(); }));
+  unsubs.push(db.collection('payments').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.pays=o; refreshSoon(); }));
+  unsubs.push(db.collection('plans').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.plans=o; refreshSoon(); },e=>toast('خطأ في تحميل الأسعار: '+e.code,'err')));
+  unsubs.push(db.collection('groups').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.groups=o; refreshSoon(); },e=>toast('خطأ في تحميل المجاميع: '+e.code,'err')));
+  unsubs.push(db.collection('teachers').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.teachers=o; refreshSoon(); },e=>toast('خطأ في تحميل المدرسين: '+e.code,'err')));
+  unsubs.push(db.collection('teacherMonths').onSnapshot(sn=>{ const o={}; sn.docs.forEach(d=>o[d.id]={id:d.id,...d.data()}); S.tm=o; refreshSoon(); }));
+  unsubs.push(db.collection('settings').doc('main').onSnapshot(d=>{ if(d.exists) S.settings={...S.settings,...d.data()}; applyAvatar(); $('#centerName').textContent=S.settings.centerName; refreshSoon(); }));
 }
 function stopListen(){ unsubs.forEach(u=>u()); unsubs=[]; }
 
