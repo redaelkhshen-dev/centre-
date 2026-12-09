@@ -1257,6 +1257,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .gt-pills{display:flex;gap:6px;flex-wrap:wrap;flex:none}.gt-pills em{font-style:normal;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted);white-space:nowrap}.gt-pills em.bad{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}.gt-pills em.ok{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
 .gsec.open>.gtitle.acc.stg{border-color:var(--k)}
 @media(max-width:700px){.gtitle.acc.stg .gt-pills{order:3;width:100%}}
+.fsec{display:flex;align-items:center;gap:10px;margin-top:6px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--gold) 9%,transparent);border:1px solid color-mix(in srgb,var(--gold) 22%,var(--line))}
+.fsec i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}.fsec i svg{width:17px;height:17px}.fsec b{font-size:14.5px;color:var(--gold)}.fsec small{margin-inline-start:auto;color:var(--muted);font-size:12px}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:.15s}
+.fin button i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}.fin button i svg{width:18px;height:18px}
+.fin button b{display:block;font-size:14.5px}.fin button small{display:block;font-size:11.5px;color:var(--muted)}
+.fin button.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--bg));box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 16%,transparent)}.fin button.on i{background:var(--green);color:#052e16}
+.fin button.on.sp{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--bg));box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 16%,transparent)}.fin button.on.sp i{background:var(--amber);color:#2b1a00}
+.fin-b{display:inline-block;width:fit-content;margin-top:3px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}.fin-b.able{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}.fin-b.sp{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+#fNotes{resize:vertical;min-height:64px}
+@media(max-width:480px){.fin{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1679,7 +1690,7 @@ function studentsBar(){
 }
 function stuRow(s,cnt,last){
   const d=duesOf(s), p=planOf(s), c=stCls(s);
-  return `<tr><td><div class="who"><div class="av ${c}">${avIn(s)}</div><div class="nm"><b>${nmLink(s)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small></div></div></td>
+  return `<tr><td><div class="who"><div class="av ${c}">${avIn(s)}</div><div class="nm"><b>${nmLink(s)}</b><small dir="ltr">#${esc(s.code)}${s.notes?' • '+esc(s.notes):''}</small>${finBadge(s)}</div></div></td>
     <td dir="ltr" style="text-align:right">${esc(s.phone||'-')}<br><small style="color:var(--muted)">${s.parentPhone?'ولي الأمر: '+esc(s.parentPhone):''}</small></td>
     <td><span class="tag ${c}">${esc(s.stage)}</span><br><small style="color:var(--muted)">${esc(s.grade)}</small>${gLine(s)}</td>
     <td>${feeOf(s)?`<b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'بدون خطة'}</small>`:'<span class="badge b-amber">بدون سعر</span>'}</td>
@@ -2154,21 +2165,29 @@ function studentForm(id){
   const tchBox=tl.length?`<div class="full"><label>المعلمون / السنتر <small class="fh">اختر مدرسًا أو أكثر</small></label><div class="tpick" id="tPick">${tchChips(tl)}</div></div><div class="full" id="tSched">${tSchedHtml()}</div>`:'';
   curFee=(id&&!s.planId&&Number(s.fee)>0)?Number(s.fee):0; curPlan=s.planId||(curFee?'__keep':'');
   openModal(`<h3>${id?'تعديل بيانات طالب':'إضافة طالب'}</h3><div class="fg">
+    <div class="full fsec"><i>${ic('users')}</i><b>البيانات الأساسية</b><small>الاسم والتواصل والنوع</small></div>
     <div class="full"><label>اسم الطالب *</label><input id="fName" value="${esc(s.name)}"></div>
     <div><label>رقم واتساب الطالب</label><input id="fPhone" dir="ltr" value="${esc(s.phone)}"></div>
     <div><label>رقم ولي الأمر</label><input id="fPar" dir="ltr" value="${esc(s.parentPhone)}"></div>
     <div class="full"><label>النوع *</label><div class="gsel" id="fGender" data-v="${esc(s.gender||'')}">
       <button type="button" data-v="male" class="${s.gender==='male'?'on':''}" onclick="setGender('male')"><span class="av">${AV_BOY}</span>ذكر</button>
       <button type="button" data-v="female" class="${s.gender==='female'?'on':''}" onclick="setGender('female')"><span class="av">${AV_GIRL}</span>أنثى</button></div></div>
+    <div class="full fsec"><i>${ic('layers')}</i><b>المرحلة والاشتراك</b><small>الصف والمجموعة وسعر الشهر</small></div>
     <div><label>المرحلة *</label><select id="fStage" onchange="fillGrades()"><option value="">اختر</option>${Object.keys(STAGES).map(x=>`<option ${s.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup" onchange="syncSlot()"></select></div>
     <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
+    ${tchBox?`<div class="full fsec"><i>${ic('cap')}</i><b>المدرسون والمواعيد</b><small>اختر المدرس ثم ميعاد كل مادة</small></div>`:''}
     ${tchBox}
     ${tchBox?`<div class="full"><label>المواد</label><input id="fSubject" value="${esc(subj)}" placeholder="تُملأ تلقائيًا من المدرسين المختارين"></div>`:''}
+    <div class="full fsec"><i>${ic('cal')}</i><b>بداية الاشتراك والحالة</b></div>
     <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
-    <div><label>ملاحظات</label><input id="fNotes" value="${esc(s.notes)}"></div></div>
+    <div class="full fsec"><i>${ic('edit')}</i><b>حالة الطالب والملاحظات</b></div>
+    <div class="full"><label>حالة الطالب</label><div class="fin" id="fFin" data-v="${esc(s.finState||'')}">
+      <button type="button" data-v="able" class="${s.finState==='able'?'on':''}" onclick="setFin('able')"><i>${ic('check')}</i><span><b>مقتدر</b><small>يسدد الاشتراك بانتظام</small></span></button>
+      <button type="button" data-v="special" class="${s.finState==='special'?'on sp':''}" onclick="setFin('special')"><i>${ic('alert')}</i><span><b>ظروف خاصة</b><small>يحتاج مراعاة في السداد</small></span></button></div></div>
+    <div class="full"><label>ملاحظات</label><textarea id="fNotes" rows="2" placeholder="أي ملاحظات عن الطالب…">${esc(s.notes)}</textarea></div></div>
     <div class="mfoot"><button class="btn gold" onclick="saveStudent('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
   fillGrades(s.grade);
 }
@@ -2244,6 +2263,8 @@ function tchPick(id){
   const sc=$('#tSched'); if(sc) sc.innerHTML=tSchedHtml();
   const sj=$('#fSubject'); if(sj) sj.value=fTch.map(i=>S.teachers[i]&&S.teachers[i].subject).filter(Boolean).join('، ');
 }
+function setFin(v){ const g=$('#fFin'); const nv=g.dataset.v===v?'':v; g.dataset.v=nv; g.querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===nv; b.classList.toggle('on',on); b.classList.toggle('sp',on&&nv==='special'); }); }
+const finBadge=s=>s.finState==='able'?'<span class="fin-b able">مقتدر</span>':s.finState==='special'?'<span class="fin-b sp">ظروف خاصة</span>':'';
 function setGender(v){ const g=$('#fGender'); g.dataset.v=v; g.classList.remove('err'); g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 async function saveStudent(id){
   const name=$('#fName').value.trim(), stage=$('#fStage').value, grade=$('#fGrade').value;
@@ -2251,7 +2272,7 @@ async function saveStudent(id){
   const gender=$('#fGender').dataset.v; if(!gender){ $('#fGender').classList.add('err'); toast('اختر نوع الطالب (ذكر / أنثى)','err'); return; }
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
-    ...fd,...groupData(),...($('#tPick')?{tGroups:{...fSlots}}:{}),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#tPick')?{teacherIds:[...fTch],teacherId:fTch[0]||'',teacherName:fTch.map(i=>S.teachers[i]?S.teachers[i].name:'').filter(Boolean).join('، '),subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
+    ...fd,...groupData(),...($('#tPick')?{tGroups:{...fSlots}}:{}),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#tPick')?{teacherIds:[...fTch],teacherId:fTch[0]||'',teacherName:fTch.map(i=>S.teachers[i]?S.teachers[i].name:'').filter(Boolean).join('، '),subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,finState:$('#fFin').dataset.v||'',notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
     else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
@@ -2304,6 +2325,7 @@ function openStudent(id,tab){
         <div class="pcell pa k-fee"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
         <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b dir="ltr">${dateNum(s.startDate||s.startMonth+'-01')}</b></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
         ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}${stuTids(s).length>1?'المعلمون والمواد':'المعلم والمادة'}${stuTids(s).length>1?`<em class="ptc-n">${nAr(stuTids(s).length)} ${stuTids(s).length===2?'مدرسين':stuTids(s).length<=10?'مدرسين':'مدرس'}</em>`:''}</span>${stuTids(s).length>1?`<div class="ptch">${stuTids(s).map(i=>`<div><i>${esc((S.teachers[i].name||'؟').trim().charAt(0))}</i><b>${esc(S.teachers[i].name)}</b>${S.teachers[i].subject?`<small>${esc(S.teachers[i].subject)}</small>`:''}${slotLine(s,i)}</div>`).join('')}</div>`:`<b>${esc(s.teacherName||'السنتر')}${s.subject?' • '+esc(s.subject):''}</b>${stuTids(s).length===1?slotLine(s,stuTids(s)[0]):''}`}</div>`:''}
+        ${s.finState?`<div class="pcell full pa k-fin"><span>${ic(s.finState==='able'?'check':'alert')}حالة الطالب</span>${finBadge(s)}</div>`:''}
         ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
