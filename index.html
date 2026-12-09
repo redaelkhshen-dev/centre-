@@ -2933,14 +2933,14 @@ function showPayList(paidMode){
   const list=all.filter(s=>paidMode?pay(s):!pay(s));
   const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
   const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
-  const amt=s=>paidMode?(+pay(s).amount||0):feeOf(s);
+  const amt=s=>paidMode?(+pay(s).amount||0):(()=>{const d=duesOf(s); return d.months.length?d.total:feeOf(s);})();
   const total=list.reduce((a,s)=>a+amt(s),0);
   const title=paidMode?'الطلاب الذين دفعوا':'الطلاب الذين لم يدفعوا';
   const secs=gradeSecs(list,'pl|'+(paidMode?'p':'u'),items=>isUser()?'':(paidMode?'المحصّل ':'المطلوب ')+money(items.reduce((a,s)=>a+amt(s),0)),s=>{
         const p=pay(s), gr=groupOf(s), gn=gr?gr.name:s.groupName, ph=s.parentPhone||s.phone;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
-          ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
+          ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}">${!paidMode&&duesOf(s).months.length>1&&amt(s)?'<small class="mch-m" style="color:var(--muted)">المجموع</small>':''}<b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
           <span class="mon-tag ${paidMode?'ok':'bad'}">${mTag(paidMode?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>
           <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
