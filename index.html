@@ -1268,6 +1268,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .fin-b{display:inline-block;width:fit-content;margin-top:3px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}.fin-b.able{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}.fin-b.sp{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
 #fNotes{resize:vertical;min-height:64px}
 @media(max-width:480px){.fin{grid-template-columns:1fr}}
+.mc .mn em{font-size:17px!important;font-weight:800!important;letter-spacing:.2px}.mc .mn b{font-size:15px}
+.mgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:12px!important}
+.mc{padding:16px!important}.mc>div>b{font-size:20px}.mc .btn{padding:10px 14px}
+.mc.soon{border-style:dashed;opacity:.9}.mc.soon .badge{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}.mc.soon .mn em{color:var(--blue)}
 </style>
 </head>
 <body>
@@ -2294,9 +2298,13 @@ function ptabHtml(id){
     const att=Object.values(S.att).filter(a=>a.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
     return `<div class="alist">${att.slice(0,80).map(a=>`<div class="line"><span><i class="dot ${a.status==='present'?'g':'r'}"></i>${a.status==='present'?'حاضر':'غائب'} — ${esc(a.day)}</span><small style="color:var(--muted)">${esc(a.date)} ${esc(a.time||'')}</small></div>`).join('')||'<div class="empty" style="padding:30px">لا يوجد سجل حضور بعد</div>'}</div>`;
   }
-  const months=monthsFrom(s.startMonth).reverse();
+  const nowM=ym(new Date()), mset=new Set(monthsFrom(s.startMonth));
+  { let [y,mm]=(s.startMonth||nowM).split('-').map(Number), g=0; while((y<+nowM.slice(0,4)||(y===+nowM.slice(0,4)&&mm<=+nowM.slice(5)))&&g++<120){ mset.add(`${y}-${String(mm).padStart(2,'0')}`); mm++; if(mm>12){mm=1;y++;} } }
+  Object.keys(S.pays).forEach(k=>{ if(k.startsWith(id+'_')) mset.add(k.slice(id.length+1)); });
+  const months=[...mset].sort().reverse(), cut=payCur();
   return `<div class="mgrid">${months.map(m=>{ const p=S.pays[id+'_'+m];
     return p?`<div class="mc paid"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="mst"><span class="badge b-green">مدفوع</span><i class="mcash">${ic('cash')}</i></span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${dateAr(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
+      :m>cut?`<div class="mc soon"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge">لم يحن موعده</span></div><div><b>${money(feeOf(s))}</b></div><small>يُسدَّد في الشهر القادم</small><button class="btn sm" onclick="askPay('${id}','${m}',true)">دفع مقدم</button></div>`
       :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
