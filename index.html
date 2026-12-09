@@ -1272,6 +1272,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @media(max-width:480px){.fin{grid-template-columns:1fr}}
 .mc .mn em{font-size:17px!important;font-weight:800!important;letter-spacing:.2px}.mc .mn b{font-size:inherit}
 .mc.soon{border-style:dashed;opacity:.9}.mc.soon .badge{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}.mc.soon .mn em{color:var(--blue)}
+.btn.amber{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 45%,transparent);color:var(--amber);font-weight:800}
 </style>
 </head>
 <body>
@@ -2072,7 +2073,7 @@ const V={
       return stats+`<div class="acc-tools"><button type="button" class="btn sm" onclick="toggleAllSecs(true)">${ic('chev')}فتح كل القوائم</button><button type="button" class="btn sm" onclick="toggleAllSecs(false)">${ic('chev')}طي الكل</button></div>`+slistHtml(list,s=>{ const r=rec(s), st=r&&r.status;
         return srow(s,{tab:'att',status:`<span class="badge ${st==='present'?'b-green':st==='absent'?'b-red':'b-gray'}">${st==='present'?ic('check')+'حاضر':st==='absent'?ic('close')+'غائب':'لم يُسجَّل'}</span>`,
           meta:[['اليوم',r?esc(r.day):dayOf(d)],['الوقت',r?esc(r.time||'—'):'—',st==='present'?'ok':st==='absent'?'bad':'']],
-          acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}${st==='absent'&&(s.parentPhone||s.phone)?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(s.parentPhone||s.phone)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:''}`}); },
+          acts:`<button class="btn sm ${st==='present'?'on-green':'green'}" onclick="markAtt('${s.id}','${d}','present')">${ic('check')}حاضر</button><button class="btn sm ${st==='absent'?'on-red':'red'}" onclick="markAtt('${s.id}','${d}','absent')">${ic('close')}غائب</button>${(s.id+'_'+d) in attUndo?`<button class="btn sm amber" onclick="undoAtt('${s.id}','${d}')">${ic('undo')}تراجع</button>`:''}${r?`<button class="btn sm" onclick="clearAtt('${s.id}','${d}')">${ic('undo')}مسح</button>`:''}${st==='absent'&&(s.parentPhone||s.phone)?`<button class="ib" title="تنبيه ولي الأمر" onclick="wa('${esc(s.parentPhone||s.phone)}','السلام عليكم، نفيدكم بأن الطالب ${esc(s.name)} تغيّب عن الحصة يوم ${dateArFull(d)}.')">${ic('msg')}</button>`:''}`}); },
         items=>{ const k=items.filter(s=>stOf(s)==='present').length, g=items.filter(s=>stOf(s)==='absent').length; return tab==='absent'?`غائب ${g} من ${items.length}`:`حاضر ${k} • غائب ${g}`; },'att');
     }
   },
@@ -2368,10 +2369,18 @@ function remind(id){
 /* ---------- الحضور ---------- */
 async function markAtt(sid,date,status,silent){
   const s=S.students.find(x=>x.id===sid); if(!s) return;
+  attRemember(sid,date);
   await db.collection('attendance').doc(sid+'_'+date).set({studentId:sid,studentName:s.name,stage:s.stage,grade:s.grade,date,day:dayOf(date),status,time:nowTime(),createdAt:Date.now()});
   if(!silent) toast(status==='present'?'تم تسجيل الحضور':'تم تسجيل الغياب','ok');
 }
-async function clearAtt(sid,date){ await db.collection('attendance').doc(sid+'_'+date).delete(); }
+const attUndo={};
+function attRemember(sid,date){ const k=sid+'_'+date, r=S.att[k]; attUndo[k]=r?(()=>{ const c={...r}; delete c.id; return c; })():null; }
+async function clearAtt(sid,date){ attRemember(sid,date); await db.collection('attendance').doc(sid+'_'+date).delete(); toast('تم مسح التسجيل — يمكنك التراجع','ok'); }
+async function undoAtt(sid,date){
+  const k=sid+'_'+date; if(!(k in attUndo)) return; const prev=attUndo[k]; delete attUndo[k];
+  try{ if(prev) await db.collection('attendance').doc(k).set(prev); else await db.collection('attendance').doc(k).delete(); toast('تم التراجع عن آخر تعديل','ok'); }
+  catch(e){ toast('تعذر التراجع','err'); }
+}
 async function bulkMark(status,onlyUnmarked){
   const list=filtered(S.students).filter(s=>s.status==='active'&&(!onlyUnmarked||!S.att[s.id+'_'+S.attDate]));
   if(!list.length){ toast('لا يوجد طلاب'); return; }
