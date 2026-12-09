@@ -1251,6 +1251,12 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .sg-s{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}.sg-s.bad{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}.sg-s.ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .sg-go{display:grid;place-items:center;color:var(--muted);transform:rotate(90deg)}.sg-go svg{width:16px;height:16px}
 .sg-f,.sg-e{padding:8px 10px;color:var(--muted);font-size:12.5px;text-align:center}.sg-e{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px}.sg-e svg{width:18px;height:18px}
+.gtitle.acc.stg{--k:var(--gold);gap:12px}.gtitle.acc.stg.s1{--k:#38bdf8}.gtitle.acc.stg.s2{--k:#a78bfa}
+.gtitle.acc.stg .gt-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}.gtitle.acc.stg .gt-ic svg{width:19px;height:19px}
+.gtitle.acc.stg .gt-name{color:var(--k);font-size:16px}
+.gt-pills{display:flex;gap:6px;flex-wrap:wrap;flex:none}.gt-pills em{font-style:normal;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted);white-space:nowrap}.gt-pills em.bad{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}.gt-pills em.ok{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.gsec.open>.gtitle.acc.stg{border-color:var(--k)}
+@media(max-width:700px){.gtitle.acc.stg .gt-pills{order:3;width:100%}}
 </style>
 </head>
 <body>
@@ -1985,6 +1991,14 @@ const V={
       const head='<thead><tr><th>الطالب</th><th>الواتساب / ولي الأمر</th><th>المرحلة / الصف</th><th>الاشتراك</th><th>الحالة</th><th>الحضور</th><th>المستحق</th><th>إجراءات</th></tr></thead>';
       const groups=S.ui.group?groupList(list):[{items:list}];
       const gh=g=>g.stage?`${esc(g.stage)} — ${esc(g.grade)}<small>${g.items.length} طالب • مستحق ${money(g.items.reduce((a,s)=>a+duesOf(s).total,0))}</small>`:'';
+      if(S.ui.group){
+        S.ui.open=S.ui.open||{}; const force=!!(S.f.q||'').trim()||groups.length===1;
+        const stIc=['users','users','users'];
+        const tools=`<div class="acc-tools"><button type="button" class="btn sm" onclick="toggleAllSecs(true)">${ic('chev')}فتح كل القوائم</button><button type="button" class="btn sm" onclick="toggleAllSecs(false)">${ic('chev')}طي الكل</button></div>`;
+        return stats+tools+info+groups.map(g=>{ const k='st|'+g.stage+'|'+g.grade, op=force||S.ui.open[k], owe=g.items.filter(x=>duesOf(x).months.length).length, ci=Math.max(0,stageIdx(g.stage))%3;
+          const body=S.ui.layout==='grid'?`<div class="sgrid">${g.items.map(x=>stuCard(x,cnt,last)).join('')}</div>`:`<div class="card tw"><table>${head}<tbody>${g.items.map(x=>stuRow(x,cnt,last)).join('')}</tbody></table></div>`;
+          return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc stg s${ci}" aria-expanded="${op?'true':'false'}" onclick="toggleSec(this)"><i class="gt-ic">${ic('users')}</i><span class="gt-name">${esc(g.stage)} — ${esc(g.grade)}</span><span class="gt-pills"><em>${nAr(g.items.length)} طالب</em>${owe?`<em class="bad">${nAr(owe)} عليهم مستحقات</em>`:'<em class="ok">الكل مسدد</em>'}</span><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${body}</div></div></div>`; }).join('');
+      }
       if(S.ui.layout==='grid')
         return stats+info+groups.map(g=>(g.stage?`<div class="gtitle">${gh(g)}</div>`:'')+`<div class="sgrid">${g.items.map(s=>stuCard(s,cnt,last)).join('')}</div>`).join('');
       return stats+info+`<div class="card tw"><table>${head}<tbody>${groups.map(g=>(g.stage?`<tr class="ghead"><td colspan="8">${gh(g)}</td></tr>`:'')+g.items.map(s=>stuRow(s,cnt,last)).join('')).join('')}</tbody></table></div>`;
