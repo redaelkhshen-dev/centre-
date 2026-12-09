@@ -193,6 +193,8 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .scanpage{display:grid;gap:14px;grid-template-columns:1fr}
 .scancol{display:flex;flex-direction:column;gap:14px;min-width:0}
 @media(min-width:901px){.scanpage{grid-template-columns:minmax(320px,540px) 1fr;align-items:start}}
+@media(max-width:900px){.scanpage{display:flex;flex-direction:column;gap:14px}.scancol{display:contents}
+.scanpage .manual{order:1}.scanpage .modeseg{order:2}.scanpage .ctlbar{order:3}.scanpage .camwrap{order:4}.scanpage .scanres{order:5}.scanpage #scanlist{order:6}}
 .ctlbar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ctlbar select,.ctlbar input{flex:1;min-width:130px}
 .ctlbar .hint{width:100%;color:var(--muted);font-size:12px}
