@@ -1,7 +1,7 @@
 /* Service worker — يجعل لوحة التحكم تعمل بدون إنترنت.
    - الصفحة نفسها: الشبكة أولًا (حتى لا تظهر نسخة قديمة) ثم المخزّن عند انقطاع الاتصال.
    - مكتبات CDN والخطوط: من المخزّن أولًا ثم تحديثها بالخلفية. */
-const CACHE = 'centre-shell-v63';
+const CACHE = 'centre-shell-v64';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.jpg'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
