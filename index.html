@@ -1237,6 +1237,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .dlbl{font-size:11.5px;font-weight:800;margin-bottom:4px;white-space:nowrap}.dlbl.ok{color:var(--green)}.dlbl.bad{color:var(--red)}
 .mchip .mch-m{display:block;margin-top:2px;font-size:11px;font-weight:800;color:var(--red);white-space:nowrap}
 .mon-tag{flex:none;font-size:15px;font-weight:800;padding:8px 14px;border-radius:12px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--k) 45%,transparent);background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);--k:var(--red)}.mon-tag.ok{--k:var(--green)}
+.pst-m{font-weight:800;color:var(--red);font-size:13px}
+.mon-tag{font-size:16px}
 </style>
 </head>
 <body>
@@ -1350,7 +1352,9 @@ const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','
 const money = n => (Number(n)||0).toLocaleString('en-US')+' ج';
 /* الطلاب يسددون متأخرًا: الشهر المستحق حاليًا = الشهر السابق */
 const PAY_LAG=1;
-const dueLbl=d=>{ const mn=m=>String(+String(m).split('-')[1]); return d.months.length?'غير مسدد شهر '+d.months.map(mn).join(' و'):'مسدد شهر '+mn(payCur()); };
+const mNum=m=>String(+String(m).split('-')[1]);
+const mTag=ms=>'شهر '+ms.map(mNum).join(' و ');
+const dueLbl=d=>d.months.length?'غير مسدد '+mTag(d.months):'مسدد '+mTag([payCur()]);
 const payCur=()=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-PAY_LAG); return ym(d); };
 function monthsFrom(start){
   const out=[]; let [y,m]=(start||ym(new Date())).split('-').map(Number);
@@ -2037,7 +2041,7 @@ const V={
       const list=F==='paid'?paid:F==='unpaid'?unpaid:base;
       if(!list.length) return stats+bar+'<div class="card"><div class="empty">لا يوجد طلاب في هذا التصنيف</div></div>';
       return stats+bar+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
-        return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'}</span>`,
+        return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'} • ${mTag(p?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>`,
           meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['الصف الدراسي',esc(s.grade||'—')],...(p?[['تاريخ الدفع',payWhen(p),'pdt']]:[])],
           acts:p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">${ic('undo')}إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">${ic('wallet')}تسجيل دفع</button>`}); },
         items=>{ const c=items.filter(pay).length, t=items.reduce((a,s)=>a+(pay(s)?+pay(s).amount||0:0),0); return `دفع ${nAr(c)} من ${nAr(items.length)}`+(isUser()?'':' • '+money(t)); },'pay');
@@ -2052,7 +2056,7 @@ const V={
       const stats=`<div class="ovg g3">${ovBtn('c-wr','alert',nAr(list.length),'طلاب عليهم مستحقات','عرض الأسماء','showDuesList()')}${ovBtn('c-bad','cash',money(total),'إجمالي المستحق','التفاصيل','showDuesList()')}${ovCard('c-st','cal',nAr(totM),'شهور غير مدفوعة',list.length?'بمتوسط '+nAr(Math.round(totM/list.length*10)/10)+' شهر للطالب':'')}</div>`;
       if(!list.length) return stats+'<div class="card"><div class="empty">🎉 لا توجد مستحقات</div></div>';
       return stats+slistHtml(sortList(list),s=>{ const d=duesOf(s);
-        return srow(s,{status:`<span class="badge b-red">${d.months.length} شهر</span>`,
+        return srow(s,{status:`<span class="badge b-red">${mTag(d.months)}</span>`,
           meta:[['المستحق',d.total?money(d.total):'بدون سعر',d.total?'bad':'warn'],['السعر الشهري',feeOf(s)?money(feeOf(s)):'—'],['ولي الأمر',esc(s.parentPhone||'—')]],
           extra:d.months.map(x=>`<span class="badge b-red">${monthLabel(x)}</span>`).join(''),
           acts:`<button class="btn sm" onclick="openStudent('${s.id}')">${ic('eye')}الملف</button><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button>`}); },
@@ -2267,7 +2271,7 @@ function openStudent(id,tab){
         ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
-      <div class="pst pa"><i>${ic('wallet')}</i><b dir="ltr">${paidN} / ${months.length}</b><small>شهور مدفوعة</small></div><div class="pst ${d.total?'red':'green'} pa"><i>${ic('alert')}</i><b data-n="${d.total}" data-money="1">${money(d.total)}</b><small>${d.months.length?d.months.length+' شهر مستحق':'لا مستحقات'}</small></div></div>
+      <div class="pst pa"><i>${ic('wallet')}</i><b dir="ltr">${paidN} / ${months.length}</b><small>شهور مدفوعة</small></div><div class="pst ${d.total?'red':'green'} pa"><i>${ic('alert')}</i><b data-n="${d.total}" data-money="1">${money(d.total)}</b><small class="${d.months.length?'pst-m':''}">${d.months.length?mTag(d.months)+' مستحق':'لا مستحقات'}</small></div></div>
     <div class="ptabs"><button data-t="months" class="${S.ui.ptab==='months'?'on':''}" onclick="setPTab('months','${id}')">💰 الشهور والمدفوعات</button><button data-t="att" class="${S.ui.ptab==='att'?'on':''}" onclick="setPTab('att','${id}')">✅ سجل الحضور</button></div>
     <div id="ptabbody">${ptabHtml(id)}</div>`,true);
   makeQR($('#qrHolder'),qrText(s),170);
@@ -2901,7 +2905,7 @@ function showPayList(paidMode){
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}"><b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
-          <span class="mon-tag ${paidMode?'ok':'bad'}">شهر ${+String(m).split('-')[1]}</span>
+          <span class="mon-tag ${paidMode?'ok':'bad'}">${mTag(paidMode?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>
           <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div>${isUser()?'':`<div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div>`}</div>
@@ -2944,7 +2948,7 @@ function showDuesList(){
         const d=duesOf(s), gr=groupOf(s), gn=gr?gr.name:s.groupName;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
-          <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b><small class="mch-m">شهر ${d.months.map(x=>String(+x.split('-')[1])).join(' و')}</small></span>
+          <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b><small class="mch-m">${mTag(d.months)}</small></span>
           <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
           <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;});
   openModal(`<h3>${ic('alert')} الطلاب الذين لم يدفعوا الشهور</h3>
