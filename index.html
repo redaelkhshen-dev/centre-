@@ -1239,6 +1239,18 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mon-tag{flex:none;font-size:15px;font-weight:800;padding:8px 14px;border-radius:12px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--k) 45%,transparent);background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);--k:var(--red)}.mon-tag.ok{--k:var(--green)}
 .pst-m{font-weight:800;color:var(--red);font-size:13px}
 .mon-tag{font-size:16px}
+.sbx-sug{position:absolute;top:calc(100% + 8px);inset-inline:0;z-index:60;max-height:380px;overflow:auto;padding:8px;border-radius:18px;background:var(--panel);border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));box-shadow:0 22px 50px -14px rgba(0,0,0,.6);animation:sgIn .16s ease}
+@keyframes sgIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sbx-sug[hidden]{display:none}
+.sg-h{font-size:11.5px;color:var(--muted);padding:2px 8px 6px;font-weight:700}
+.sg-i{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:13px;background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:background .15s}
+.sg-i:hover,.sg-i:active{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.sg-i .av{width:38px;height:38px;flex:none;font-size:15px}
+.sg-m{flex:1;min-width:0}.sg-m b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg-m small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-m mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.sg-s{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}.sg-s.bad{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}.sg-s.ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.sg-go{display:grid;place-items:center;color:var(--muted);transform:rotate(90deg)}.sg-go svg{width:16px;height:16px}
+.sg-f,.sg-e{padding:8px 10px;color:var(--muted);font-size:12.5px;text-align:center}.sg-e{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px}.sg-e svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1594,9 +1606,19 @@ function go(v){
 function banner(icon,title,sub,acts=''){
   return `<div class="banner"><div class="t"><div class="bi">${bicon(icon)}</div><div><h2>${title}</h2><p>${sub}</p></div></div><div class="acts">${acts}</div></div>`;
 }
-const searchBox=ph=>`<div class="sbx"><i>${ic('search')}</i><input class="search" id="fq" type="search" placeholder="${ph}" value="${esc(S.f.q)}" oninput="S.f.q=this.value;sbxSync(this);refreshList()" autocomplete="off" enterkeyhint="search"><button type="button" class="sbx-x" style="${S.f.q?'':'display:none'}" onclick="sbxClear()" aria-label="مسح البحث">${ic('close')}</button></div>`;
+const searchBox=ph=>`<div class="sbx"><i>${ic('search')}</i><input class="search" id="fq" type="search" placeholder="${ph}" value="${esc(S.f.q)}" oninput="S.f.q=this.value;sbxSync(this);refreshList();sbxSug(this)" onfocus="sbxSug(this)" onblur="setTimeout(sbxHide,180)" onkeydown="if(event.key==='Escape')sbxHide()" autocomplete="off" enterkeyhint="search"><button type="button" class="sbx-x" style="${S.f.q?'':'display:none'}" onclick="sbxClear()" aria-label="مسح البحث">${ic('close')}</button><div class="sbx-sug" id="sbxSug" hidden></div></div>`;
 function sbxSync(i){ const b=i.parentNode.querySelector('.sbx-x'); if(b) b.style.display=i.value?'':'none'; }
-function sbxClear(){ const i=$('#fq'); if(!i) return; i.value=''; S.f.q=''; sbxSync(i); refreshList(); i.focus(); }
+function sbxHide(){ const e=$('#sbxSug'); if(e) e.hidden=true; }
+function sbxSug(i){
+  const el=$('#sbxSug'); if(!el) return; const q=(i.value||'').trim().toLowerCase();
+  if(!q||S.view==='groups'){ el.hidden=true; return; }
+  const all=S.students.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.phone||'').includes(q)||(x.parentPhone||'').includes(q)||String(x.code||'').includes(q));
+  const hl=t=>{ const e=esc(t), k=String(t).toLowerCase().indexOf(q); if(k<0) return e; return esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>'+esc(t.slice(k+q.length)); };
+  el.innerHTML=all.length?`<div class="sg-h">${nAr(all.length)} ${all.length===1?'نتيجة':'نتائج'}</div>`+all.slice(0,7).map(x=>{ const d=duesOf(x); return `<button type="button" class="sg-i ${stCls(x)}" onmousedown="event.preventDefault();sbxPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small></div>${x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${mTag(d.months)}</em>`:'<em class="sg-s ok">مسدد</em>'}<i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>7?`<div class="sg-f">+${nAr(all.length-7)} آخرين — تظهر في القائمة بالأسفل</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
+  el.hidden=false;
+}
+function sbxPick(id){ sbxHide(); openStudent(id); }
+function sbxClear(){ const i=$('#fq'); if(!i) return; i.value=''; S.f.q=''; sbxSync(i); refreshList(); sbxHide(); i.focus(); }
 function filterBar(showStatus){
   const st=Object.keys(STAGES), ch=(on,fn,l)=>`<button class="chip ${on?'on':''}" onclick="${fn}">${l}</button>`;
   return `<div class="filters">
