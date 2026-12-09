@@ -1235,6 +1235,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .ovx-tl{display:grid;gap:8px}.ovx-e{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;--k:var(--gold)}.ovx-e.ok{--k:var(--green)}.ovx-e.bad{--k:var(--red)}.ovx-e>i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent)}.ovx-e>i svg{width:16px;height:16px}.ovx-e>div{flex:1;min-width:0}.ovx-e b{display:block;font-size:13.5px}.ovx-e small{color:var(--k);font-weight:700;font-size:12px}.ovx-e>span{font-size:11.5px;color:var(--muted);text-align:end}
 @media(max-width:760px){.ovx-row{grid-template-columns:1fr}.ovx-hero{padding:18px}.ovx-hc{width:100%}.ovx-hc>div{flex:1;min-width:0}.ovx-g{flex-wrap:wrap}.ovx-g>div{flex:1 1 55%}.ovx-t{order:3;flex-basis:100%}.ovx-hl h2{font-size:20px}}
 .dlbl{font-size:11.5px;font-weight:800;margin-bottom:4px;white-space:nowrap}.dlbl.ok{color:var(--green)}.dlbl.bad{color:var(--red)}
+.mchip .mch-m{display:block;margin-top:2px;font-size:11px;font-weight:800;color:var(--red);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2941,7 +2942,7 @@ function showDuesList(){
         const d=duesOf(s), gr=groupOf(s), gn=gr?gr.name:s.groupName;
         return `<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
-          <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b></span>
+          <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b><small class="mch-m">شهر ${d.months.map(x=>String(+x.split('-')[1])).join(' و')}</small></span>
           <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
           <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;});
   openModal(`<h3>${ic('alert')} الطلاب الذين لم يدفعوا الشهور</h3>
