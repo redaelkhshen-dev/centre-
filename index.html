@@ -1217,6 +1217,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 @media(min-width:701px) and (max-width:1100px){.pstats .stat.tnet{flex-wrap:wrap}.pstats .stat.tnet .tn-f{flex:1 1 100%;order:3}}
 .ptc-n{font-style:normal;margin-inline-start:auto;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;font-weight:800;font-size:11px;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
 .k-tc>span:first-child{display:flex;align-items:center;gap:6px;width:100%}
+.ptch>div{flex-wrap:wrap}.ptc-s{flex-basis:100%;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:6px}.ptc-s span{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}.ptc-s span svg{width:12px;height:12px}.ptc-s.none{font-size:11.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1476,7 +1477,7 @@ function sorted(list){
 function filtered(list,useStatus=true){
   const {q,stage,grade,status}=S.f; const qq=q.trim().toLowerCase();
   return sorted(list.filter(s=>
-    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!S.f.group||(S.f.group==='none'?!s.groupId:s.groupId===S.f.group)) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:status==='noprice'?(s.status==='active'&&!feeOf(s)):s.status===status)) &&
+    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!S.f.group||(S.f.group==='none'?!s.groupId:inGroup(s,S.f.group))) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:status==='noprice'?(s.status==='active'&&!feeOf(s)):s.status===status)) &&
     (!qq || (s.name||'').toLowerCase().includes(qq) || (s.phone||'').includes(qq) || (s.code||'').includes(qq))));
 }
 function duesOf(s){
@@ -1743,7 +1744,9 @@ const groupTime=g=>g.start?fmtTime(g.start)+(g.end?' – '+fmtTime(g.end):''):''
 const groupOf=s=>(s.groupId&&S.groups[s.groupId])||null;
 const gTeacher=g=>g&&g.teacherId&&S.teachers[g.teacherId]||null;
 const groupText=g=>`${g.name}${gTeacher(g)?' — '+gTeacher(g).name:''} • ${(g.days||[]).join('، ')} • ${groupTime(g)}`;
-const groupCount=id=>S.students.filter(x=>x.groupId===id).length;
+const inGroup=(x,id)=>x.groupId===id||Object.values(x.tGroups||{}).includes(id);
+const groupCount=id=>S.students.filter(x=>inGroup(x,id)).length;
+const stuSlots=x=>{ const m={...(x.tGroups||{})}; if(!Object.keys(m).length&&x.groupId&&S.groups[x.groupId]){ const t=S.groups[x.groupId].teacherId; if(t&&stuTids(x).includes(t)) m[t]=x.groupId; } return m; };
 const shortDay=d=>d.replace(/^ال/,'');
 const gLine=s=>{ const g=groupOf(s); const n=g?g.name:s.groupName; return n?`<br><small style="color:var(--gold)">🗂️ ${esc(n)}</small>`:''; };
 const grow=s=>{ const g=groupOf(s); return g?[['المجموعة',esc(g.name)+' • '+esc((g.days||[]).join('، '))+' • '+esc(groupTime(g))]]:[]; };
@@ -1851,22 +1854,23 @@ async function saveGroup(id){
   const tid=$('#gTeacher')?$('#gTeacher').value:'';
   const data={name,stage,grade,days,start,end,place:$('#gPlace').value.trim(),capacity:cap,notes:$('#gNotes').value.trim(),teacherId:tid,teacherName:tid&&S.teachers[tid]?S.teachers[tid].name:''};
   if(tid&&end){ const tm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0);}; const clash=Object.values(S.groups).find(x=>x.id!==id&&x.teacherId===tid&&x.end&&(x.days||[]).some(d=>days.includes(d))&&tm(x.start)<tm(end)&&tm(start)<tm(x.end)); if(clash&&!confirm(`للمدرس ${S.teachers[tid].name} مجموعة أخرى في نفس الوقت (${clash.name}: ${groupTime(clash)}). حفظ على أي حال؟`)) return; }
-  const linked=id?S.students.filter(x=>x.groupId===id):[];
+  const linked=id?S.students.filter(x=>inGroup(x,id)):[];
   const moved=id&&S.groups[id]&&(S.groups[id].stage!==stage||S.groups[id].grade!==grade);
   if(moved&&linked.length&&!confirm(`تغيير المرحلة أو الصف سيفصل ${linked.length} طالب عن هذه المجموعة. متابعة؟`)) return;
   try{
     if(id){
       const b=db.batch(); b.set(db.collection('groups').doc(id),data,{merge:true});
-      linked.forEach(x=>b.update(db.collection('students').doc(x.id),moved?{groupId:'',groupName:''}:{groupName:name}));
+      linked.forEach(x=>b.update(db.collection('students').doc(x.id),moved?unlinkG(x,id):(x.groupId===id?{groupName:name}:{})));
       await b.commit(); toast('تم حفظ المجموعة','ok');
     } else { data.createdAt=Date.now(); await db.collection('groups').add(data); toast('تمت إضافة المجموعة','ok'); }
     closeModal();
   }catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
 }
+function unlinkG(x,id){ const m={...(x.tGroups||{})}; Object.keys(m).forEach(k=>{ if(m[k]===id) delete m[k]; }); const nx=Object.values(m)[0]||(x.groupId===id?'':x.groupId); const o={tGroups:m,groupId:nx||''}; o.groupName=nx&&S.groups[nx]?S.groups[nx].name:''; return o; }
 async function delGroup(id){
-  const g=S.groups[id]; if(!g) return; const linked=S.students.filter(x=>x.groupId===id);
+  const g=S.groups[id]; if(!g) return; const linked=S.students.filter(x=>inGroup(x,id));
   if(!confirm(`حذف المجموعة «${g.name}»؟${linked.length?`\nسيتم فصل ${linked.length} طالب عنها (بدون حذف الطلاب).`:''}`)) return;
-  try{ const b=db.batch(); b.delete(db.collection('groups').doc(id)); linked.forEach(x=>b.update(db.collection('students').doc(x.id),{groupId:'',groupName:''})); await b.commit(); toast('تم حذف المجموعة','ok'); }
+  try{ const b=db.batch(); b.delete(db.collection('groups').doc(id)); linked.forEach(x=>b.update(db.collection('students').doc(x.id),unlinkG(x,id))); await b.commit(); toast('تم حذف المجموعة','ok'); }
   catch(e){ toast('تعذر الحذف: '+e.code,'err'); }
 }
 
@@ -2063,6 +2067,7 @@ function studentForm(id){
   curGroup=s.groupId||'';
   const tl=Object.entries(S.teachers).map(([k,t])=>({...t,id:t.id||k})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   fTch=id?stuTids(s):(tl[0]?[tl[0].id]:[]);
+  fSlots=id?{...stuSlots(s)}:{};
   const subj=id?(s.subject||''):fTch.map(i=>S.teachers[i]&&S.teachers[i].subject).filter(Boolean).join('، ');
   const tchBox=tl.length?`<div class="full"><label>المعلمون / السنتر <small class="fh">اختر مدرسًا أو أكثر</small></label><div class="tpick" id="tPick">${tchChips(tl)}</div></div><div class="full" id="tSched">${tSchedHtml()}</div>`:'';
   curFee=(id&&!s.planId&&Number(s.fee)>0)?Number(s.fee):0; curPlan=s.planId||(curFee?'__keep':'');
@@ -2075,7 +2080,7 @@ function studentForm(id){
       <button type="button" data-v="female" class="${s.gender==='female'?'on':''}" onclick="setGender('female')"><span class="av">${AV_GIRL}</span>أنثى</button></div></div>
     <div><label>المرحلة *</label><select id="fStage" onchange="fillGrades()"><option value="">اختر</option>${Object.keys(STAGES).map(x=>`<option ${s.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
-    <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup" onchange="const sc=$('#tSched'); if(sc) sc.innerHTML=tSchedHtml()"></select></div>
+    <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup" onchange="syncSlot()"></select></div>
     <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
     ${tchBox}
     ${tchBox?`<div class="full"><label>المواد</label><input id="fSubject" value="${esc(subj)}" placeholder="تُملأ تلقائيًا من المدرسين المختارين"></div>`:''}
@@ -2121,7 +2126,7 @@ function feeData(){
   if(v&&S.plans[v]) return {planId:v,fee:Number(S.plans[v].amount)};
   return null;
 }
-let fTch=[];
+let fTch=[], fSlots={};
 function tchChips(tl){
   tl=tl||Object.entries(S.teachers).map(([k,t])=>({...t,id:t.id||k})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   const cen=!fTch.length;
@@ -2130,15 +2135,19 @@ function tchChips(tl){
 }
 function tSchedHtml(){
   if(!fTch.length) return '';
-  const cur=($('#fGroup')||{}).value||curGroup;
+  const sel=Object.values(fSlots);
   return fTch.map(id=>{ const t=S.teachers[id]; if(!t) return ''; const gs=sortGroups(Object.values(S.groups).filter(g=>g.teacherId===id));
-    const cards=gs.length?gs.map(g=>{ const n=groupCount(g.id), cap=Number(g.capacity)||0, full=cap&&n>=cap&&g.id!==cur, on=g.id===cur;
-      return `<button type="button" class="tslot ${on?'on':''} ${full?'full':''}" ${full?'disabled':''} onclick="pickSlot('${g.id}')"><div class="ts-h"><b>${esc(g.name)}</b><em>${esc(g.grade)}</em></div><div class="ts-d">${WEEK.map(d=>`<span class="${(g.days||[]).includes(d)?'on':''}">${shortDay(d)}</span>`).join('')}</div><div class="ts-f"><span>${ic('clock')}${esc(groupTime(g))}</span><span>${ic('users')}${nAr(n)}${cap?' / '+nAr(cap):''}</span><u>${full?'ممتلئة':on?'تم الاختيار':'اختيار الميعاد'}</u></div></button>`; }).join(''):`<div class="ts-none">لا توجد مواعيد لهذا المدرس بعد — أضفها من قسم «المجاميع» واختر المدرس.</div>`;
+    const cards=gs.length?gs.map(g=>{ const n=groupCount(g.id), cap=Number(g.capacity)||0, full=cap&&n>=cap&&!sel.includes(g.id)&&!(curGroup===g.id), on=sel.includes(g.id);
+      return `<button type="button" class="tslot ${on?'on':''} ${full?'full':''}" ${full?'disabled':''} onclick="pickSlot('${g.id}')"><div class="ts-h"><b>${esc(g.name)}</b><em>${esc(g.grade)}</em></div><div class="ts-d">${WEEK.map(d=>`<span class="${(g.days||[]).includes(d)?'on':''}">${shortDay(d)}</span>`).join('')}</div><div class="ts-f"><span>${ic('clock')}${esc(groupTime(g))}</span><span>${ic('users')}${nAr(n)}${cap?' / '+nAr(cap):''}</span><u>${full?'ممتلئة':on?'تم الاختيار ✓ (إلغاء)':'اختيار الميعاد'}</u></div></button>`; }).join(''):`<div class="ts-none">لا توجد مواعيد لهذا المدرس بعد — أضفها من قسم «المجاميع» واختر المدرس.</div>`;
     return `<div class="tsb"><div class="tsb-h"><i>${esc((t.name||'؟').trim().charAt(0))}</i><b>مواعيد ${esc(t.name)}</b>${t.subject?`<small>${esc(t.subject)}</small>`:''}<span>${nAr(gs.length)} ${gs.length===1?'ميعاد':'مواعيد'}</span></div><div class="tsl">${cards}</div></div>`; }).join('');
 }
+function syncSlot(){ const v=$('#fGroup').value, g=S.groups[v]; if(g&&g.teacherId&&fTch.includes(g.teacherId)){ fSlots[g.teacherId]=v; } curGroup=v||curGroup; const sc=$('#tSched'); if(sc) sc.innerHTML=tSchedHtml(); }
 function pickSlot(gid){
   const g=S.groups[gid]; if(!g) return;
   const st=$('#fStage'), gr=$('#fGrade'), gp=$('#fGroup');
+  const tk=g.teacherId||'';
+  if(fSlots[tk]===gid){ delete fSlots[tk]; const sc0=$('#tSched'); if(sc0) sc0.innerHTML=tSchedHtml(); const f=Object.values(fSlots)[0]; if(f){ curGroup=f; fillGroups(); gp.value=f; } else { gp.value=''; } toast('تم إلغاء الميعاد','ok'); return; }
+  fSlots[tk]=gid;
   curGroup=gid;
   if(st.value!==g.stage){ st.value=g.stage; st.dispatchEvent(new Event('change',{bubbles:true})); }
   if(gr.value!==g.grade){ gr.value=g.grade; gr.dispatchEvent(new Event('change',{bubbles:true})); }
@@ -2148,6 +2157,7 @@ function pickSlot(gid){
 }
 function tchPick(id){
   if(!id) fTch=[]; else fTch=fTch.includes(id)?fTch.filter(x=>x!==id):[...fTch,id];
+  Object.keys(fSlots).forEach(k=>{ if(!fTch.includes(k)) delete fSlots[k]; });
   const box=$('#tPick'); if(box) box.innerHTML=tchChips();
   const sc=$('#tSched'); if(sc) sc.innerHTML=tSchedHtml();
   const sj=$('#fSubject'); if(sj) sj.value=fTch.map(i=>S.teachers[i]&&S.teachers[i].subject).filter(Boolean).join('، ');
@@ -2159,7 +2169,7 @@ async function saveStudent(id){
   const gender=$('#fGender').dataset.v; if(!gender){ $('#fGender').classList.add('err'); toast('اختر نوع الطالب (ذكر / أنثى)','err'); return; }
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
-    ...fd,...groupData(),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#tPick')?{teacherIds:[...fTch],teacherId:fTch[0]||'',teacherName:fTch.map(i=>S.teachers[i]?S.teachers[i].name:'').filter(Boolean).join('، '),subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
+    ...fd,...groupData(),...($('#tPick')?{tGroups:{...fSlots}}:{}),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#tPick')?{teacherIds:[...fTch],teacherId:fTch[0]||'',teacherName:fTch.map(i=>S.teachers[i]?S.teachers[i].name:'').filter(Boolean).join('، '),subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,notes:$('#fNotes').value.trim()};
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
     else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
@@ -2211,7 +2221,7 @@ function openStudent(id,tab){
         <div class="pcell full pa grpc">${g?groupCard(g):`<span>${ic('layers')}المجموعة</span><b style="color:var(--muted)">${s.groupName?esc(s.groupName):'بدون مجموعة'}</b>`}</div>
         <div class="pcell pa k-fee"><span>${ic('wallet')}الاشتراك الشهري</span>${feeOf(s)?`<div class="feebig"><b dir="ltr">${Number(feeOf(s)).toLocaleString('en-US')}</b><em>جنيه / شهر</em></div>`:'<b style="color:var(--muted)">لم يُحدَّد</b>'}${p?`<div class="feepl">${esc(p.name)}</div>`:''}</div>
         <div class="pcell pa k-st"><span>${ic('cal')}بداية الاشتراك</span>${s.startMonth?`<div class="stbig"><b dir="ltr">${dateNum(s.startDate||s.startMonth+'-01')}</b></div><div class="feepl st">${ic('clock')}مضى ${nAr(months.length)} ${months.length>2&&months.length<11?'أشهر':'شهر'}</div>`:'<b>—</b>'}</div>
-        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}${stuTids(s).length>1?'المعلمون والمواد':'المعلم والمادة'}${stuTids(s).length>1?`<em class="ptc-n">${nAr(stuTids(s).length)} ${stuTids(s).length===2?'مدرسين':stuTids(s).length<=10?'مدرسين':'مدرس'}</em>`:''}</span>${stuTids(s).length>1?`<div class="ptch">${stuTids(s).map(i=>`<div><i>${esc((S.teachers[i].name||'؟').trim().charAt(0))}</i><b>${esc(S.teachers[i].name)}</b>${S.teachers[i].subject?`<small>${esc(S.teachers[i].subject)}</small>`:''}</div>`).join('')}</div>`:`<b>${esc(s.teacherName||'السنتر')}${s.subject?' • '+esc(s.subject):''}</b>`}</div>`:''}
+        ${(s.teacherName||s.subject)?`<div class="pcell full pa k-tc"><span>${ic('cap')}${stuTids(s).length>1?'المعلمون والمواد':'المعلم والمادة'}${stuTids(s).length>1?`<em class="ptc-n">${nAr(stuTids(s).length)} ${stuTids(s).length===2?'مدرسين':stuTids(s).length<=10?'مدرسين':'مدرس'}</em>`:''}</span>${stuTids(s).length>1?`<div class="ptch">${stuTids(s).map(i=>`<div><i>${esc((S.teachers[i].name||'؟').trim().charAt(0))}</i><b>${esc(S.teachers[i].name)}</b>${S.teachers[i].subject?`<small>${esc(S.teachers[i].subject)}</small>`:''}${slotLine(s,i)}</div>`).join('')}</div>`:`<b>${esc(s.teacherName||'السنتر')}${s.subject?' • '+esc(s.subject):''}</b>${stuTids(s).length===1?slotLine(s,stuTids(s)[0]):''}`}</div>`:''}
         ${s.notes?`<div class="pcell full pa k-nt"><span>${ic('edit')}ملاحظات</span><b>${esc(s.notes)}</b></div>`:''}
       </div></div>
     <div class="pstats"><div class="pst green pa"><i>${ic('check')}</i><b data-n="${pcm}">${pcm}</b><small>حضور هذا الشهر</small></div><div class="pst pa"><i>${ic('users')}</i><b data-n="${pc}">${pc}</b><small>إجمالي الحضور</small></div><div class="pst ${ac?'red':''} pa"><i>${ic('close')}</i><b data-n="${ac}">${ac}</b><small>غياب</small></div>
@@ -3079,6 +3089,7 @@ function tBody(){
   const cs=tStudents(''); const cc=cs.length?`<div class="tcard tcenter"><div class="tc-top"><div class="tc-ph"><span class="tph0">${ic('layers')}</span></div><div class="tc-id"><b>${esc(S.settings.centerName||'السنتر')}</b><span class="tc-sub">${ic('cap')}طلاب السنتر (بدون مدرس)</span></div></div>${tStuBox('','الطلاب المسجّلون باسم السنتر','باسم السنتر')}</div>`:'';
   return stats+`<div class="tgrid">${list.map(t=>tCard(t,m)).join('')}${cc}</div>`;
 }
+const slotLine=(s,tid)=>{ const g=S.groups[stuSlots(s)[tid]]; return g?`<p class="ptc-s"><span>${ic('layers')}${esc(g.name)}</span><span>${ic('cal')}${esc((g.days||[]).map(shortDay).join('، '))}</span><span>${ic('clock')}${esc(groupTime(g))}</span></p>`:`<p class="ptc-s none">لم يُحدد ميعاد</p>`; };
 const stuTids=x=>(Array.isArray(x.teacherIds)?x.teacherIds:(x.teacherId?[x.teacherId]:[])).filter(i=>S.teachers[i]);
 function tSlotBox(t){
   const gs=sortGroups(Object.values(S.groups).filter(g=>g.teacherId===t.id));
