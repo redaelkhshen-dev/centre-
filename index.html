@@ -574,6 +574,22 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .pc-grp{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;background:#f3e3b0;color:#4a3a08;font-size:11px;font-weight:700}
 .pcard h4{font-size:13px;margin-bottom:4px}.pcard b{display:block;font-size:15px;margin:6px 0 2px}.pcard small{font-size:11px;display:block}
 .pcard .qrbox{padding:4px;margin-top:4px}
+#pdfBox{position:fixed;left:-99999px;top:0;width:196mm;direction:rtl;background:#fff}
+#pdfBox .pcpage{width:196mm;height:283mm;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:67mm;gap:5mm 5mm;}
+#pdfBox .pcpage:last-child{page-break-after:auto;break-after:auto}
+#pdfBox .pcard{height:67mm;display:flex;flex-direction:column;border-radius:3.5mm}
+#pdfBox .pc-head{padding:1.6mm 2mm;font-size:10.5px;flex:none}
+#pdfBox .pc-head img{width:6.5mm;height:6.5mm}
+#pdfBox .pc-body{flex:1;padding:1.5mm 2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm;min-height:0}
+#pdfBox .pc-qr{position:relative;box-sizing:border-box;width:30mm;height:30mm;padding:2.4mm;flex:none;background:#fff;border-radius:3mm;border:.35mm solid #d9ac3f;box-shadow:0 0 0 .9mm #fbf3d8;}
+#pdfBox .pc-qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+#pdfBox .qrbox{box-sizing:border-box;width:30mm;height:30mm;padding:2.4mm;margin:0;border-radius:3mm;border:.35mm solid #d9ac3f;display:flex;align-items:center;justify-content:center;flex:none}
+#pdfBox .qrbox img,#pdfBox .qrbox canvas{width:100%!important;height:100%!important;max-width:none;display:block;image-rendering:pixelated}
+#pdfBox .qrbox canvas{display:none!important}
+#pdfBox .pc-body{gap:1.2mm;padding-top:2.2mm}
+#pdfBox .pcard b{font-size:12.5px;margin:1mm 0 0}
+#pdfBox .pcard small{font-size:9.5px}
+#pdfBox .pc-grp{font-size:9px;padding:.6mm 2.6mm;margin-top:.6mm}
 @page cardsPg{size:A4;margin:7mm}
 @media print{#printArea.cards{page:cardsPg;display:block!important;padding:0}
 #printArea.cards .pcpage{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:67mm;gap:5mm 5mm;page-break-after:always;break-after:page}
@@ -1280,6 +1296,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mc .mn em{font-size:17px!important;font-weight:800!important;letter-spacing:.2px}.mc .mn b{font-size:inherit}
 .mc.soon{border-style:dashed;opacity:.9}.mc.soon .badge{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}.mc.soon .mn em{color:var(--blue)}
 .btn.amber{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 45%,transparent);color:var(--amber);font-weight:800}
+.cact{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cact button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,var(--panel2)),var(--panel2));color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.cact button i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1303}.cact button b{display:block;font-size:15px}.cact button small{display:block;font-size:11.5px;color:var(--muted)}.cact button:disabled{opacity:.5}
+@media(max-width:480px){.cact{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2362,11 +2381,42 @@ function countUp(list){
 function downloadQR(){
   const c=$('#qrHolder canvas'); if(!c) return; const a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='qr.png'; a.click();
 }
+function buildCards(list){
+  const _sl=sorted(list), html=_sl.map((s,i)=>(i%12===0?(i?'</div>':'')+'<div class="pcpage">':'')+`<div class="pcard"><div class="pc-head"><img src="${esc(avSrc())}" alt=""><span>${esc(S.settings.centerName)}</span></div><div class="pc-body">${(()=>{const u=qrDataUrl(qrText(s),360);return u?`<div class="pc-qr"><img src="${u}" alt="QR"></div>`:`<div class="qrbox" id="pq${i}"></div>`;})()}<b>${esc(s.name)}</b><small>${esc(s.stage)} — ${esc(s.grade)}</small>${groupOf(s)?`<span class="pc-grp">${esc(groupOf(s).name)} • ${esc((groupOf(s).days||[]).map(shortDay).join('، '))}</span>`:''}<small dir="ltr" style="font-weight:700;margin-top:4px">#${esc(s.code)}</small></div></div>`).join('')+'</div>';
+  return {_sl,html};
+}
+function fillQrFallback(root,_sl){ _sl.forEach((s,i)=>{ const q=root.querySelector('#pq'+i); if(q){ try{ makeQR(q,qrText(s),120); }catch(e){ q.textContent='QR'; } } }); }
 function printCards(list){
   if(!list.length){ toast('لا يوجد طلاب للطباعة','err'); return; }
-  const pa=$('#printArea'); pa.className='cards'; const _sl=sorted(list); pa.innerHTML=_sl.map((s,i)=>(i%12===0?(i?'</div>':'')+'<div class="pcpage">':'')+`<div class="pcard"><div class="pc-head"><img src="${esc(avSrc())}" alt=""><span>${esc(S.settings.centerName)}</span></div><div class="pc-body">${(()=>{const u=qrDataUrl(qrText(s),360);return u?`<div class="pc-qr"><img src="${u}" alt="QR"></div>`:`<div class="qrbox" id="pq${i}"></div>`;})()}<b>${esc(s.name)}</b><small>${esc(s.stage)} — ${esc(s.grade)}</small>${groupOf(s)?`<span class="pc-grp">${esc(groupOf(s).name)} • ${esc((groupOf(s).days||[]).map(shortDay).join('، '))}</span>`:''}<small dir="ltr" style="font-weight:700;margin-top:4px">#${esc(s.code)}</small></div></div>`).join('')+'</div>';
-  _sl.forEach((s,i)=>{ const q=$('#pq'+i); if(q) makeQR(q,qrText(s),120); });
-  setTimeout(()=>window.print(),400);
+  const n=list.length, pages=Math.ceil(n/12);
+  CARDS_LIST=list;
+  openModal(`<h3>🪪 كروت الطلاب</h3><p style="color:var(--muted);margin:6px 0 14px">${nAr(n)} كارت • ${nAr(pages)} صفحة A4 (١٢ كارت في الصفحة)</p>
+    <div class="cact"><button type="button" onclick="doPrintCards()"><i>${ic('idcard')}</i><span><b>طباعة</b><small>من الكمبيوتر أو الطابعة</small></span></button>
+    <button type="button" onclick="cardsPdf()"><i>${ic('download')}</i><span><b>تنزيل PDF</b><small>الأفضل من الموبايل</small></span></button></div>
+    <div class="acts-row" style="margin-top:14px"><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
+}
+let CARDS_LIST=[];
+function doPrintCards(){
+  const {_sl,html}=buildCards(CARDS_LIST), pa=$('#printArea'); pa.className='cards'; pa.innerHTML=html; fillQrFallback(pa,_sl);
+  closeModal();
+  setTimeout(()=>{ try{ window.print(); }catch(e){ toast('تعذرت الطباعة — استخدم «تنزيل PDF»','err'); } },350);
+}
+async function cardsPdf(){
+  if(typeof html2canvas==='undefined'||!window.jspdf){ toast('مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة','err'); return; }
+  const btns=document.querySelectorAll('.cact button'); btns.forEach(b=>b.disabled=true); toast('جارٍ تجهيز ملف PDF…','ok');
+  const {_sl,html}=buildCards(CARDS_LIST); const box=document.createElement('div'); box.id='pdfBox'; box.innerHTML=html; document.body.appendChild(box); fillQrFallback(box,_sl);
+  try{
+    await new Promise(r=>setTimeout(r,300));
+    const {jsPDF}=window.jspdf, pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    const pgs=[...box.querySelectorAll('.pcpage')];
+    for(let i=0;i<pgs.length;i++){
+      const c=await html2canvas(pgs[i],{scale:2,backgroundColor:'#fff',useCORS:true});
+      if(i) pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',7,7,196,283);
+    }
+    siSave(pdf.output('blob'),'كروت الطلاب.pdf'); toast('تم تنزيل ملف الكروت','ok'); closeModal();
+  }catch(e){ console.error(e); toast('تعذر تجهيز PDF','err'); btns.forEach(b=>b.disabled=false); }
+  finally{ box.remove(); }
 }
 function remind(id){
   const s=S.students.find(x=>x.id===id); const d=duesOf(s);
