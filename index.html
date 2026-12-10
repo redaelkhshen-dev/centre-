@@ -2106,7 +2106,7 @@ const V={
   },
   students:{
     head:()=>banner('👥','إدارة الطلاب','تسجيل الطلاب وتصنيفهم حسب المرحلة والصف، ومتابعة الاشتراكات والمستحقات',
-      `<button class="btn dark" onclick="exportCSV()">📄 نسخة Excel</button><button class="btn dark" onclick="printCards(filtered(S.students))">🖨️ طباعة كروت QR</button><button class="btn white" onclick="studentForm()">＋ إضافة طالب</button>`)+studentsBar(),
+      `<button class="btn dark" onclick="exportCSV()">📄 نسخة Excel</button><button class="btn dark" onclick="printCards(filtered(S.students))">🖨️ طباعة كروت QR</button><button class="btn dark" onclick="namesRepOpen()">${ic('users')}طباعة الأسماء</button><button class="btn white" onclick="studentForm()">＋ إضافة طالب</button>`)+studentsBar(),
     body:()=>{
       const all=S.students, list=sortList(filtered(S.students));
       const cnt={}; Object.values(S.att).forEach(a=>{ if(a.status==='present'&&a.date.startsWith(ym(new Date()))) cnt[a.studentId]=(cnt[a.studentId]||0)+1; });
@@ -3543,6 +3543,49 @@ function payRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.inne
 async function payRepPdf(){
   toast('جارٍ تجهيز ملف PDF…');
   try{ siSave(await siMakePdf(payRepHtml()),(PREP.type==='paid'?'كشف الذين دفعوا ':'كشف الذين لم يدفعوا ')+(PREP.stage||'كل المراحل')+' '+S.payMonth+'.pdf'); toast('تم تنزيل الملف','ok'); }
+  catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
+}
+
+/* ---------- كشف أسماء الطلاب (شباب / بنات) ---------- */
+const NREP={gender:'male',stage:'',grade:''};
+function namesRepList(){
+  const all=S.students.filter(s=>s.status==='active'&&(!NREP.stage||s.stage===NREP.stage)&&(!NREP.grade||s.grade===NREP.grade));
+  return {all,list:sorted(all.filter(s=>s.gender===NREP.gender)),nog:all.filter(s=>s.gender!=='male'&&s.gender!=='female').length};
+}
+function namesRepHtml(){
+  const {list,all}=namesRepList(), boys=NREP.gender==='male', col=boys?'#1d4ed8':'#be185d';
+  const tags=[NREP.stage||'كل المراحل']; if(NREP.grade) tags.push(NREP.grade);
+  let n=0;
+  const body=groupList(list).map(g=>`<tr class="blk grp"><td colspan="5"><span>${esc(g.stage)} — ${esc(g.grade)}</span><em>${nAr(g.items.length)} طالب</em></td></tr>`+g.items.map(x=>{ n++; const ph=v=>`<td dir="ltr" style="text-align:right">${esc(nAr(v||'—'))}</td>`; return `<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td>${ph(x.parentPhone)}${ph(x.phone)}</tr>`; }).join('')).join('');
+  return `<div class="srp" id="srp">
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>كشف أسماء الطلاب</small></div><div class="srp-date">${dateNum(stamp())}</div></div>
+    <div class="srp-who blk prp-who" style="--c:${col}"><div class="srp-nm"><h2>${boys?'الطلاب الذكور (الشباب)':'الطالبات (البنات)'}</h2><div class="srp-tags"><span class="g">${boys?'ذكور':'إناث'}</span>${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+      <div class="prp-big"><b>${nAr(list.length)}</b><small>من ${nAr(all.length)} طالب</small></div></div>
+    ${body?`<table class="srp-t prp-t"><thead><tr><th>#</th><th>اسم الطالب</th><th>الكود</th><th>هاتف ولي الأمر</th><th>واتساب الطالب</th></tr></thead><tbody>${body}</tbody></table>`:`<div class="srp-empty blk">لا يوجد ${boys?'طلاب ذكور':'طالبات'} في هذا النطاق</div>`}
+    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateNum(stamp())}</div></div>`;
+}
+function namesRepOpen(){
+  openModal(`<h3>${ic('users')} طباعة أسماء الطلاب</h3>
+    <div class="fg"><div class="full"><label>النوع</label><div class="gsel" id="nrGender"><button type="button" data-v="male" onclick="NREP.gender='male';namesRepSet()"><span class="av">${AV_BOY}</span>شباب</button><button type="button" data-v="female" onclick="NREP.gender='female';namesRepSet()"><span class="av">${AV_GIRL}</span>بنات</button></div></div>
+    <div><label>المرحلة</label><select id="nrStage" onchange="NREP.grade='';namesRepSet()"><option value="">كل المراحل</option>${Object.keys(STAGES).map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div><label>الصف</label><select id="nrGrade" onchange="NREP.grade=this.value;namesRepSet(true)"></select></div></div>
+    <div class="siacts" style="position:static;margin:12px 0"><button class="btn gold" onclick="namesRepPrint()">🖨️ طباعة</button><button class="btn" onclick="namesRepPdf()">${ic('download')} تنزيل PDF</button><button class="btn" onclick="closeModal()">إغلاق</button></div>
+    <div id="nrNote" style="font-size:12.5px;color:var(--muted);margin-bottom:8px"></div>
+    <div class="sipaper" id="nrv"></div>`,true);
+  $('#nrStage').value=NREP.stage; namesRepSet();
+}
+function namesRepSet(keepGrade){
+  NREP.stage=$('#nrStage').value;
+  if(!gradesOf(NREP.stage).includes(NREP.grade)) NREP.grade='';
+  const g=$('#nrGrade'); g.innerHTML='<option value="">'+(NREP.stage?'كل الصفوف':'كل الصفوف (اختر مرحلة أولًا)')+'</option>'+gradesOf(NREP.stage).map(x=>`<option ${NREP.grade===x?'selected':''}>${x}</option>`).join('');
+  document.querySelectorAll('#nrGender button').forEach(b=>b.classList.toggle('on',b.dataset.v===NREP.gender));
+  const nog=namesRepList().nog; $('#nrNote').textContent=nog?`ملاحظة: ${nAr(nog)} طالب لم يُحدَّد نوعهم (ذكر/أنثى) ولن يظهروا في الكشف — حدّد نوعهم من تعديل الطالب.`:'';
+  $('#nrv').innerHTML=namesRepHtml();
+}
+function namesRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=namesRepHtml(); setTimeout(()=>window.print(),300); }
+async function namesRepPdf(){
+  toast('جارٍ تجهيز ملف PDF…');
+  try{ siSave(await siMakePdf(namesRepHtml()),'أسماء '+(NREP.gender==='male'?'الشباب ':'البنات ')+(NREP.grade||NREP.stage||'كل المراحل')+'.pdf'); toast('تم تنزيل الملف','ok'); }
   catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
 }
 
