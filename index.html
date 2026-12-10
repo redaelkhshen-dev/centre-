@@ -472,6 +472,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .prp-big{text-align:center;padding-inline-start:18px;border-inline-start:1px dashed #d8c77f}.prp-big b{display:block;font-size:34px;line-height:1.1;color:var(--c)}.prp-big small{color:#6b6454;font-size:12px}
 .prp-t td.num{color:#8a8576;width:34px}.prp-t td.nm{font-weight:700}
 .new-b{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;font-size:.72em;font-weight:800;line-height:1.5;color:#fff;background:linear-gradient(135deg,#16a34a,#0f766e);vertical-align:middle;white-space:nowrap}
+.fm-box{border:1px solid var(--line,#e2d9b8);border-radius:14px;padding:10px;background:rgba(201,162,39,.07)}
+.fm-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.fm-h b{display:flex;align-items:center;gap:6px;color:var(--gold-d,#8a6508);font-size:14px}.fm-h small{color:var(--muted);font-size:12px}
+#fMonths label.fm-r{display:flex!important;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(128,128,128,.10);border:1px solid rgba(128,128,128,.28);margin:0 0 6px;cursor:pointer;color:inherit;font-size:14px}
+.fm-r input{width:20px!important;height:20px!important;min-width:20px;padding:0!important;margin:0!important;accent-color:#16a34a;flex:none}.fm-m{flex:1;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.fm-m em{font-style:normal;font-weight:800;color:#b45309;font-size:.85em}.fm-a{font-weight:800;font-size:13px}
+.fm-r.done{opacity:.65}#fMonths label.fm-r:has(input:checked){border-color:#16a34a;background:rgba(22,163,74,.16)}.fm-f{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2263,20 +2268,32 @@ function studentForm(id){
     <div><label>المرحلة *</label><select id="fStage" onchange="fillGrades()"><option value="">اختر</option>${Object.keys(STAGES).map(x=>`<option ${s.stage===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div><label>الصف *</label><select id="fGrade" onchange="fillPlans();fillGroups()"></select></div>
     <div class="full"><label>المجموعة (الأيام والميعاد)</label><select id="fGroup" onchange="syncSlot()"></select></div>
-    <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan"></select></div>
+    <div class="full"><label>سعر الاشتراك الشهري * (من قسم أسعار الشهور)</label><select id="fPlan" onchange="fillMonths()"></select></div>
     ${tchBox?`<div class="full fsec"><i>${ic('cap')}</i><b>المدرسون والمواعيد</b><small>اختر المدرس ثم ميعاد كل مادة</small></div>`:''}
     ${tchBox}
     ${tchBox?`<div class="full"><label>المواد</label><input id="fSubject" value="${esc(subj)}" placeholder="تُملأ تلقائيًا من المدرسين المختارين"></div>`:''}
     <div class="full fsec"><i>${ic('cal')}</i><b>بداية الاشتراك والحالة</b></div>
-    <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
+    <div><label>بداية الاشتراك (اليوم والشهر)</label><input id="fStart" type="date" onchange="fillMonths()" value="${esc(s.startDate||(s.startMonth?s.startMonth+'-01':ymd(new Date())))}"></div>
     <div><label>الحالة</label><select id="fStatus"><option value="active" ${s.status==='active'?'selected':''}>نشط</option><option value="stopped" ${s.status==='stopped'?'selected':''}>موقوف</option></select></div>
+    <div class="full" id="fMonths"></div>
     <div class="full fsec"><i>${ic('edit')}</i><b>حالة الطالب والملاحظات</b></div>
     <div class="full"><label>حالة الطالب</label><div class="fin" id="fFin" data-v="${esc(s.finState||'')}">
       <button type="button" data-v="able" class="${s.finState==='able'?'on':''}" onclick="setFin('able')"><i>${ic('check')}</i><span><b>مقتدر</b><small>يسدد الاشتراك بانتظام</small></span></button>
       <button type="button" data-v="special" class="${s.finState==='special'?'on sp':''}" onclick="setFin('special')"><i>${ic('alert')}</i><span><b>ظروف خاصة</b><small>يحتاج مراعاة في السداد</small></span></button></div></div>
     <div class="full"><label>ملاحظات</label><textarea id="fNotes" rows="2" placeholder="أي ملاحظات عن الطالب…">${esc(s.notes)}</textarea></div></div>
     <div class="mfoot"><button class="btn gold" onclick="saveStudent('${id||''}')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
-  fillGrades(s.grade);
+  fillGrades(s.grade); fMonthsFor=id||''; fillMonths();
+}
+let fMonthsFor='';
+function fillMonths(){
+  const el=$('#fMonths'); if(!el) return;
+  const keep=new Set([...el.querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value));
+  const first=!el.dataset.init; el.dataset.init='1';
+  const sd=$('#fStart').value||ymd(new Date()), ms=monthsFrom(sd.slice(0,7));
+  if(!ms.length){ el.innerHTML=''; return; }
+  const fd=feeData(), fee=fd?fd.fee:0, sid=fMonthsFor;
+  const row=m=>{ const done=sid&&S.pays[sid+'_'+m]; return `<label class="fm-r ${done?'done':''}"><input type="checkbox" value="${m}" ${done?'checked disabled':(keep.has(m)?'checked':'')}><span class="fm-m"><b>${monthLabel(m)}</b><em>(شهر ${mNum(m)})</em></span><span class="fm-a">${done?'مدفوع سابقًا':money(fee)}</span></label>`; };
+  el.innerHTML=`<div class="fm-box"><div class="fm-h"><b>${ic('wallet')}الشهور المفروض سدادها منذ بداية الاشتراك</b><small>علّم الشهور التي دفعها الطالب فعلًا — غير المعلَّمة تبقى مستحقات عليه</small></div>${ms.map(row).join('')}<div class="fm-f"><button type="button" class="btn sm" onclick="document.querySelectorAll('#fMonths input:not(:disabled)').forEach(x=>x.checked=true)">تحديد الكل كمدفوع</button><button type="button" class="btn sm" onclick="document.querySelectorAll('#fMonths input:not(:disabled)').forEach(x=>x.checked=false)">إلغاء التحديد</button></div></div>`;
 }
 let curPlan='';
 function fillGrades(sel){
@@ -2307,6 +2324,7 @@ function fillPlans(){
     +(curFee?`<option value="__keep">السعر الحالي (${money(curFee)}) — بدون خطة</option>`:'');
   el.value=[...el.options].some(o=>o.value===keep)?keep:'';
   if(!el.value&&ok.length===1) el.value=ok[0].id;
+  if(typeof fillMonths==='function') fillMonths();
 }
 function feeData(){
   const v=$('#fPlan').value;
@@ -2360,9 +2378,12 @@ async function saveStudent(id){
   const fd=feeData(); if(!fd){ toast('اختر سعر الاشتراك من أسعار الشهور','err'); return; }
   const data={name,gender,phone:$('#fPhone').value.trim(),parentPhone:$('#fPar').value.trim(),stage,grade,
     ...fd,...groupData(),...($('#tPick')?{tGroups:{...fSlots}}:{}),startDate:$('#fStart').value||ymd(new Date()),startMonth:($('#fStart').value||ymd(new Date())).slice(0,7),...($('#tPick')?{teacherIds:[...fTch],teacherId:fTch[0]||'',teacherName:fTch.map(i=>S.teachers[i]?S.teachers[i].name:'').filter(Boolean).join('، '),subject:$('#fSubject').value.trim()}:{}),status:$('#fStatus').value,finState:$('#fFin').dataset.v||'',notes:$('#fNotes').value.trim()};
+  let newId=''; const paidNow=[...document.querySelectorAll('#fMonths input:checked:not(:disabled)')].map(x=>x.value);
   try{
     if(id){ await db.collection('students').doc(id).set(data,{merge:true}); toast('تم حفظ التعديل','ok'); }
-    else { data.code=nextCode(); data.createdAt=Date.now(); await db.collection('students').add(data); toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
+    else { data.code=nextCode(); data.createdAt=Date.now(); const ref=db.collection('students').doc(); await ref.set(data); newId=ref.id; toast('تمت إضافة الطالب — كوده '+data.code,'ok'); }
+    const sidv=id||newId, t=ymd(new Date());
+    if(sidv&&paidNow.length){ const b=db.batch(); paidNow.forEach(m=>b.set(db.collection('payments').doc(sidv+'_'+m),{studentId:sidv,studentName:name,stage,grade,month:m,amount:Number(data.fee)||0,date:t,day:dayOf(t),time:nowTime(),createdAt:Date.now()})); await b.commit(); toast('تم تسجيل دفع '+paidNow.length+' شهر','ok'); }
     closeModal();
   }catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
 }
