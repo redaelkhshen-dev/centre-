@@ -234,6 +234,8 @@ tr:hover td{background:rgba(217,172,63,.04)}
 .manual{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
 .manual input{width:100%}
 .msug{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.msug-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.owc{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap;background:rgba(220,38,38,.13);color:#dc2626;border:1px solid rgba(220,38,38,.35)}.owc svg{width:12px;height:12px}
 .msug:hover{border-color:var(--gold)}.msug small{color:var(--muted)}
 .slhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;margin-bottom:10px}
 .slhead small{color:var(--muted);font-weight:600}
@@ -2643,7 +2645,7 @@ function renderResult(){
   const el=$('#scanres'); if(!el) return; const r=S.scan.res;
   if(!r){ el.className='scanres idle'; el.innerHTML=`<span class="big">${ic('scan')}</span><b>وجّه الكاميرا نحو كود الطالب</b><div style="font-size:13px;margin-top:4px">سيظهر هنا اسم الطالب ومرحلته ونتيجة التسجيل</div>`; return; }
   const s=r.sid&&S.students.find(x=>x.id===r.sid); el.className='scanres '+r.type;
-  el.innerHTML=(s?`<div class="rtop"><div class="av ${stCls(s)}">${avIn(s)}</div><div style="min-width:0"><div class="rname">${esc(s.name)}</div><div><span class="tag ${stCls(s)}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span> <span class="tag" dir="ltr">#${esc(s.code)}</span></div></div></div>`:'')
+  el.innerHTML=(s?`<div class="rtop"><div class="av ${stCls(s)}">${avIn(s)}</div><div style="min-width:0"><div class="rname">${esc(s.name)}</div><div><span class="tag ${stCls(s)}">${esc(s.stage)}</span> <span class="tag">${esc(s.grade)}</span> <span class="tag" dir="ltr">#${esc(s.code)}</span> ${owChip(s)}</div></div></div>`:'')
     +`<div class="rmsg">${r.msg}</div>${r.extra?`<div style="color:var(--muted);font-size:13px;margin-top:4px">${r.extra}</div>`:''}`
     +(r.rows.length?`<div class="rrows">${r.rows.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`:'')
     +(r.undo&&S.scan.last?'<div style="margin-top:12px"><button class="btn sm red" onclick="undoLast()">↩️ تراجع عن هذا التسجيل</button></div>':'');
@@ -2694,11 +2696,12 @@ async function handleStudent(s){
   }catch(e){ showResult('err',s,'❌ تعذر الحفظ',esc(e.code||e.message||'')); }
   finally{ S.scan.busy=false; renderScanList(); }
 }
+const owChip=s=>{ if(s.status!=='active') return ''; const d=duesOf(s); return d.months.length?`<span class="owc bad">${ic('alert')}${mTag(d.months)}${d.total?' • '+money(d.total):''}</span>`:''; };
 function manualSearch(v){
   const q=normCode(v).toLowerCase(), el=$('#msug'); if(!el) return;
   if(!q){ el.innerHTML=''; return; }
   const res=sorted(S.students).filter(s=>(s.name||'').toLowerCase().includes(q)||String(s.code).startsWith(q)||(s.phone||'').includes(q)).slice(0,6);
-  el.innerHTML=res.length?res.map(s=>`<button class="msug" onclick="manualPick('${s.id}')"><span><b>${esc(s.name)}</b><br><small>${esc(s.stage)} — ${esc(s.grade)}</small></span><small dir="ltr">#${esc(s.code)}</small></button>`).join(''):'<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">لا توجد نتائج</div>';
+  el.innerHTML=res.length?res.map(s=>`<button class="msug" onclick="manualPick('${s.id}')"><span><b>${esc(s.name)}</b><br><small>${esc(s.stage)} — ${esc(s.grade)}</small></span><span class="msug-r"><small dir="ltr">#${esc(s.code)}</small>${owChip(s)}</span></button>`).join(''):'<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">لا توجد نتائج</div>';
 }
 function manualPick(id){ const s=S.students.find(x=>x.id===id); if(!s) return; $('#manual').value=''; $('#msug').innerHTML=''; handleStudent(s); }
 function manualEnter(){ const s=findByCode(normCode($('#manual').value)); if(s) return manualPick(s.id); const b=$('#msug button'); if(b) b.click(); }
