@@ -1863,13 +1863,13 @@ const fmtTime=t=>{ if(!t) return ''; const [h,m]=t.split(':').map(Number); retur
 const groupTime=g=>g.start?fmtTime(g.start)+(g.end?' – '+fmtTime(g.end):''):'';
 const groupOf=s=>(s.groupId&&S.groups[s.groupId])||null;
 const gTeacher=g=>g&&g.teacherId&&S.teachers[g.teacherId]||null;
-const groupText=g=>`${g.name}${gTeacher(g)?' — '+gTeacher(g).name:''} • ${(g.days||[]).join('، ')} • ${groupTime(g)}`;
+const groupText=g=>`${g.name}${gTeacher(g)?' — '+gTeacher(g).name:''} • ${(g.days||[]).map(shortDay).join('، ')} • ${groupTime(g)}`;
 const inGroup=(x,id)=>x.groupId===id||Object.values(x.tGroups||{}).includes(id);
 const groupCount=id=>S.students.filter(x=>inGroup(x,id)).length;
 const stuSlots=x=>{ const m={...(x.tGroups||{})}; if(!Object.keys(m).length&&x.groupId&&S.groups[x.groupId]){ const t=S.groups[x.groupId].teacherId; if(t&&stuTids(x).includes(t)) m[t]=x.groupId; } return m; };
-const shortDay=d=>d.replace(/^ال/,'');
+const shortDay=d=>d==='الاثنين'?'الأثنين':d;   /* الأسماء كاملة: السبت - الأحد - الأثنين - الثلاثاء - الأربعاء - الخميس - الجمعة */
 const gLine=s=>{ const g=groupOf(s); const n=g?g.name:s.groupName; return n?`<br><small style="color:var(--gold)">🗂️ ${esc(n)}</small>`:''; };
-const grow=s=>{ const g=groupOf(s); return g?[['المجموعة',esc(g.name)+' • '+esc((g.days||[]).join('، '))+' • '+esc(groupTime(g))]]:[]; };
+const grow=s=>{ const g=groupOf(s); return g?[['المجموعة',esc(g.name)+' • '+esc((g.days||[]).map(shortDay).join('، '))+' • '+esc(groupTime(g))]]:[]; };
 function sortGroups(a){ return [...a].sort((x,y)=>stageIdx(x.stage)-stageIdx(y.stage)||gradesOf(x.stage).indexOf(x.grade)-gradesOf(y.stage).indexOf(y.grade)||WEEK.indexOf((x.days||[])[0])-WEEK.indexOf((y.days||[])[0])||(x.start||'').localeCompare(y.start||'')||(x.name||'').localeCompare(y.name||'','ar')); }
 function groupSelect(fn){
   const gs=sortGroups(Object.values(S.groups).filter(g=>(!S.f.stage||g.stage===S.f.stage)&&(!S.f.grade||g.grade===S.f.grade)));
@@ -2795,7 +2795,7 @@ function dataSheets(){
   const sm=stuByIdMap(), st=sorted(S.students);
   const rows={};
   rows.students=[['الكود','الاسم','واتساب الطالب','هاتف ولي الأمر','المرحلة','الصف','المجموعة','أيام وميعاد المجموعة','الحالة','السعر الشهري','بداية الاشتراك','شهور غير مدفوعة','المبلغ المستحق','ملاحظات']]
-    .concat(st.map(s=>{ const d=duesOf(s), g=groupOf(s); return [s.code,s.name,s.phone||'',s.parentPhone||'',s.stage,s.grade,g?g.name:(s.groupName||''),g?(g.days||[]).join('، ')+' • '+groupTime(g):'',s.status==='active'?'نشط':'موقوف',feeOf(s),s.startMonth||'',d.months.map(monthLabel).join(' / '),d.total,s.notes||'']; }));
+    .concat(st.map(s=>{ const d=duesOf(s), g=groupOf(s); return [s.code,s.name,s.phone||'',s.parentPhone||'',s.stage,s.grade,g?g.name:(s.groupName||''),g?(g.days||[]).map(shortDay).join('، ')+' • '+groupTime(g):'',s.status==='active'?'نشط':'موقوف',feeOf(s),s.startMonth||'',d.months.map(monthLabel).join(' / '),d.total,s.notes||'']; }));
   rows.attendance=[['التاريخ','اليوم','الوقت','الكود','الطالب','المرحلة','الصف','الحالة']]
     .concat(Object.values(S.att).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).map(a=>[a.date,a.day,a.time||'',(sm[a.studentId]||{}).code||'',a.studentName||(sm[a.studentId]||{}).name||'',a.stage||'',a.grade||'',a.status==='present'?'حاضر':'غائب']));
   rows.payments=[['تاريخ الدفع','اليوم','الوقت','الكود','الطالب','المرحلة','الصف','الشهر','المبلغ']]
@@ -2803,7 +2803,7 @@ function dataSheets(){
   rows.dues=[['الكود','الطالب','المرحلة','الصف','هاتف ولي الأمر','واتساب الطالب','عدد الشهور','الشهور غير المدفوعة','المبلغ المستحق']]
     .concat(st.filter(s=>duesOf(s).months.length).map(s=>{ const d=duesOf(s); return [s.code,s.name,s.stage,s.grade,s.parentPhone||'',s.phone||'',d.months.length,d.months.map(monthLabel).join(' / '),d.total]; }));
   rows.groups=[['اسم المجموعة','المرحلة','الصف','الأيام','من','إلى','المكان','الحد الأقصى','عدد الطلاب']]
-    .concat(sortGroups(Object.values(S.groups)).map(g=>[g.name,g.stage,g.grade,(g.days||[]).join('، '),fmtTime(g.start),fmtTime(g.end),g.place||'',g.capacity||'',groupCount(g.id)]));
+    .concat(sortGroups(Object.values(S.groups)).map(g=>[g.name,g.stage,g.grade,(g.days||[]).map(shortDay).join('، '),fmtTime(g.start),fmtTime(g.end),g.place||'',g.capacity||'',groupCount(g.id)]));
   rows.plans=[['اسم السعر','السعر الشهري','المرحلة','الصف','عدد الطلاب']]
     .concat(Object.values(S.plans).map(p=>[p.name,p.amount,p.stage||'الكل',p.grade||'الكل',S.students.filter(s=>s.planId===p.id).length]));
   return rows;
