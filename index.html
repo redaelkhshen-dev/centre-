@@ -388,6 +388,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mc .mt{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .mc small{color:var(--muted);font-size:12px}
 .alist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:4px 14px}
+.arw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}.arw:last-child{border-bottom:0}
+.arw-s{display:flex;align-items:center;gap:11px}.arw-s>i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}.arw-s>i svg{width:18px;height:18px}
+.arw.ok .arw-s>i{background:linear-gradient(135deg,#22c55e,#15803d)}.arw.bad .arw-s>i{background:linear-gradient(135deg,#f87171,#b91c1c)}
+.arw-s b{display:block;font-size:15px}.arw.ok b{color:#16a34a}.arw.bad b{color:#dc2626}.arw-s small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.arw-d{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.arw-dt,.arw-tm{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:14.5px;font-weight:800;background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold)}
+.arw-tm{background:rgba(128,128,128,.14);color:inherit}.arw-dt svg,.arw-tm svg{width:15px;height:15px}
+@media(max-width:420px){.arw{flex-wrap:wrap}.arw-d{width:100%;justify-content:flex-start}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:8px;background:var(--muted)}
 .dot.g{background:var(--green)}.dot.r{background:var(--red)}
 @media(max-width:700px){.pgrid,.pdet{grid-template-columns:1fr}.pacts{margin-inline-start:0}.ph-top .pacts{flex-wrap:nowrap;gap:4px}.ph-top .pacts .ib{width:34px;height:34px}.ph-top{gap:10px}.av-ring{width:68px;height:68px}.av-ring .av{width:62px;height:62px}.ptags .tag,.ptags .badge{font-size:12px;padding:4px 9px}}
@@ -2421,7 +2429,7 @@ function ptabHtml(id){
   const s=S.students.find(x=>x.id===id); if(!s) return '';
   if(S.ui.ptab==='att'){
     const att=Object.values(S.att).filter(a=>a.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
-    return `<div class="alist">${att.slice(0,80).map(a=>`<div class="line"><span><i class="dot ${a.status==='present'?'g':'r'}"></i>${a.status==='present'?'حاضر':'غائب'} — ${esc(a.day)}</span><small style="color:var(--muted)">${esc(a.date)} ${esc(a.time||'')}</small></div>`).join('')||'<div class="empty" style="padding:30px">لا يوجد سجل حضور بعد</div>'}</div>`;
+    return `<div class="alist">${att.slice(0,80).map(a=>{const ok=a.status==='present';return `<div class="arw ${ok?'ok':'bad'}"><div class="arw-s"><i>${ic(ok?'check':'close')}</i><span><b>${ok?'حاضر':'غائب'}</b><small>${esc(a.day||dayOf(a.date))}</small></span></div><div class="arw-d"><span class="arw-dt" dir="ltr">${ic('cal')}${dateNum(a.date)}</span>${a.time?`<span class="arw-tm" dir="ltr">${ic('clock')}${esc(a.time)}</span>`:''}</div></div>`;}).join('')||'<div class="empty" style="padding:30px">لا يوجد سجل حضور بعد</div>'}</div>`;
   }
   const nowM=ym(new Date()), mset=new Set(monthsFrom(s.startMonth));
   { let [y,mm]=(s.startMonth||nowM).split('-').map(Number), g=0; while((y<+nowM.slice(0,4)||(y===+nowM.slice(0,4)&&mm<=+nowM.slice(5)))&&g++<120){ mset.add(`${y}-${String(mm).padStart(2,'0')}`); mm++; if(mm>12){mm=1;y++;} } }
