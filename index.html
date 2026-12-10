@@ -1637,7 +1637,7 @@ function sorted(list){
 function filtered(list,useStatus=true){
   const {q,stage,grade,status}=S.f; const qq=q.trim().toLowerCase();
   return sorted(list.filter(s=>
-    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!S.f.group||(S.f.group==='none'?!s.groupId:inGroup(s,S.f.group))) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:status==='noprice'?(s.status==='active'&&!feeOf(s)):status==='nogroup'?(s.status==='active'&&!groupOf(s)):s.status===status)) &&
+    (!stage||s.stage===stage) && (!grade||s.grade===grade) && (!S.f.group||(S.f.group==='none'?!s.groupId:inGroup(s,S.f.group))) && (!useStatus||!status||(status==='owing'?duesOf(s).months.length>0:status==='noprice'?(s.status==='active'&&!feeOf(s)):status==='nogroup'?(s.status==='active'&&!groupOf(s)):status==='new'?!!newBadge(s):s.status===status)) &&
     (!qq || (s.name||'').toLowerCase().includes(qq) || (s.phone||'').includes(qq) || (s.code||'').includes(qq))));
 }
 function duesOf(s){
@@ -1782,7 +1782,8 @@ function studentsBar(){
       ${chip(S.f.status==='stopped',"setF('status','stopped')",'موقوف',scoped.filter(s=>s.status==='stopped').length)}
       ${chip(S.f.status==='owing',"setF('status','owing')",'عليه مستحقات',scoped.filter(s=>duesOf(s).months.length).length)}
       ${chip(S.f.status==='noprice',"setF('status','noprice')",'بدون سعر',scoped.filter(s=>s.status==='active'&&!feeOf(s)).length)}
-      ${chip(S.f.status==='nogroup',"setF('status','nogroup')",'بدون مجموعة',scoped.filter(s=>s.status==='active'&&!groupOf(s)).length)}</div></div>
+      ${chip(S.f.status==='nogroup',"setF('status','nogroup')",'بدون مجموعة',scoped.filter(s=>s.status==='active'&&!groupOf(s)).length)}
+      ${chip(S.f.status==='new',"setF('status','new')",'طالب جديد',scoped.filter(s=>newBadge(s)).length)}</div></div>
     <div class="frow col"><span class="fl">${ic('layers')}المرحلة</span><div class="chips">
       ${chip(!S.f.stage,"setF('stage','')",'كل المراحل',all.length)}
       ${st.map(x=>chip(S.f.stage===x,`setF('stage','${x}')`,x,all.filter(s=>s.stage===x).length)).join('')}</div></div>
