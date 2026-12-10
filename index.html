@@ -3559,7 +3559,7 @@ function namesRepHtml(){
   const body=groupList(list).map(g=>`<tr class="blk grp"><td colspan="5"><span>${esc(g.stage)} — ${esc(g.grade)}</span><em>${nAr(g.items.length)} طالب</em></td></tr>`+g.items.map(x=>{ n++; const ph=v=>`<td dir="ltr" style="text-align:right">${esc(nAr(v||'—'))}</td>`; return `<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td>${ph(x.parentPhone)}${ph(x.phone)}</tr>`; }).join('')).join('');
   return `<div class="srp" id="srp">
     <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>كشف أسماء الطلاب</small></div><div class="srp-date">${dateNum(stamp())}</div></div>
-    <div class="srp-who blk prp-who" style="--c:${col}"><div class="srp-nm"><h2>${boys?'الطلاب الذكور (الشباب)':'الطالبات (البنات)'}</h2><div class="srp-tags"><span class="g">${boys?'ذكور':'إناث'}</span>${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+    <div class="srp-who blk prp-who" style="--c:${col}"><div class="srp-nm"><h2>أسماء الطلاب</h2><div class="srp-tags"><span class="g">${boys?'ذكور':'إناث'}</span>${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
       <div class="prp-big"><b>${nAr(list.length)}</b><small>من ${nAr(all.length)} طالب</small></div></div>
     ${body?`<table class="srp-t prp-t"><thead><tr><th>#</th><th>اسم الطالب</th><th>الكود</th><th>هاتف ولي الأمر</th><th>واتساب الطالب</th></tr></thead><tbody>${body}</tbody></table>`:`<div class="srp-empty blk">لا يوجد ${boys?'طلاب ذكور':'طالبات'} في هذا النطاق</div>`}
     <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateNum(stamp())}</div></div>`;
