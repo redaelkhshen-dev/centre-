@@ -1447,7 +1447,7 @@ function qrDataUrl(text,size=120){
     makeQR(h,text,size); const c=h.querySelector('canvas'), u=c?c.toDataURL('image/png'):((h.querySelector('img')||{}).src||''); h.remove(); if(u) _qrCache[k]=u; return u; }catch(e){ return ''; }
 }
 function makeQR(el,text,size=170){ el.innerHTML=''; new QRCode(el,{text,width:size,height:size,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M}); }
-const qrText = s => `${s.code}|${s.name}|${s.grade||''}`;
+const qrText = s => String(s.code);   /* الكود فقط: أقصر وأسرع في المسح، ولا يتجاوز سعة الـQR مع الأسماء الطويلة (الماسح يقرأ الكود فقط وكروت الصيغة القديمة تعمل) */
 
 /* ---------- الحالة ---------- */
 const S = { students:[], att:{}, pays:{}, plans:{}, groups:{}, ui:{gview:'cards',group:true,layout:(window.innerWidth<700?'grid':'table'),sort:'grade'}, settings:{centerName:'إدارة سنتر مسيو رضا الخشن'},
