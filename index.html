@@ -471,6 +471,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .prp-who{border-inline-start:6px solid var(--c)}
 .prp-big{text-align:center;padding-inline-start:18px;border-inline-start:1px dashed #d8c77f}.prp-big b{display:block;font-size:34px;line-height:1.1;color:var(--c)}.prp-big small{color:#6b6454;font-size:12px}
 .prp-t td.num{color:#8a8576;width:34px}.prp-t td.nm{font-weight:700}
+.new-b{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;font-size:.72em;font-weight:800;line-height:1.5;color:#fff;background:linear-gradient(135deg,#16a34a,#0f766e);vertical-align:middle;white-space:nowrap}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2390,7 +2391,8 @@ function ptabHtml(id){
       :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
-const nmLink=(s,tab)=>`<span class="nm-link" role="button" tabindex="0" title="عرض بيانات الطالب" onclick="openStudent('${s.id}'${tab?`,'${tab}'`:''})" onkeydown="if(event.key==='Enter')this.click()">${esc(s.name)}</span>`;
+const newBadge=s=>(s.startMonth&&s.startMonth===ym(new Date()))?'<span class="new-b">جديد</span>':'';
+const nmLink=(s,tab)=>`<span class="nm-link" role="button" tabindex="0" title="عرض بيانات الطالب" onclick="openStudent('${s.id}'${tab?`,'${tab}'`:''})" onkeydown="if(event.key==='Enter')this.click()">${esc(s.name)}</span>${newBadge(s)}`;
 function openStudent(id,tab){
   const s=S.students.find(x=>x.id===id); if(!s) return;
   if(tab) S.ui.ptab=tab;
