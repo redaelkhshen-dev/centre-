@@ -1469,6 +1469,7 @@ const mNum=m=>String(+String(m).split('-')[1]);
 const mTag=ms=>'شهر '+ms.map(mNum).join(' و ');
 const dueLbl=d=>d.months.length?'غير مسدد '+mTag(d.months):d.fresh?'مشترك جديد':'مسدد '+mTag([payCur()]);
 const payCur=()=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-PAY_LAG); return ym(d); };
+const inMonth=(s,m)=>!s.startMonth||s.startMonth<=m||!!S.pays[s.id+'_'+m];
 function monthsFrom(start){
   const out=[]; let [y,m]=(start||ym(new Date())).split('-').map(Number);
   const [cy,cm]=payCur().split('-').map(Number);
@@ -2159,7 +2160,7 @@ const V={
     head:()=>banner('💰','المدفوعات','تسجيل دفع الشهور بالتاريخ واليوم',
       `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||payCur();render()">${isUser()?'':`<button class="btn white prbtn" onclick="payRepOpen()">${ic('download')}تقارير وطباعة</button>`}`)+filterBar(false),
     body:()=>{
-      const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active');
+      const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active'&&inMonth(s,m));
       const pay=s=>S.pays[s.id+'_'+m];
       const paid=base.filter(pay), unpaid=base.filter(s=>!pay(s)), sum=paid.reduce((a,s)=>a+(+pay(s).amount||0),0), exp=base.reduce((a,s)=>a+feeOf(s),0);
       const pp=base.length?Math.round(paid.length/base.length*100):0;
@@ -3080,7 +3081,7 @@ function gradeSecs(list,pfx,sumFn,rowFn){
 
 /* ---------- قائمة الدافعين / غير الدافعين لكل مرحلة ---------- */
 function showPayList(paidMode){
-  const m=S.payMonth, all=S.students.filter(s=>s.status==='active'), pay=s=>S.pays[s.id+'_'+m];
+  const m=S.payMonth, all=S.students.filter(s=>s.status==='active'&&inMonth(s,m)), pay=s=>S.pays[s.id+'_'+m];
   const list=all.filter(s=>paidMode?pay(s):!pay(s));
   const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
   const stages=[...byStage.keys()].sort((a,b)=>stageIdx(a)-stageIdx(b));
@@ -3425,7 +3426,7 @@ function tReportHtml(t,m){
 /* ---------- تقارير المدفوعات (دفعوا / لم يدفعوا) ---------- */
 const PREP={type:'paid',stage:'',grade:''};
 function payRepList(){
-  const m=S.payMonth, base=sorted(S.students.filter(s=>s.status==='active'&&(!PREP.stage||s.stage===PREP.stage)&&(!PREP.grade||s.grade===PREP.grade)));
+  const m=S.payMonth, base=sorted(S.students.filter(s=>s.status==='active'&&inMonth(s,m)&&(!PREP.stage||s.stage===PREP.stage)&&(!PREP.grade||s.grade===PREP.grade)));
   return {m,base,paid:base.filter(s=>S.pays[s.id+'_'+m]),unpaid:base.filter(s=>!S.pays[s.id+'_'+m])};
 }
 const payTime=t=>{ const en=String(t||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)), mt=en.match(/(\d{1,2}):(\d{2})/); if(!mt) return t?nAr(t):'—'; let h=+mt[1]; const ap=h>=12?'م':'ص'; h=h%12||12; return nAr(h)+':'+nAr(mt[2])+' '+ap; };
