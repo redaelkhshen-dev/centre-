@@ -2125,9 +2125,9 @@ const V={
       const all=Object.values(S.groups), list=sortGroups(all.filter(gMatch));
       const inG=S.students.filter(x=>groupOf(x)).length, noG=S.students.filter(x=>x.status==='active'&&!groupOf(x)).length;
       const act=S.students.filter(x=>x.status==='active').length, inA=act-noG, cov=act?Math.round(inA/act*100):0, wd=v=>act?Math.round(v/act*100):0;
-      const stile=(cls,ico,n,lbl,w)=>`<div class="atile static ${cls}"><i class="ai">${ic(ico)}</i><b>${nAr(n)}</b><span>${lbl}</span><u><s style="width:${w}%"></s></u></div>`;
+      const stile=(cls,ico,n,lbl,w,fn)=>`<${fn?'button type="button"':'div'} class="atile ${fn?'click':'static'} ${cls}"${fn?` onclick="${fn}" style="cursor:pointer;font:inherit;text-align:inherit"`:''}><i class="ai">${ic(ico)}</i><b>${nAr(n)}</b><span>${lbl}</span>${fn?'<small style="display:block;font-size:11px;opacity:.75;margin-top:2px">اضغط لعرض الأسماء ‹</small>':''}<u><s style="width:${w}%"></s></u></${fn?'button':'div'}>`;
       const stats=`<div class="astats g3"><div class="adate"><div class="ad-l"><small>${ic('layers')}إجمالي المجاميع</small><b>${nAr(all.length)} ${all.length===1?'مجموعة':all.length===2?'مجموعتان':all.length<11?'مجاميع':'مجموعة'}</b><span>${nAr(act)} طالب نشط</span></div><div class="ar" style="--p:${cov}"><div><b>${nAr(cov)}٪</b><small>داخل مجاميع</small></div></div></div>
-        ${stile('ok','check',inG,'طلاب داخل مجاميع',wd(inA))}${stile(noG?'wait':'ok','alert',noG,'بدون مجموعة',wd(noG))}</div>`;
+        ${stile('ok','check',inG,'طلاب داخل مجاميع',wd(inA))}${stile(noG?'wait':'ok','alert',noG,'بدون مجموعة',wd(noG),noG?'showNoGroup()':'')}</div>`;
       if(!all.length) return stats+'<div class="card"><div class="empty">لا توجد مجاميع بعد. اضغط «إضافة مجموعة» لإنشاء أول مجموعة وتحديد أيامها وميعادها.</div></div>';
       if(!list.length) return stats+'<div class="card"><div class="empty">لا توجد مجاميع مطابقة للفلاتر.</div></div>';
       if(S.ui.gview==='week') return stats+weekView(list);
@@ -3129,6 +3129,17 @@ function showAttList(mode){
 }
 
 /* ---------- الطلاب الذين لم يدفعوا الشهور (المستحقات) لكل مرحلة ---------- */
+function showNoGroup(){
+  const list=S.students.filter(s=>s.status==='active'&&!groupOf(s));
+  const stages=new Set(list.map(s=>s.stage));
+  const secs=gradeSecs(list,'ng',items=>nAr(items.length)+' طالب',s=>`<div class="urow ${stCls(s)}"><div class="av ${stCls(s)}">${avIn(s)}</div>
+          <div class="ur-main"><b>${nmLink(s)}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${s.groupName?' • '+esc(s.groupName):''}</small></div>
+          <div class="ur-act"><button class="btn sm gold" onclick="closeModal();studentForm('${s.id}')">${ic('edit')}تعديل</button></div></div>`);
+  openModal(`<h3>${ic('alert')} الطلاب بدون مجموعة</h3>
+    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.size}</b><span>مرحلة</span></div></div>
+    ${list.length?secs:'<div class="empty">كل الطلاب داخل مجاميع</div>'}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
 function showDuesList(){
   const list=S.students.filter(s=>s.status==='active'&&duesOf(s).months.length);
   const total=list.reduce((a,s)=>a+duesOf(s).total,0);
