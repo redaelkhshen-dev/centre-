@@ -2080,7 +2080,7 @@ const V={
       const last=lastAttMap();
       const owing=all.filter(s=>duesOf(s).months.length), owed=owing.reduce((a,s)=>a+duesOf(s).total,0);
       const nAct=all.filter(s=>s.status==='active').length, nStop=all.length-nAct, pAct=all.length?Math.round(nAct/all.length*100):0;
-      const stats=`<div class="ovg">${ovCard('c-st','users',nAr(all.length),'إجمالي الطلاب',nAr(nAct)+' نشط • '+nAr(nStop)+' موقوف')}${ovCard('c-ok','check',nAr(nAct),'الطلاب النشطون',nAr(pAct)+'٪ من الإجمالي')}${ovCard('c-wr','alert',nAr(owing.length),'طلاب عليهم مستحقات',owing.length?'يحتاجون متابعة':'لا يوجد متأخرون')}${isUser()?'':ovCard('c-bad','cash',money(owed),'إجمالي المستحقات',owing.length?'على '+nAr(owing.length)+' طالب':'')}</div>`;
+      const stats=`<div class="ovg">${ovCard('c-st','users',nAr(all.length),'إجمالي الطلاب',nAr(nAct)+' نشط • '+nAr(nStop)+' موقوف')}${ovCard('c-ok','check',nAr(nAct),'الطلاب النشطون',nAr(pAct)+'٪ من الإجمالي')}${(owing.length?ovBtn('c-wr','alert',nAr(owing.length),'طلاب عليهم مستحقات','اضغط لعرض الأسماء والشهور','showDuesList()'):ovCard('c-wr','alert',nAr(0),'طلاب عليهم مستحقات','لا يوجد متأخرون'))}${isUser()?'':ovCard('c-bad','cash',money(owed),'إجمالي المستحقات',owing.length?'على '+nAr(owing.length)+' طالب':'')}</div>`;
       const info=`<div style="color:var(--muted);font-size:13px;margin:0 2px 10px">عرض ${list.length} من ${all.length} طالب</div>`;
       if(!list.length) return stats+info+`<div class="card"><div class="empty">${all.length?'لا توجد نتائج مطابقة للفلاتر.':'لا يوجد طلاب. اضغط «إضافة طالب» للبدء.'}</div></div>`;
       const head='<thead><tr><th>الطالب</th><th>الواتساب / ولي الأمر</th><th>المرحلة / الصف</th><th>الاشتراك</th><th>الحالة</th><th>الحضور</th><th>المستحق</th><th>إجراءات</th></tr></thead>';
