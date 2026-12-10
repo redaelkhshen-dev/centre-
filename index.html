@@ -51,6 +51,8 @@ main{flex:1;min-width:0}
 .banner .bi{width:60px;height:60px;border-radius:18px;background:#fbf0c9;color:#6e5413;display:grid;place-items:center;font-size:28px}
 .banner h2{font-size:26px;color:#fff}.banner p{font-size:13px;color:#f3e3b0;margin-top:4px}
 .banner .acts{display:flex;gap:10px;flex-wrap:wrap}
+.banner .acts .sb3{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.banner .acts .sb3 svg{width:17px;height:17px;flex:none}.banner .acts .sb3 b{font-size:18px;line-height:1}
+@media(max-width:600px){.banner .acts:has(.sb3){display:grid;grid-template-columns:1fr 1fr;gap:8px}.banner .acts .sb3{padding:11px 8px;font-size:13px;min-width:0}.banner .acts .sb3.add{grid-column:1/-1;font-size:14.5px;padding:12px}.banner .acts .sb3 span{white-space:normal;text-align:center;line-height:1.25}}
 .btn{border:1px solid var(--line);background:var(--panel2);padding:9px 16px;border-radius:12px;font-size:14px;font-weight:600;transition:.15s}
 .btn:hover{border-color:var(--gold)}
 .btn.gold{background:linear-gradient(135deg,#f4d98a,var(--gold));color:#1a1405;border-color:transparent}
@@ -2106,7 +2108,7 @@ const V={
   },
   students:{
     head:()=>banner('👥','إدارة الطلاب','تسجيل الطلاب وتصنيفهم حسب المرحلة والصف، ومتابعة الاشتراكات والمستحقات',
-      `<button class="btn dark" onclick="exportCSV()">📄 نسخة Excel</button><button class="btn dark" onclick="printCards(filtered(S.students))">🖨️ طباعة كروت QR</button><button class="btn dark" onclick="namesRepOpen()">${ic('users')}طباعة الأسماء</button><button class="btn white" onclick="studentForm()">＋ إضافة طالب</button>`)+studentsBar(),
+      `<button class="btn dark sb3" onclick="printCards(filtered(S.students))">${ic('idcard')}<span>طباعة كروت QR</span></button><button class="btn dark sb3" onclick="namesRepOpen()">${ic('users')}<span>طباعة الأسماء</span></button><button class="btn white sb3 add" onclick="studentForm()"><b>＋</b><span>إضافة طالب</span></button>`)+studentsBar(),
     body:()=>{
       const all=S.students, list=sortList(filtered(S.students));
       const cnt={}; Object.values(S.att).forEach(a=>{ if(a.status==='present'&&a.date.startsWith(ym(new Date()))) cnt[a.studentId]=(cnt[a.studentId]||0)+1; });
