@@ -2454,13 +2454,18 @@ function ptabHtml(id){
       :isSkip(s,m)?`<div class="mc skip"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-gray">لم يحضره</span></div><div><b style="text-decoration:line-through;opacity:.6">${money(feeOf(s))}</b></div><small>غير محسوب ضمن المستحقات</small><button class="btn sm" onclick="skipMonth('${id}','${m}',false)">إلغاء العلامة</button></div>`
       :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button><button class="btn sm" style="margin-top:6px" onclick="skipMonth('${id}','${m}',true)">لم يحضره</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
-async function skipMonth(id,m,on){
+async function skipMonth(id,m,on,after){
   const s=S.students.find(x=>x.id===id); if(!s) return;
   if(on&&!confirm('تسجيل أن الطالب «'+s.name+'» لم يحضر '+monthLabel(m)+'؟ لن يُحسب هذا الشهر ضمن المستحقات.')) return;
   const arr=(s.skipMonths||[]).filter(x=>x!==m); if(on) arr.push(m); arr.sort();
   const info={...(s.skipInfo||{})}; if(on) info[m]=ymd(new Date()); else delete info[m];
-  try{ await db.collection('students').doc(id).set({skipMonths:arr,skipInfo:info},{merge:true}); s.skipMonths=arr; s.skipInfo=info; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>openStudent(id),250); }
+  try{ await db.collection('students').doc(id).set({skipMonths:arr,skipInfo:info},{merge:true}); s.skipMonths=arr; s.skipInfo=info; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>after==='pay'?showPayList(false):after==='dues'?showDuesList():openStudent(id),250); }
   catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
+}
+async function skipPick(id,after){
+  const s=S.students.find(x=>x.id===id); if(!s) return; const ms=duesOf(s).months;
+  if(ms.length<=1) return skipMonth(id,ms[0]||S.payMonth,true,after);
+  for(const m of ms){ if(confirm('الطالب «'+s.name+'»: هل لم يحضر '+monthLabel(m)+' (شهر '+mNum(m)+')؟\nموافق = لم يحضره • إلغاء = يتخطى هذا الشهر')){ await skipMonth(id,m,true,after); return; } }
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
 const newBadge=s=>(s.startMonth&&s.startMonth===ym(new Date()))?'<span class="new-b">جديد</span>':'';
@@ -3170,7 +3175,7 @@ function showPayList(paidMode){
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}">${!paidMode&&duesOf(s).months.length>1&&amt(s)?'<small class="mch-m" style="color:var(--muted)">المجموع</small>':''}<b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
           <span class="mon-tag ${paidMode?'ok':'bad'}">${mTag(paidMode?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>
-          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
+          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button><button class="btn sm" onclick="skipMonth('${s.id}','${m}',true,'pay')">لم يحضره</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div>${isUser()?'':`<div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div>`}</div>
     ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
@@ -3225,7 +3230,7 @@ function showDuesList(){
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b><small class="mch-m">${mTag(d.months)}</small></span>
           <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
-          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button></div></div>`;});
+          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button><button class="btn sm" onclick="skipPick('${s.id}','dues')">لم يحضره</button></div></div>`;});
   openModal(`<h3>${ic('alert')} الطلاب الذين لم يدفعوا الشهور</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>إجمالي المستحق</span></div></div>
     ${list.length?secs:'<div class="empty">🎉 لا توجد مستحقات</div>'}
