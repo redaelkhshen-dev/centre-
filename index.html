@@ -3645,7 +3645,7 @@ async function attRepPdf(){
 }
 
 /* ---------- طباعة كشف المستحقات (شهر معين / السنة كلها) ---------- */
-const DREP={mode:'month',month:'',year:'',min:1,stage:'',grade:''};
+const DREP={kind:'dues',mode:'month',month:'',year:'',min:1,stage:'',grade:''};
 function duesRepList(){
   const base=S.students.filter(x=>x.status==='active'&&(!DREP.stage||x.stage===DREP.stage)&&(!DREP.grade||x.grade===DREP.grade));
   let rows;
@@ -3654,7 +3654,18 @@ function duesRepList(){
   const sm=new Map(rows.map(r=>[r.s.id,r]));
   return {rows,sorted:sorted(rows.map(r=>r.s)).map(x=>sm.get(x.id))};
 }
+function specialRepHtml(){
+  const list=sorted(S.students.filter(x=>x.status==='active'&&x.finState==='special'&&(!DREP.stage||x.stage===DREP.stage)&&(!DREP.grade||x.grade===DREP.grade)));
+  const tags=[DREP.stage||'كل المراحل']; if(DREP.grade) tags.push(DREP.grade); let n=0;
+  const body=groupList(list).map(g=>`<tr class="blk grp"><td colspan="5"><span>${esc(g.stage)} — ${esc(g.grade)}</span><em>${nAr(g.items.length)} طالب</em></td></tr>`+g.items.map(x=>{ n++; const ph=v=>`<td dir="ltr" style="text-align:right">${esc(nAr(v||'—'))}</td>`; return `<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td>${ph(x.parentPhone||x.phone)}<td>${esc(x.notes||'—')}</td></tr>`; }).join('')).join('');
+  return `<div class="srp" id="srp">
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>كشف الطلاب ذوي الظروف الخاصة</small></div><div class="srp-date">${dateNum(stamp())}</div></div>
+    <div class="srp-who blk prp-who" style="--c:#b45309"><div class="srp-nm"><h2>طلاب ظروف خاصة</h2><div class="srp-tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div><div class="prp-big"><b>${nAr(list.length)}</b><small>طالب</small></div></div>
+    ${body?`<table class="srp-t prp-t"><thead><tr><th>#</th><th>اسم الطالب</th><th>الكود</th><th>هاتف ولي الأمر</th><th>ملاحظات</th></tr></thead><tbody>${body}</tbody></table>`:'<div class="srp-empty blk">لا يوجد طلاب بظروف خاصة في هذا النطاق</div>'}
+    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateNum(stamp())}</div></div>`;
+}
 function duesRepHtml(){
+  if(DREP.kind==='special') return specialRepHtml();
   const {sorted:rows}=duesRepList(), isM=DREP.mode==='month';
   const tags=[DREP.stage||'كل المراحل']; if(DREP.grade) tags.push(DREP.grade); if(!isM&&DREP.min>1) tags.push('عليهم '+nAr(DREP.min)+' شهور فأكثر');
   const total=rows.reduce((a,r)=>a+r.total,0), cols=isM?5:6; let n=0;
@@ -3673,7 +3684,8 @@ function duesRepHtml(){
 function duesRepOpen(){
   if(!DREP.month) DREP.month=payCur(); if(!DREP.year) DREP.year=payCur().slice(0,4);
   openModal(`<h3>${ic('idcard')} طباعة كشف المستحقات</h3>
-    <div class="fg"><div class="full"><label>الفترة</label><div class="gsel" id="drMode"><button type="button" data-v="month" onclick="DREP.mode='month';duesRepSet()">${ic('cal')}شهر معين</button><button type="button" data-v="year" onclick="DREP.mode='year';duesRepSet()">${ic('layers')}السنة كلها</button></div></div>
+    <div class="fg"><div class="full"><label>نوع الكشف</label><div class="gsel" id="drKind"><button type="button" data-v="dues" onclick="DREP.kind='dues';duesRepSet()">${ic('alert')}غير المسددين</button><button type="button" data-v="special" onclick="DREP.kind='special';duesRepSet()">${ic('layers')}ظروف خاصة</button></div></div>
+    <div class="full" id="drModeW"><label>الفترة</label><div class="gsel" id="drMode"><button type="button" data-v="month" onclick="DREP.mode='month';duesRepSet()">${ic('cal')}شهر معين</button><button type="button" data-v="year" onclick="DREP.mode='year';duesRepSet()">${ic('layers')}السنة كلها</button></div></div>
     <div id="drMW"><label>الشهر</label><input id="drMonth" type="month" value="${DREP.month}" onchange="DREP.month=this.value||payCur();duesRepSet()"></div>
     <div id="drYW"><label>السنة</label><input id="drYear" type="number" min="2020" max="2100" value="${DREP.year}" onchange="DREP.year=this.value||payCur().slice(0,4);duesRepSet()"></div>
     <div id="drMinW"><label>عدد الشهور غير المسددة</label><select id="drMin" onchange="DREP.min=+this.value;duesRepSet()"><option value="1">أي عدد (شهر فأكثر)</option><option value="2">شهرين فأكثر</option><option value="3">٣ شهور فأكثر</option><option value="4">٤ شهور فأكثر</option></select></div>
@@ -3687,13 +3699,14 @@ function duesRepSet(){
   const g=$('#drGrade'); if(!gradesOf(DREP.stage).includes(DREP.grade)) DREP.grade='';
   g.innerHTML='<option value="">'+(DREP.stage?'كل الصفوف':'كل الصفوف (اختر مرحلة أولًا)')+'</option>'+gradesOf(DREP.stage).map(x=>`<option ${DREP.grade===x?'selected':''}>${x}</option>`).join('');
   document.querySelectorAll('#drMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===DREP.mode));
-  const m=DREP.mode==='month'; $('#drMW').style.display=m?'':'none'; $('#drYW').style.display=m?'none':''; $('#drMinW').style.display=m?'none':'';
+  document.querySelectorAll('#drKind button').forEach(b=>b.classList.toggle('on',b.dataset.v===DREP.kind));
+  const sp=DREP.kind==='special', m=DREP.mode==='month'; $('#drModeW').style.display=sp?'none':''; $('#drMW').style.display=sp||!m?'none':''; $('#drYW').style.display=sp||m?'none':''; $('#drMinW').style.display=sp||m?'none':'';
   $('#drv').innerHTML=duesRepHtml();
 }
 function duesRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=duesRepHtml(); setTimeout(()=>window.print(),300); }
 async function duesRepPdf(){
   toast('جارٍ تجهيز ملف PDF…');
-  try{ siSave(await siMakePdf(duesRepHtml()),'كشف المستحقات '+(DREP.mode==='month'?DREP.month:DREP.year)+'.pdf'); toast('تم تنزيل الملف','ok'); }
+  try{ siSave(await siMakePdf(duesRepHtml()),(DREP.kind==='special'?'كشف الظروف الخاصة':'كشف المستحقات '+(DREP.mode==='month'?DREP.month:DREP.year))+'.pdf'); toast('تم تنزيل الملف','ok'); }
   catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
 }
 
