@@ -2228,7 +2228,7 @@ const V={
     }
   },
   dues:{
-    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button><button class="btn dark" onclick="duesRepOpen()">${ic('idcard')}طباعة</button>`)+filterBar(false),
+    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button><button class="btn dark" onclick="duesRepOpen()">${ic('idcard')}طباعة</button><button class="btn dark" onclick="showSkipList()">${ic('userx')}لم يحضروا${(n=>n?` <b style="background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px;margin-inline-start:4px">${nAr(n)}</b>`:'')(S.students.filter(x=>x.status==='active'&&(x.skipMonths||[]).some(m=>!S.pays[x.id+'_'+m])).length)}</button>`)+filterBar(false),
     body:()=>{
       const list=filtered(S.students).filter(s=>duesOf(s).months.length);
       const total=list.reduce((a,s)=>a+duesOf(s).total,0);
@@ -2466,6 +2466,26 @@ async function skipMonth(id,m,on,after){
   const arr=(s.skipMonths||[]).filter(x=>x!==m); if(on) arr.push(m); arr.sort();
   const info={...(s.skipInfo||{})}; if(on) info[m]=ymd(new Date()); else delete info[m];
   try{ await db.collection('students').doc(id).set({skipMonths:arr,skipInfo:info},{merge:true}); s.skipMonths=arr; s.skipInfo=info; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>after==='pay'?showPayList(false):after==='dues'?showDuesList():openStudent(id),250); }
+  catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
+}
+function showSkipList(){
+  const rowsOf=x=>(x.skipMonths||[]).filter(m=>!S.pays[x.id+'_'+m]);
+  const list=sorted(S.students.filter(x=>x.status==='active'&&rowsOf(x).length));
+  const tot=list.reduce((a,x)=>a+rowsOf(x).length,0);
+  const secs=gradeSecs(list,'sk',items=>nAr(items.length)+' طالب',x=>{ const gr=groupOf(x), gn=gr?gr.name:x.groupName, ms=rowsOf(x);
+    return `<div class="urow ${stCls(x)}"><div class="av ${stCls(x)}">${avIn(x)}</div>
+      <div class="ur-main"><b>${nmLink(x,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${x.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(x.code)}${gn?' • '+esc(gn):''}</small></div>
+      <div class="ur-months">${ms.map(m=>`<span class="badge b-gray" title="${(x.skipInfo||{})[m]?'سُجّل بتاريخ '+esc((x.skipInfo||{})[m]):''}">${monthLabel(m)} • شهر ${mNum(m)}</span>`).join('')}</div>
+      <div class="ur-act"><button class="skipb" onclick="skipUndoList('${x.id}')">إلغاء العلامة</button></div></div>`; });
+  openModal(`<h3>${ic('userx')} الطلاب الذين لم يحضروا (غير محسوبين في المستحقات)</h3>
+    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${tot}</b><span>شهر غير محسوب</span></div></div>
+    ${list.length?secs:'<div class="empty">لا يوجد طلاب معلَّمون «لم يحضره»</div>'}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
+async function skipUndoList(id){
+  const x=S.students.find(v=>v.id===id); if(!x) return; const ms=(x.skipMonths||[]).filter(m=>!S.pays[id+'_'+m]);
+  if(!confirm('إلغاء علامة «لم يحضره» عن '+x.name+' لشهور: '+mTag(ms)+'؟ ستعود هذه الشهور ضمن المستحقات.')) return;
+  try{ const arr=(x.skipMonths||[]).filter(m=>!ms.includes(m)); await db.collection('students').doc(id).set({skipMonths:arr},{merge:true}); x.skipMonths=arr; toast('تم إلغاء العلامة','ok'); setTimeout(showSkipList,250); }
   catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
 }
 async function skipPick(id,after){
