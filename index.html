@@ -503,6 +503,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .fm-r:has(input:checked) .fm-n{background:#16a34a;color:#fff;border-color:#16a34a}.fm-r:has(input:checked) .fm-st{background:#16a34a;color:#fff}
 .fm-r.done{opacity:.7;cursor:default}.fm-f{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pdfrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pdfrow .btn{flex:1;justify-content:center;white-space:nowrap}
+.mc.skip{background:rgba(128,128,128,.10);border-color:rgba(128,128,128,.4)}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -1504,7 +1505,8 @@ const mNum=m=>String(+String(m).split('-')[1]);
 const mTag=ms=>'شهر '+ms.map(mNum).join(' و ');
 const dueLbl=d=>d.months.length?'غير مسدد '+mTag(d.months):d.special?'ظروف خاصة':d.fresh?'مشترك جديد':'مسدد '+mTag([payCur()]);
 const payCur=()=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-PAY_LAG); return ym(d); };
-const inMonth=(s,m)=>S.pays[s.id+'_'+m]?true:(s.finState!=='special'&&(!s.startMonth||s.startMonth<=m));
+const isSkip=(s,m)=>(s.skipMonths||[]).includes(m);
+const inMonth=(s,m)=>S.pays[s.id+'_'+m]?true:(s.finState!=='special'&&!isSkip(s,m)&&(!s.startMonth||s.startMonth<=m));
 function monthsFrom(start){
   const out=[]; let [y,m]=(start||ym(new Date())).split('-').map(Number);
   const [cy,cm]=payCur().split('-').map(Number);
@@ -1661,7 +1663,7 @@ function duesOf(s){
   if(s.status!=='active') return {months:[],total:0,fee:0};
   if(s.finState==='special') return {months:[],total:0,fee:feeOf(s),special:true};
   const fee=feeOf(s);
-  const months=monthsFrom(s.startMonth).filter(m=>!S.pays[s.id+'_'+m]);
+  const months=monthsFrom(s.startMonth).filter(m=>!S.pays[s.id+'_'+m]&&!isSkip(s,m));
   return {months,total:months.length*fee,fee,fresh:!months.length&&(s.startMonth||ym(new Date()))>payCur()};
 }
 const feeOf = s => { const p=s.planId&&S.plans[s.planId]; return p?(Number(p.amount)||0):(Number(s.fee)||0); };
@@ -2449,7 +2451,15 @@ function ptabHtml(id){
   return `<div class="mgrid">${months.map(m=>{ const p=S.pays[id+'_'+m];
     return p?`<div class="mc paid"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="mst"><span class="badge b-green">مدفوع</span><i class="mcash">${ic('cash')}</i></span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${dateAr(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
       :m>cut?`<div class="mc soon"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge">لم يحن موعده</span></div><div><b>${money(feeOf(s))}</b></div><small>يُسدَّد في الشهر القادم</small><button class="btn sm" onclick="askPay('${id}','${m}',true)">دفع مقدم</button></div>`
-      :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
+      :isSkip(s,m)?`<div class="mc skip"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-gray">لم يحضره</span></div><div><b style="text-decoration:line-through;opacity:.6">${money(feeOf(s))}</b></div><small>غير محسوب ضمن المستحقات</small><button class="btn sm" onclick="skipMonth('${id}','${m}',false)">إلغاء العلامة</button></div>`
+      :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button><button class="btn sm" style="margin-top:6px" onclick="skipMonth('${id}','${m}',true)">لم يحضره</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
+}
+async function skipMonth(id,m,on){
+  const s=S.students.find(x=>x.id===id); if(!s) return;
+  if(on&&!confirm('تسجيل أن الطالب «'+s.name+'» لم يحضر '+monthLabel(m)+'؟ لن يُحسب هذا الشهر ضمن المستحقات.')) return;
+  const arr=(s.skipMonths||[]).filter(x=>x!==m); if(on) arr.push(m); arr.sort();
+  try{ await db.collection('students').doc(id).set({skipMonths:arr},{merge:true}); s.skipMonths=arr; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>openStudent(id),250); }
+  catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
 const newBadge=s=>(s.startMonth&&s.startMonth===ym(new Date()))?'<span class="new-b">جديد</span>':'';
@@ -2461,7 +2471,7 @@ function openStudent(id,tab){
   const d=duesOf(s), g=groupOf(s), p=planOf(s), c=stCls(s), mNow=ym(new Date());
   const att=Object.values(S.att).filter(a=>a.studentId===id);
   const pc=att.filter(a=>a.status==='present').length, ac=att.length-pc, pcm=att.filter(a=>a.status==='present'&&a.date.startsWith(mNow)).length;
-  const months=monthsFrom(s.startMonth), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
+  const months=monthsFrom(s.startMonth).filter(m=>S.pays[id+'_'+m]||!isSkip(s,m)), paidN=months.filter(m=>S.pays[id+'_'+m]).length;
   const tel=v=>String(v||'').replace(/[^\d+]/g,'');
   const contact=(label,v,ico)=>`<div class="pcell pa ct k-${ico}"><span>${ic(ico)}${label}</span><b class="ctnum" dir="ltr">${esc(v||'—')}</b>${v?`<div class="ctbtns"><a class="cbtn call" href="tel:${esc(tel(v))}">${ic('phone')}اتصال</a><button class="cbtn wa" onclick="wa('${esc(v)}','')">${ic('msg')}واتساب</button></div>`:''}</div>`;
   const act=s.status==='active', gn=g?g.name:s.groupName;
@@ -2718,7 +2728,7 @@ function renderScanList(){
   const el=$('#scanlist'); if(!el) return;
   const mode=S.scan.mode, t=ymd(new Date());
   const month=mode==='pay'?(S.scan.month==='auto'?payCur():S.scan.month):null;
-  const active=S.students.filter(x=>x.status==='active'&&(mode!=='att'||expectedOn(x,t)||S.att[x.id+'_'+t]));
+  const active=S.students.filter(x=>x.status==='active'&&(mode==='att'?(expectedOn(x,t)||S.att[x.id+'_'+t]):inMonth(x,month)));
   const rec=x=>mode==='att'?(S.att[x.id+'_'+t]&&S.att[x.id+'_'+t].status==='present'?S.att[x.id+'_'+t]:null):(S.pays[x.id+'_'+month]||null);
   const done=active.filter(rec).length;
   const title=mode==='att'?'سجل حضور اليوم':'مدفوعات '+monthLabel(month);
@@ -3234,7 +3244,7 @@ function siMatches(){
 function siStats(s){
   const att=Object.values(S.att).filter(a=>a.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date));
   const pres=att.filter(a=>a.status==='present').length, abs=att.length-pres;
-  const months=monthsFrom(s.startMonth), paid=months.filter(m=>S.pays[s.id+'_'+m]);
+  const months=monthsFrom(s.startMonth).filter(m=>S.pays[s.id+'_'+m]||!isSkip(s,m)), paid=months.filter(m=>S.pays[s.id+'_'+m]);
   const d=duesOf(s), fee=feeOf(s);
   const attRate=att.length?pres/att.length:null, payRate=months.length?paid.length/months.length:null;
   let score=null;
