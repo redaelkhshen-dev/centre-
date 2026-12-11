@@ -2172,7 +2172,7 @@ const V={
   },
   attendance:{
     head:()=>banner('✅','الحضور والغياب','تسجيل حضور وغياب الطلاب بالتاريخ واليوم',
-      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="S.attAll=!S.attAll;render()">${ic('users')}${S.attAll?'طلاب اليوم فقط':'عرض كل الطلاب'}</button><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
+      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="attRepOpen()">${ic('idcard')}طباعة</button><button class="btn dark" onclick="S.attAll=!S.attAll;render()">${ic('users')}${S.attAll?'طلاب اليوم فقط':'عرض كل الطلاب'}</button><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
     body:()=>{
       const d=S.attDate; const all=attScope(filtered(S.students),d);
       const rec=s=>S.att[s.id+'_'+d];
@@ -3599,6 +3599,46 @@ function namesRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.in
 async function namesRepPdf(){
   toast('جارٍ تجهيز ملف PDF…');
   try{ siSave(await siMakePdf(namesRepHtml()),'أسماء '+(NREP.gender==='male'?'الشباب ':'البنات ')+(NREP.grade||NREP.stage||'كل المراحل')+'.pdf'); toast('تم تنزيل الملف','ok'); }
+  catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
+}
+
+/* ---------- كشف الحاضرين / الغائبين باليوم والمجموعة ---------- */
+const AREP={type:'present',date:'',group:''};
+function attRepList(){
+  const d=AREP.date, all=S.students.filter(x=>x.status==='active'&&(!AREP.group||inGroup(x,AREP.group))), rec=x=>S.att[x.id+'_'+d];
+  return {d,all,list:sorted(all.filter(x=>rec(x)&&rec(x).status===AREP.type)),rec};
+}
+function attRepHtml(){
+  const {d,all,list,rec}=attRepList(), ok=AREP.type==='present', col=ok?'#15803d':'#b91c1c', g=AREP.group&&S.groups[AREP.group];
+  const tags=[dayOf(d)]; tags.push(g?g.name:'كل المجموعات');
+  let n=0;
+  const body=groupList(list).map(gr=>`<tr class="blk grp"><td colspan="5"><span>${esc(gr.stage)} — ${esc(gr.grade)}</span><em>${nAr(gr.items.length)} طالب</em></td></tr>`+gr.items.map(x=>{ n++; const gg=groupOf(x), ph=v=>`<td dir="ltr" style="text-align:right">${esc(nAr(v||'—'))}</td>`; return `<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td><td>${esc(gg?gg.name:(x.groupName||'—'))}</td>${ok?`<td>${payTime(rec(x).time)}</td>`:ph(x.parentPhone)}</tr>`; }).join('')).join('');
+  return `<div class="srp" id="srp">
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>${ok?'كشف الحضور':'كشف الغياب'}</small></div><div class="srp-date">${dateNum(stamp())}</div></div>
+    <div class="srp-who blk prp-who" style="--c:${col}"><div class="srp-nm"><h2>${ok?'الطلاب الحاضرون':'الطلاب الغائبون'}</h2><div class="srp-tags"><span class="g">${dayOf(d)} ${dateNum(d)}</span>${tags.slice(1).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+      <div class="prp-big"><b>${nAr(list.length)}</b><small>من ${nAr(all.length)} طالب</small></div></div>
+    ${body?`<table class="srp-t prp-t"><thead><tr><th>#</th><th>اسم الطالب</th><th>الكود</th><th>المجموعة</th><th>${ok?'وقت التسجيل':'هاتف ولي الأمر'}</th></tr></thead><tbody>${body}</tbody></table>`:`<div class="srp-empty blk">لا يوجد ${ok?'حاضرون':'غائبون'} مسجّلون في هذا اليوم${g?' بهذه المجموعة':''}</div>`}
+    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateNum(stamp())}</div></div>`;
+}
+function attRepOpen(){
+  AREP.date=S.attDate||ymd(new Date());
+  const gs=Object.values(S.groups).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  openModal(`<h3>${ic('idcard')} طباعة كشف الحضور والغياب</h3>
+    <div class="fg"><div class="full"><label>نوع الكشف</label><div class="gsel" id="arType"><button type="button" data-v="present" onclick="AREP.type='present';attRepSet()">${ic('check')}الحاضرون</button><button type="button" data-v="absent" onclick="AREP.type='absent';attRepSet()">${ic('close')}الغائبون</button></div></div>
+    <div><label>اليوم</label><input id="arDate" type="date" value="${AREP.date}" onchange="AREP.date=this.value||ymd(new Date());attRepSet()"></div>
+    <div><label>المجموعة</label><select id="arGroup" onchange="AREP.group=this.value;attRepSet()"><option value="">كل المجموعات</option>${gs.map(g=>`<option value="${g.id}" ${AREP.group===g.id?'selected':''}>${esc(g.name)}${g.grade?' — '+esc(g.grade):''}</option>`).join('')}</select></div></div>
+    <div class="siacts" style="position:static;margin:12px 0"><button class="btn gold" onclick="attRepPrint()">🖨️ طباعة</button><button class="btn" onclick="attRepPdf()">${ic('download')} تنزيل PDF</button><button class="btn" onclick="closeModal()">إغلاق</button></div>
+    <div class="sipaper" id="arv"></div>`,true);
+  attRepSet();
+}
+function attRepSet(){
+  document.querySelectorAll('#arType button').forEach(b=>b.classList.toggle('on',b.dataset.v===AREP.type));
+  $('#arv').innerHTML=attRepHtml();
+}
+function attRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=attRepHtml(); setTimeout(()=>window.print(),300); }
+async function attRepPdf(){
+  toast('جارٍ تجهيز ملف PDF…');
+  try{ const g=AREP.group&&S.groups[AREP.group]; siSave(await siMakePdf(attRepHtml()),(AREP.type==='present'?'كشف الحاضرين ':'كشف الغائبين ')+AREP.date+(g?' '+g.name:'')+'.pdf'); toast('تم تنزيل الملف','ok'); }
   catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
 }
 
