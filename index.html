@@ -2458,7 +2458,8 @@ async function skipMonth(id,m,on){
   const s=S.students.find(x=>x.id===id); if(!s) return;
   if(on&&!confirm('تسجيل أن الطالب «'+s.name+'» لم يحضر '+monthLabel(m)+'؟ لن يُحسب هذا الشهر ضمن المستحقات.')) return;
   const arr=(s.skipMonths||[]).filter(x=>x!==m); if(on) arr.push(m); arr.sort();
-  try{ await db.collection('students').doc(id).set({skipMonths:arr},{merge:true}); s.skipMonths=arr; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>openStudent(id),250); }
+  const info={...(s.skipInfo||{})}; if(on) info[m]=ymd(new Date()); else delete info[m];
+  try{ await db.collection('students').doc(id).set({skipMonths:arr,skipInfo:info},{merge:true}); s.skipMonths=arr; s.skipInfo=info; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>openStudent(id),250); }
   catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
 }
 function setPTab(t,id){ S.ui.ptab=t; $('#ptabbody').innerHTML=ptabHtml(id); document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
@@ -3260,7 +3261,10 @@ function siReport(s){
   const pct=v=>v===null?'—':nAr(Math.round(v*100))+'٪';
   const days=g?(g.days||[]).map(shortDay).join(' • '):'—';
   const rows=st.att.map(a=>`<tr class="blk"><td dir="ltr" style="text-align:right">${dateNum(a.date)}</td><td>${esc(a.day||dayOf(a.date))}</td><td><b class="${a.status==='present'?'ok':'bad'}">${a.status==='present'?SRP_OK+'حاضر':SRP_NO+'غائب'}</b></td><td>${esc(a.time||'—')}</td></tr>`).join('');
-  const mrows=st.months.slice().reverse().map(m=>{const pay=S.pays[s.id+'_'+m];return `<tr class="blk"><td>${monthLabel(m)} <span class="srp-mn">(شهر ${mNum(m)})</span></td><td><b class="${pay?'ok':'bad'}">${pay?'مدفوع':'غير مدفوع'}</b></td><td>${pay?money(pay.amount):money(st.fee)}</td><td dir="ltr" style="text-align:right">${pay?dateNum(pay.date):'—'}</td></tr>`;}).join('');
+  const skips=(s.skipMonths||[]).filter(m=>!S.pays[s.id+'_'+m]);
+  const mrows=[...new Set([...st.months,...skips])].sort().reverse().map(m=>{const pay=S.pays[s.id+'_'+m];
+    if(!pay&&skips.includes(m)){ const sd=(s.skipInfo||{})[m]; return `<tr class="blk"><td>${monthLabel(m)} <span class="srp-mn">(شهر ${mNum(m)})</span></td><td><b style="color:#6b7280">لم يحضره</b></td><td>—</td><td dir="ltr" style="text-align:right">${sd?dateNum(sd):'—'}</td></tr>`; }
+    return `<tr class="blk"><td>${monthLabel(m)} <span class="srp-mn">(شهر ${mNum(m)})</span></td><td><b class="${pay?'ok':'bad'}">${pay?'مدفوع':'غير مدفوع'}</b></td><td>${pay?money(pay.amount):money(st.fee)}</td><td dir="ltr" style="text-align:right">${pay?dateNum(pay.date):'—'}</td></tr>`;}).join('');
   const kv=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   return `<div class="srp" id="srp">
     <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>تقرير بيانات الطالب</small></div><div class="srp-date">${dateAr(stamp())}</div></div>
