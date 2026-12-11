@@ -1487,6 +1487,9 @@ const ym = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const dayOf = s => DAYS[new Date(s+'T00:00:00').getDay()];
+/* الطلاب المفروض حضورهم في يوم معيّن (حسب أيام مجموعاتهم) + من له تسجيل في هذا اليوم */
+const expectedOn=(x,d)=>{ const dn=dayOf(d), ids=new Set([x.groupId,...Object.values(x.tGroups||{})].filter(Boolean)); for(const id of ids){ const g=S.groups[id]; if(g&&(g.days||[]).includes(dn)) return true; } return false; };
+const attScope=(list,d)=>list.filter(x=>x.status==='active'&&(S.attAll||expectedOn(x,d)||S.att[x.id+'_'+d]));
 const nAr = n => String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const monthLabel = m => { const [y,mm]=m.split('-'); return MONTHS[+mm-1]+' '+nAr(y); };
 const dateAr = v => { if(!v) return '—'; const d=new Date(v+'T00:00:00'); return nAr(d.getDate())+' '+MONTHS[d.getMonth()]+' '+nAr(d.getFullYear()); };
@@ -2169,9 +2172,9 @@ const V={
   },
   attendance:{
     head:()=>banner('✅','الحضور والغياب','تسجيل حضور وغياب الطلاب بالتاريخ واليوم',
-      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
+      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="S.attAll=!S.attAll;render()">${ic('users')}${S.attAll?'طلاب اليوم فقط':'عرض كل الطلاب'}</button><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
     body:()=>{
-      const all=filtered(S.students).filter(s=>s.status==='active'); const d=S.attDate;
+      const d=S.attDate; const all=attScope(filtered(S.students),d);
       const rec=s=>S.att[s.id+'_'+d];
       const stOf=s=>(rec(s)||{}).status||'none';
       const p=all.filter(s=>stOf(s)==='present').length, a=all.filter(s=>stOf(s)==='absent').length;
@@ -2551,7 +2554,7 @@ async function undoAtt(sid,date){
   catch(e){ toast('تعذر التراجع','err'); }
 }
 async function bulkMark(status,onlyUnmarked){
-  const list=filtered(S.students).filter(s=>s.status==='active'&&(!onlyUnmarked||!S.att[s.id+'_'+S.attDate]));
+  const list=attScope(filtered(S.students),S.attDate).filter(s=>!onlyUnmarked||!S.att[s.id+'_'+S.attDate]);
   if(!list.length){ toast('لا يوجد طلاب'); return; }
   if(!confirm(`تسجيل ${status==='present'?'حضور':'غياب'} لعدد ${list.length} طالب بتاريخ ${S.attDate}؟`)) return;
   const b=db.batch(); const d=S.attDate;
@@ -2713,7 +2716,7 @@ function renderScanList(){
   const el=$('#scanlist'); if(!el) return;
   const mode=S.scan.mode, t=ymd(new Date());
   const month=mode==='pay'?(S.scan.month==='auto'?payCur():S.scan.month):null;
-  const active=S.students.filter(x=>x.status==='active');
+  const active=S.students.filter(x=>x.status==='active'&&(mode!=='att'||expectedOn(x,t)||S.att[x.id+'_'+t]));
   const rec=x=>mode==='att'?(S.att[x.id+'_'+t]&&S.att[x.id+'_'+t].status==='present'?S.att[x.id+'_'+t]:null):(S.pays[x.id+'_'+month]||null);
   const done=active.filter(rec).length;
   const title=mode==='att'?'سجل حضور اليوم':'مدفوعات '+monthLabel(month);
@@ -3163,7 +3166,7 @@ function showPayList(paidMode){
 
 /* ---------- قوائم الحضور / الغياب / لم يُسجَّل لكل مرحلة ---------- */
 function showAttList(mode){
-  const d=S.attDate, all=S.students.filter(s=>s.status==='active'), stOf=s=>(S.att[s.id+'_'+d]||{}).status||'none';
+  const d=S.attDate, all=attScope(S.students,d), stOf=s=>(S.att[s.id+'_'+d]||{}).status||'none';
   const list=all.filter(s=>stOf(s)===mode);
   const T={present:['الطلاب الحاضرون','check','حاضر'],absent:['الطلاب الغائبون','close','غائب'],none:['طلاب لم يُسجَّل لهم حضور ولا غياب','alert','لم يُسجَّل']}[mode];
   const byStage=new Map(); list.forEach(s=>{ if(!byStage.has(s.stage)) byStage.set(s.stage,[]); byStage.get(s.stage).push(s); });
