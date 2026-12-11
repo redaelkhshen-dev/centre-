@@ -504,6 +504,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .fm-r.done{opacity:.7;cursor:default}.fm-f{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pdfrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pdfrow .btn{flex:1;justify-content:center;white-space:nowrap}
 .mc.skip{background:rgba(128,128,128,.10);border-color:rgba(128,128,128,.4)}
+.skipb{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:12px;font:800 13px/1 inherit;cursor:pointer;color:#475569;background:linear-gradient(180deg,#f1f5f9,#e2e8f0);border:1px solid #cbd5e1;box-shadow:0 1px 0 #fff inset,0 2px 6px rgba(71,85,105,.15);transition:.15s;white-space:nowrap}
+.skipb svg{width:15px;height:15px;stroke-width:2}.skipb:hover{transform:translateY(-1px);box-shadow:0 1px 0 #fff inset,0 5px 12px rgba(71,85,105,.25);color:#1e293b}.skipb:active{transform:scale(.97)}
+.skipb.full{width:100%;margin-top:6px;padding:9px 12px}
+:root:not([data-theme=light]) .skipb{color:#cbd5e1;background:linear-gradient(180deg,#2a2f3a,#1d212a);border-color:#3d4452;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 2px 6px rgba(0,0,0,.35)}
+:root:not([data-theme=light]) .skipb:hover{color:#fff;border-color:#64748b}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -1684,6 +1689,7 @@ const ICONS={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+ userx:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
  check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
@@ -2452,7 +2458,7 @@ function ptabHtml(id){
     return p?`<div class="mc paid"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="mst"><span class="badge b-green">مدفوع</span><i class="mcash">${ic('cash')}</i></span></div><div><b>${money(p.amount)}</b></div><small>${esc(p.day)} ${dateAr(p.date)}</small><button class="btn sm red" onclick="unpay('${id}','${m}',true)">إلغاء الدفع</button></div>`
       :m>cut?`<div class="mc soon"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge">لم يحن موعده</span></div><div><b>${money(feeOf(s))}</b></div><small>يُسدَّد في الشهر القادم</small><button class="btn sm" onclick="askPay('${id}','${m}',true)">دفع مقدم</button></div>`
       :isSkip(s,m)?`<div class="mc skip"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-gray">لم يحضره</span></div><div><b style="text-decoration:line-through;opacity:.6">${money(feeOf(s))}</b></div><small>غير محسوب ضمن المستحقات</small><button class="btn sm" onclick="skipMonth('${id}','${m}',false)">إلغاء العلامة</button></div>`
-      :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button><button class="btn sm" style="margin-top:6px" onclick="skipMonth('${id}','${m}',true)">لم يحضره</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
+      :`<div class="mc due"><div class="mt"><div class="mn"><b>${monthLabel(m)}</b><em>شهر ${+m.split('-')[1]}</em></div><span class="badge b-red">غير مدفوع</span></div><div><b>${money(feeOf(s))}</b></div><button class="btn sm gold" onclick="askPay('${id}','${m}',true)">تسجيل دفع</button><button class="skipb full" onclick="skipMonth('${id}','${m}',true)">${ic('userx')}لم يحضره</button></div>`; }).join('')||'<div class="empty">—</div>'}</div>`;
 }
 async function skipMonth(id,m,on,after){
   const s=S.students.find(x=>x.id===id); if(!s) return;
@@ -3175,7 +3181,7 @@ function showPayList(paidMode){
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}">${!paidMode&&duesOf(s).months.length>1&&amt(s)?'<small class="mch-m" style="color:var(--muted)">المجموع</small>':''}<b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
           <span class="mon-tag ${paidMode?'ok':'bad'}">${mTag(paidMode?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>
-          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button><button class="btn sm" onclick="skipMonth('${s.id}','${m}',true,'pay')">لم يحضره</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
+          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button><button class="skipb" onclick="skipMonth('${s.id}','${m}',true,'pay')">${ic('userx')}لم يحضره</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div>${isUser()?'':`<div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div>`}</div>
     ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
@@ -3230,7 +3236,7 @@ function showDuesList(){
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           <span class="mchip ${d.total?'':'warn'}"><b>${d.total?money(d.total):'بدون سعر'}</b><small class="mch-m">${mTag(d.months)}</small></span>
           <div class="ur-months">${d.months.map(x=>`<button type="button" class="badge b-red mpay" title="تسجيل دفع هذا الشهر" onclick="askPay('${s.id}','${x}','du')">${monthLabel(x)}${ic('wallet')}</button>`).join('')}</div>
-          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button><button class="btn sm" onclick="skipPick('${s.id}','dues')">لم يحضره</button></div></div>`;});
+          <div class="ur-act"><button class="btn sm green" onclick="remind('${s.id}')">${ic('msg')}تذكير</button><button class="skipb" onclick="skipPick('${s.id}','dues')">${ic('userx')}لم يحضره</button></div></div>`;});
   openModal(`<h3>${ic('alert')} الطلاب الذين لم يدفعوا الشهور</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div><div><b>${money(total)}</b><span>إجمالي المستحق</span></div></div>
     ${list.length?secs:'<div class="empty">🎉 لا توجد مستحقات</div>'}
