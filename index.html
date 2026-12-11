@@ -2218,7 +2218,7 @@ const V={
     }
   },
   dues:{
-    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button>`)+filterBar(false),
+    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button><button class="btn dark" onclick="duesRepOpen()">${ic('idcard')}طباعة</button>`)+filterBar(false),
     body:()=>{
       const list=filtered(S.students).filter(s=>duesOf(s).months.length);
       const total=list.reduce((a,s)=>a+duesOf(s).total,0);
@@ -3639,6 +3639,59 @@ function attRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.inne
 async function attRepPdf(){
   toast('جارٍ تجهيز ملف PDF…');
   try{ const g=AREP.group&&S.groups[AREP.group]; siSave(await siMakePdf(attRepHtml()),(AREP.type==='present'?'كشف الحاضرين ':'كشف الغائبين ')+AREP.date+(g?' '+g.name:'')+'.pdf'); toast('تم تنزيل الملف','ok'); }
+  catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
+}
+
+/* ---------- طباعة كشف المستحقات (شهر معين / السنة كلها) ---------- */
+const DREP={mode:'month',month:'',year:'',min:1,stage:'',grade:''};
+function duesRepList(){
+  const base=S.students.filter(x=>x.status==='active'&&(!DREP.stage||x.stage===DREP.stage)&&(!DREP.grade||x.grade===DREP.grade));
+  let rows;
+  if(DREP.mode==='month'){ const m=DREP.month; rows=base.filter(x=>inMonth(x,m)&&!S.pays[x.id+'_'+m]).map(x=>({s:x,months:[m],total:feeOf(x)})); }
+  else rows=base.map(x=>{ const ms=duesOf(x).months.filter(m=>m.startsWith(DREP.year+'-')); return {s:x,months:ms,total:ms.length*feeOf(x)}; }).filter(r=>r.months.length>=Math.max(1,DREP.min));
+  const sm=new Map(rows.map(r=>[r.s.id,r]));
+  return {rows,sorted:sorted(rows.map(r=>r.s)).map(x=>sm.get(x.id))};
+}
+function duesRepHtml(){
+  const {sorted:rows}=duesRepList(), isM=DREP.mode==='month';
+  const tags=[DREP.stage||'كل المراحل']; if(DREP.grade) tags.push(DREP.grade); if(!isM&&DREP.min>1) tags.push('عليهم '+nAr(DREP.min)+' شهور فأكثر');
+  const total=rows.reduce((a,r)=>a+r.total,0), cols=isM?5:6; let n=0;
+  const body=groupList(rows.map(r=>r.s)).map(g=>{ const its=g.items.map(x=>rows.find(r=>r.s.id===x.id)), sub=its.reduce((a,r)=>a+r.total,0);
+    return `<tr class="blk grp"><td colspan="${cols}"><span>${esc(g.stage)} — ${esc(g.grade)}</span><em>${nAr(its.length)} طالب • ${money(sub)}</em></td></tr>`+its.map(r=>{ n++; const x=r.s, ph=v=>`<td dir="ltr" style="text-align:right">${esc(nAr(v||'—'))}</td>`;
+      return `<tr class="blk"><td class="num">${nAr(n)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr" style="text-align:right">${esc(nAr(x.code||''))}</td>${ph(x.parentPhone)}${isM?'':`<td>${mTag(r.months)} <small>(${nAr(r.months.length)})</small></td>`}<td><b class="bad">${r.total?money(r.total):'بدون سعر'}</b></td></tr>`; }).join(''); }).join('');
+  const foot=`<tr class="blk tot"><td colspan="${cols-1}">إجمالي المستحق (${nAr(rows.length)} طالب)</td><td>${money(total)}</td></tr>`;
+  const per=isM?monthLabel(DREP.month)+' — شهر '+mNum(DREP.month):'سنة '+nAr(DREP.year);
+  return `<div class="srp" id="srp">
+    <div class="srp-h blk"><img src="${esc(avSrc())}" alt=""><div><b>${esc(S.settings.centerName)}</b><small>كشف المستحقات</small></div><div class="srp-date">${dateNum(stamp())}</div></div>
+    <div class="srp-who blk prp-who" style="--c:#b91c1c"><div class="srp-nm"><h2>الطلاب غير المسددين</h2><div class="srp-tags"><span class="g">${per}</span>${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+      <div class="prp-big"><b>${nAr(rows.length)}</b><small>${money(total)}</small></div></div>
+    ${body?`<table class="srp-t prp-t"><thead><tr><th>#</th><th>اسم الطالب</th><th>الكود</th><th>هاتف ولي الأمر</th>${isM?'':'<th>الشهور غير المسددة</th>'}<th>المستحق</th></tr></thead><tbody>${body}${foot}</tbody></table>`:'<div class="srp-empty blk">🎉 لا توجد مستحقات في هذا النطاق</div>'}
+    <div class="srp-f blk">${esc(S.settings.centerName)} • صدر بتاريخ ${dateNum(stamp())}</div></div>`;
+}
+function duesRepOpen(){
+  if(!DREP.month) DREP.month=payCur(); if(!DREP.year) DREP.year=payCur().slice(0,4);
+  openModal(`<h3>${ic('idcard')} طباعة كشف المستحقات</h3>
+    <div class="fg"><div class="full"><label>الفترة</label><div class="gsel" id="drMode"><button type="button" data-v="month" onclick="DREP.mode='month';duesRepSet()">${ic('cal')}شهر معين</button><button type="button" data-v="year" onclick="DREP.mode='year';duesRepSet()">${ic('layers')}السنة كلها</button></div></div>
+    <div id="drMW"><label>الشهر</label><input id="drMonth" type="month" value="${DREP.month}" onchange="DREP.month=this.value||payCur();duesRepSet()"></div>
+    <div id="drYW"><label>السنة</label><input id="drYear" type="number" min="2020" max="2100" value="${DREP.year}" onchange="DREP.year=this.value||payCur().slice(0,4);duesRepSet()"></div>
+    <div id="drMinW"><label>عدد الشهور غير المسددة</label><select id="drMin" onchange="DREP.min=+this.value;duesRepSet()"><option value="1">أي عدد (شهر فأكثر)</option><option value="2">شهرين فأكثر</option><option value="3">٣ شهور فأكثر</option><option value="4">٤ شهور فأكثر</option></select></div>
+    <div><label>المرحلة</label><select id="drStage" onchange="DREP.stage=this.value;DREP.grade='';duesRepSet()"><option value="">كل المراحل</option>${Object.keys(STAGES).map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div><label>الصف</label><select id="drGrade" onchange="DREP.grade=this.value;duesRepSet(true)"></select></div></div>
+    <div class="siacts" style="position:static;margin:12px 0"><button class="btn gold" onclick="duesRepPrint()">🖨️ طباعة</button><button class="btn" onclick="duesRepPdf()">${ic('download')} تنزيل PDF</button><button class="btn" onclick="closeModal()">إغلاق</button></div>
+    <div class="sipaper" id="drv"></div>`,true);
+  $('#drStage').value=DREP.stage; $('#drMin').value=DREP.min; duesRepSet();
+}
+function duesRepSet(){
+  const g=$('#drGrade'); if(!gradesOf(DREP.stage).includes(DREP.grade)) DREP.grade='';
+  g.innerHTML='<option value="">'+(DREP.stage?'كل الصفوف':'كل الصفوف (اختر مرحلة أولًا)')+'</option>'+gradesOf(DREP.stage).map(x=>`<option ${DREP.grade===x?'selected':''}>${x}</option>`).join('');
+  document.querySelectorAll('#drMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===DREP.mode));
+  const m=DREP.mode==='month'; $('#drMW').style.display=m?'':'none'; $('#drYW').style.display=m?'none':''; $('#drMinW').style.display=m?'none':'';
+  $('#drv').innerHTML=duesRepHtml();
+}
+function duesRepPrint(){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=duesRepHtml(); setTimeout(()=>window.print(),300); }
+async function duesRepPdf(){
+  toast('جارٍ تجهيز ملف PDF…');
+  try{ siSave(await siMakePdf(duesRepHtml()),'كشف المستحقات '+(DREP.mode==='month'?DREP.month:DREP.year)+'.pdf'); toast('تم تنزيل الملف','ok'); }
   catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); }
 }
 
