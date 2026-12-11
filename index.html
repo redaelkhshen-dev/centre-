@@ -1502,9 +1502,9 @@ const money = n => (Number(n)||0).toLocaleString('en-US')+' ج';
 const PAY_LAG=1;
 const mNum=m=>String(+String(m).split('-')[1]);
 const mTag=ms=>'شهر '+ms.map(mNum).join(' و ');
-const dueLbl=d=>d.months.length?'غير مسدد '+mTag(d.months):d.fresh?'مشترك جديد':'مسدد '+mTag([payCur()]);
+const dueLbl=d=>d.months.length?'غير مسدد '+mTag(d.months):d.special?'ظروف خاصة':d.fresh?'مشترك جديد':'مسدد '+mTag([payCur()]);
 const payCur=()=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-PAY_LAG); return ym(d); };
-const inMonth=(s,m)=>!s.startMonth||s.startMonth<=m||!!S.pays[s.id+'_'+m];
+const inMonth=(s,m)=>S.pays[s.id+'_'+m]?true:(s.finState!=='special'&&(!s.startMonth||s.startMonth<=m));
 function monthsFrom(start){
   const out=[]; let [y,m]=(start||ym(new Date())).split('-').map(Number);
   const [cy,cm]=payCur().split('-').map(Number);
@@ -1659,6 +1659,7 @@ function filtered(list,useStatus=true){
 }
 function duesOf(s){
   if(s.status!=='active') return {months:[],total:0,fee:0};
+  if(s.finState==='special') return {months:[],total:0,fee:feeOf(s),special:true};
   const fee=feeOf(s);
   const months=monthsFrom(s.startMonth).filter(m=>!S.pays[s.id+'_'+m]);
   return {months,total:months.length*fee,fee,fresh:!months.length&&(s.startMonth||ym(new Date()))>payCur()};
@@ -1819,7 +1820,7 @@ function stuRow(s,cnt,last){
     <td>${feeOf(s)?`<b>${money(feeOf(s))}</b><br><small style="color:var(--muted)">${p?esc(p.name):'بدون خطة'}</small>`:'<span class="badge b-amber">بدون سعر</span>'}</td>
     <td><span class="badge ${s.status==='active'?'b-green':'b-gray'}">${s.status==='active'?'نشط':'موقوف'}</span></td>
     <td>${cnt[s.id]||0} يوم<br><small style="color:var(--muted)">${last[s.id]?'آخر حضور: '+last[s.id]:'لم يحضر بعد'}</small></td>
-    <td>${s.status==='active'?`<div class="dlbl ${d.months.length?'bad':'ok'}">${dueLbl(d)}</div>`:''}${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:(s.status==='active'?(d.fresh?'<span class="badge b-green">جديد • لا مستحقات</span>':'<span class="badge b-green">مسدد</span>'):'—')}</td>
+    <td>${s.status==='active'?`<div class="dlbl ${d.months.length?'bad':'ok'}">${dueLbl(d)}</div>`:''}${d.months.length?`<span class="badge b-red">${d.months.length} شهر • ${money(d.total)}</span>`:(s.status==='active'?(d.special?'<span class="badge b-amber">ظروف خاصة • معفى</span>':d.fresh?'<span class="badge b-green">جديد • لا مستحقات</span>':'<span class="badge b-green">مسدد</span>'):'—')}</td>
     <td>${stuActs(s)}</td></tr>`;
 }
 function stuActs(s){
@@ -1833,7 +1834,7 @@ function stuCard(s,cnt,last){
     <div class="mgrid2"><div class="mchip"><small>الاشتراك</small><b>${feeOf(s)?money(feeOf(s)):'بدون سعر'}</b></div>
       <div class="mchip"><small>حضور الشهر</small><b>${cnt[s.id]||0} يوم</b></div>
       <div class="mchip"><small>آخر حضور</small><b style="font-size:12px">${last[s.id]||'—'}</b></div>
-      <div class="mchip ${d.months.length?'bad':'ok'}"><small>${s.status==='active'?dueLbl(d):'المستحق'}</small><b>${d.months.length?money(d.total):(s.status==='active'?(d.fresh?'لا مستحقات':'مسدد'):'—')}</b></div></div>
+      <div class="mchip ${d.months.length?'bad':'ok'}"><small>${s.status==='active'?dueLbl(d):'المستحق'}</small><b>${d.months.length?money(d.total):(s.status==='active'?(d.special?'معفى':d.fresh?'لا مستحقات':'مسدد'):'—')}</b></div></div>
     <div class="sr-act">${stuIcons(s)}</div></div>`;
 }
 function stuIcons(s){ return `<button class="ib" title="الملف و QR" onclick="openStudent('${s.id}')">${ic('eye')}</button><button class="ib" title="تعديل" onclick="studentForm('${s.id}')">${ic('edit')}</button><button class="ib" title="واتساب" onclick="wa('${esc(s.phone)}','')">${ic('msg')}</button><button class="ib danger" title="حذف" onclick="delStudent('${s.id}')">${ic('trash')}</button>`; }
