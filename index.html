@@ -523,6 +523,19 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .mbx input:not(:placeholder-shown)~.mbx-x{display:grid}.mbx input:not(:placeholder-shown)~.mbx-k{display:none}
 .mbx-k{position:absolute;left:12px;font:700 11px/1 inherit;padding:5px 8px;border-radius:8px;color:var(--muted);border:1px solid var(--line);background:rgba(128,128,128,.10);pointer-events:none}
 @media(max-width:700px){.mbx-k{display:none}.manual .mbx input{padding-left:50px}}
+/* شريط علوي: التاريخ + الوضع + الخروج */
+.topbar .today{padding:6px 16px 6px 8px;gap:10px;border-radius:99px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 6px 16px -10px rgba(0,0,0,.6)}
+.topbar .today svg.i{width:30px;height:30px;padding:7px;border-radius:50%;background:linear-gradient(135deg,#e7c55a,#b98a12);color:#fff;box-shadow:0 3px 8px -2px rgba(185,138,18,.6);flex:none;stroke-width:2.2}
+.topbar .today small{font-size:11.5px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);font-weight:800}
+.topbar .today b{font-size:13.5px;letter-spacing:.2px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.top-actions .btn.ico{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:99px;font-weight:800;font-size:13.5px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px -8px rgba(0,0,0,.6);transition:.18s}
+.top-actions .btn.ico svg.i{width:18px;height:18px;stroke-width:2.2}
+.top-actions .btn.ico:hover{transform:translateY(-1px);border-color:var(--gold);color:var(--gold)}
+.top-actions .btn.ico:active{transform:scale(.96)}
+.top-actions .btn.ico.lo{color:#ef4444;border-color:rgba(239,68,68,.35);background:linear-gradient(180deg,rgba(239,68,68,.12),rgba(239,68,68,.04))}
+.top-actions .btn.ico.lo:hover{background:#ef4444;color:#fff;border-color:#ef4444}
+@media(max-width:700px){.top-actions .btn.ico{height:38px;padding:0 13px}.topbar .today{justify-content:center;padding:6px 14px}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -1440,7 +1453,7 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
     <div class="today" id="todayChip" aria-label="تاريخ اليوم"></div>
     <div class="top-actions">
       <button class="btn ico" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
-      <button class="btn ico" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
+      <button class="btn ico lo" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
     </div>
   </div>
   <div class="layout">
