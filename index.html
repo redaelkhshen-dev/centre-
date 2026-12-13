@@ -511,6 +511,18 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 :root:not([data-theme=light]) .skipb{color:#cbd5e1;background:linear-gradient(180deg,#2a2f3a,#1d212a);border-color:#3d4452;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 2px 6px rgba(0,0,0,.35)}
 :root:not([data-theme=light]) .skipb:hover{color:#fff;border-color:#64748b}
 .pt-n{display:inline-block;min-width:22px;padding:0 7px;margin-inline-start:6px;border-radius:99px;background:#16a34a;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.manual .mbx{position:relative;display:flex;align-items:center}
+.manual .mbx input{padding:16px 54px 16px 78px;font-size:16px;font-weight:600;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--gold) 35%,var(--line));background:var(--bg);box-shadow:inset 0 2px 6px rgba(0,0,0,.08);-webkit-appearance:none;appearance:none}
+.manual .mbx input::-webkit-search-cancel-button{display:none}
+.manual .mbx input::placeholder{font-weight:500;opacity:.7}
+.mbx-i{position:absolute;inset-inline-start:10px;right:10px;left:auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#e7c55a,#b98a12);color:#fff;box-shadow:0 4px 10px -3px rgba(185,138,18,.6);pointer-events:none;transition:.2s}
+.mbx-i svg{width:19px;height:19px;stroke-width:2.4}
+.manual .mbx:focus-within .mbx-i{transform:scale(1.08) rotate(-8deg)}
+.mbx-x{position:absolute;left:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(128,128,128,.22);color:inherit;display:none;place-items:center;cursor:pointer;padding:0}
+.mbx-x svg{width:14px;height:14px}
+.mbx input:not(:placeholder-shown)~.mbx-x{display:grid}.mbx input:not(:placeholder-shown)~.mbx-k{display:none}
+.mbx-k{position:absolute;left:12px;font:700 11px/1 inherit;padding:5px 8px;border-radius:8px;color:var(--muted);border:1px solid var(--line);background:rgba(128,128,128,.10);pointer-events:none}
+@media(max-width:700px){.mbx-k{display:none}.manual .mbx input{padding-left:50px}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2277,7 +2289,7 @@ const V={
       </div>
       <div class="scancol">
         <div id="scanres" class="scanres idle"></div>
-        <div class="manual"><input id="manual" placeholder="🔎 بحث يدوي: اسم الطالب أو الكود أو الهاتف" autocomplete="off" oninput="manualSearch(this.value)" onkeydown="if(event.key==='Enter')manualEnter()"><div id="msug"></div></div>
+        <div class="manual"><div class="mbx"><i class="mbx-i">${ic('search')}</i><input id="manual" type="search" enterkeyhint="search" placeholder="ابحث بالاسم أو الكود أو الهاتف" autocomplete="off" oninput="manualSearch(this.value)" onkeydown="if(event.key==='Enter')manualEnter()"><button type="button" class="mbx-x" aria-label="مسح" onclick="const i=$('#manual');i.value='';manualSearch('');i.focus()">${ic('close')}</button><kbd class="mbx-k">Enter ↵</kbd></div><div id="msug"></div></div>
         <div id="scanlist"></div>
       </div></div>`,
     body:()=>''
