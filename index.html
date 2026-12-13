@@ -1478,7 +1478,7 @@ const CONFIGURED = firebaseConfig.apiKey !== "YOUR_API_KEY";
 const ADMIN_EMAIL = "admin@example.com";
 const PIN_PREFIX = "centre-";
 const USER_EMAIL = "user@example.com";
-const USER_VIEWS = ['scan','students','attendance','payments'];
+const USER_VIEWS = ['scan','students','attendance','payments','sinfo'];
 const isUser = () => (window.ROLE||'admin')==='user';
 let db, auth;
 if (CONFIGURED) {
@@ -1737,7 +1737,7 @@ function renderNav(){
 function openMore(){
   let i=0;
   const b=(act,ic_,l,d,c)=>`<button class="mt ${c||''}" style="--i:${i++}" onclick="${act}"><span class="mi">${ic(ic_)}</span><span class="mx"><b>${l}</b><small>${d}</small></span></button>`;
-  if(isUser()){ openModal(`<div class="mgrab"></div><div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div><div class="moregrid">${b('closeModal();doLogout()','logout','تسجيل الخروج','إنهاء الجلسة','danger wide2')}</div>`,false,'more'); return; }
+  if(isUser()){ openModal(`<div class="mgrab"></div><div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div><div class="moregrid">${b("closeModal();go('sinfo')",'idcard','بيانات طالب','تقرير PDF وواتساب')}${b('closeModal();doLogout()','logout','تسجيل الخروج','إنهاء الجلسة','danger wide2')}</div>`,false,'more'); return; }
   openModal(`<div class="mgrab"></div>
     <div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div>
     <div class="moregrid">
