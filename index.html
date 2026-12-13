@@ -548,6 +548,28 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .setsec.dz .sh>i{background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.4)}
 .bkc .t{display:flex;align-items:center;gap:8px}.bkc .bki{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);flex:none}.bkc .bki svg{width:16px;height:16px}
 .bkc .btn svg.i{width:15px;height:15px}
+/* نظرة عامة: الإجراءات السريعة وآخر العمليات */
+.ovx-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-2px 0 14px}
+.ovx-qa button{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 10px;border-radius:16px;font:800 14px/1 inherit;color:inherit;cursor:pointer;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);box-shadow:0 6px 16px -12px rgba(0,0,0,.7);transition:.18s}
+.ovx-qa button svg{width:20px;height:20px;color:var(--gold);flex:none}
+.ovx-qa button:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 10px 22px -12px rgba(185,138,18,.6)}
+.ovx-qa button:nth-child(4) svg{color:var(--red)}
+.ovr{padding:18px 20px}.ovr-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.ovr-h h5{margin:0}
+.ovr-tabs{display:flex;gap:6px;padding:4px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.ovr-tabs button{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;border:0;background:transparent;color:var(--muted);font:700 12.5px/1 inherit;cursor:pointer;transition:.15s}
+.ovr-tabs button em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(128,128,128,.18)}
+.ovr-tabs button.on{background:linear-gradient(135deg,#e7c55a,#b98a12);color:#fff;box-shadow:0 4px 10px -4px rgba(185,138,18,.7)}.ovr-tabs button.on em{background:rgba(255,255,255,.28)}
+.ovr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ovr-e{--k:var(--gold);position:relative;display:flex;align-items:center;gap:12px;padding:11px 14px 11px 12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;overflow:hidden;transition:.15s}
+.ovr-e::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--k)}
+.ovr-e.ok{--k:var(--green)}.ovr-e.bad{--k:var(--red)}
+.ovr-e:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--k) 55%,var(--line))}
+.ovr-e>i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent);border:1px solid color-mix(in srgb,var(--k) 30%,transparent)}.ovr-e>i svg{width:19px;height:19px}
+.ovr-m{flex:1;min-width:0}.ovr-m b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovr-m small{color:var(--muted);font-size:12px}
+.ovr-s{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.ovr-t{font-size:11.5px;font-weight:800;padding:2px 10px;border-radius:99px;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent);white-space:nowrap}
+.ovr-s strong{font-size:14px}.ovr-s small{color:var(--muted);font-size:11px;white-space:nowrap}
+@media(max-width:760px){.ovx-qa{grid-template-columns:1fr 1fr}.ovr-g{grid-template-columns:1fr}.ovr{padding:14px}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2155,6 +2177,7 @@ const V={
       const gRow=g=>{ const n=groupCount(g.id), cap=Number(g.capacity)||0; return `<div class="ovx-g"><i>${ic('layers')}</i><div><b>${esc(g.name)}</b><small>${esc(g.grade||'')}${g.teacherName?' • '+esc(g.teacherName):''}</small></div><span class="ovx-t">${ic('clock')}${esc(groupTime(g))}</span><em>${nAr(n)}${cap?' / '+nAr(cap):''}</em></div>`; };
       return `<div class="ovx-hero"><div class="ovx-hl"><small>${greet} 👋</small><h2>${esc(S.settings.centerName||'سنتر مسيو رضا')}</h2><p>${ic('cal')}${dn} — ${dateAr(t)}</p></div>
         <div class="ovx-hc"><div><b>${nAr(gToday.length)}</b><span>مجموعة اليوم</span></div><div><b>${nAr(pres)}</b><span>حضور</span></div><div><b>${nAr(abs)}</b><span>غياب</span></div></div></div>
+      <div class="ovx-qa"><button onclick="go('scan')">${ic('scan')}<span>تسجيل حضور</span></button><button onclick="go('payments')">${ic('wallet')}<span>تسجيل دفع</span></button><button onclick="go('students');setTimeout(()=>studentForm(),150)">${ic('users')}<span>إضافة طالب</span></button><button onclick="go('dues')">${ic('alert')}<span>المستحقات</span></button></div>
       <div class="ovg">
         ${oc('c-st','users',nAr(S.students.length),'إجمالي الطلاب',nAr(act.length)+' نشط')}
         ${oc('c-gp','layers',nAr(gAll.length),'عدد المجاميع',gToday.length?nAr(gToday.length)+' اليوم':'لا مجاميع اليوم')}
@@ -2172,8 +2195,7 @@ const V={
       <div class="ovmoney ${hasT?'':'solo'}"><div class="ovm-h"><i>${ic('wallet')}</i><b>الحسابات — ${monthLabel(m)}</b></div>
         <div class="ovm-b">${seg('gold','cash','محصّل الشهر',money(coll),'من اشتراكات الطلاب')}${hasT?seg('out','cap','مدفوع للمدرسين',money(tp),nAr(tpc)+'٪ من المحصّل')+seg('net','chart','الصافي بعد خصم المدرسين',money(net),'نصيب السنتر'):''}</div>
         ${hasT?`<div class="ovbar" title="نسبة ما دُفع للمدرسين"><i style="width:${tpc}%"></i></div>`:''}</div>
-      <div class="card ovx-c"><h5>${ic('clock')}آخر العمليات</h5>
-        ${recent.length?`<div class="ovx-tl">${recent.map(r=>`<div class="ovx-e ${r.k==='att'?(r.status==='present'?'ok':'bad'):'pay'}"><i>${ic(r.k==='att'?(r.status==='present'?'check':'close'):'wallet')}</i><div><b>${esc(r.studentName)}</b><small>${r.k==='att'?(r.status==='present'?'حضور':'غياب'):'دفع '+monthLabel(r.month)}</small></div><span>${esc(r.day||'')} ${esc(r.date||'')} ${esc(r.time||'')}</span></div>`).join('')}</div>`:'<div class="empty">لا توجد عمليات بعد</div>'}</div>`;
+      ${ovRecentHtml()}`;
     }
   },
   students:{
@@ -3249,6 +3271,18 @@ function paidToday(){
   const t=ymd(new Date()), by=new Map();
   Object.values(S.pays).forEach(p=>{ if(p&&p.date===t){ const x=S.students.find(v=>v.id===p.studentId); if(!x) return; if(!by.has(x.id)) by.set(x.id,{s:x,ps:[]}); by.get(x.id).ps.push(p); } });
   return {t,by,stu:[...by.values()].map(v=>v.s)};
+}
+const relAgo=ms=>{ if(!ms) return ''; const d=Math.max(0,Date.now()-ms), m=Math.floor(d/60000); if(m<1) return 'الآن'; if(m<60) return 'منذ '+nAr(m)+' د'; const h=Math.floor(m/60); if(h<24) return 'منذ '+nAr(h)+' س'; const dd=Math.floor(h/24); return dd===1?'أمس':'منذ '+nAr(dd)+' أيام'; };
+function ovRecentHtml(){
+  const f=S.ui.ovf||'all';
+  const all=[...Object.values(S.att).map(a=>({...a,k:'att'})),...Object.values(S.pays).map(p=>({...p,k:'pay'}))].filter(r=>r.studentName).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const nA=all.filter(r=>r.k==='att').length, nP=all.length-nA;
+  const list=all.filter(r=>f==='all'||r.k===f).slice(0,12);
+  const tab=(k,l,n)=>`<button class="${f===k?'on':''}" onclick="S.ui.ovf='${k}';render()">${l}<em>${nAr(n)}</em></button>`;
+  const ev=r=>{ const att=r.k==='att', ok=att&&r.status==='present', cls=att?(ok?'ok':'bad'):'pay', lbl=att?(ok?'حضور':'غياب'):'دفع شهر '+mNum(r.month), x=S.students.find(v=>v.id===r.studentId);
+    return `<div class="ovr-e ${cls}"${x?` onclick="openStudent('${x.id}')"`:''}><i>${ic(att?(ok?'check':'close'):'wallet')}</i><div class="ovr-m"><b>${esc(r.studentName)}</b><small>${x&&x.grade?esc(x.grade):''}</small></div><div class="ovr-s">${att?`<span class="ovr-t">${lbl}</span>`:`<span class="ovr-t">${lbl}</span>${isUser()?'':`<strong>${money(+r.amount||0)}</strong>`}`}<small>${esc(r.time||'')}${r.createdAt?' • '+relAgo(r.createdAt):''}</small></div></div>`; };
+  return `<div class="card ovx-c ovr"><div class="ovr-h"><h5>${ic('clock')}آخر العمليات</h5><div class="ovr-tabs">${tab('all','الكل',all.length)}${tab('att','الحضور',nA)}${tab('pay','المدفوعات',nP)}</div></div>
+    ${list.length?`<div class="ovr-g">${list.map(ev).join('')}</div>`:'<div class="empty">لا توجد عمليات بعد</div>'}</div>`;
 }
 function showPaidToday(){
   const {t,by,stu}=paidToday(), list=sorted(stu), money_=ps=>ps.reduce((a,p)=>a+(+p.amount||0),0), total=[...by.values()].reduce((a,v)=>a+money_(v.ps),0);
