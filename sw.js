@@ -1,7 +1,7 @@
 /* Service worker — يجعل لوحة التحكم تعمل بدون إنترنت.
    - الصفحة نفسها: الشبكة أولًا (حتى لا تظهر نسخة قديمة) ثم المخزّن عند انقطاع الاتصال.
    - مكتبات CDN والخطوط: من المخزّن أولًا ثم تحديثها بالخلفية. */
-const CACHE = 'centre-shell-v118';
+const CACHE = 'centre-shell-v119';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.jpg'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -35,8 +35,8 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
       return res;
     });
-    /* إنترنت بطيء: بعد 2.5 ثانية نعرض النسخة المخزّنة فورًا (والتحديث يكتمل بالخلفية) */
-    e.respondWith(Promise.race([net.catch(() => fallback()), new Promise(res => setTimeout(() => res(fallback()), 2500))]).then(x => x || net));
+    /* إنترنت بطيء: بعد 1.5 ثانية نعرض النسخة المخزّنة فورًا (والتحديث يكتمل بالخلفية) */
+    e.respondWith(Promise.race([net.catch(() => fallback()), new Promise(res => setTimeout(() => res(fallback()), 1500))]).then(x => x || net));
     return;
   }
   if (CDN_HOSTS.includes(u.hostname)) {

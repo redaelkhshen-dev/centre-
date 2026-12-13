@@ -14,7 +14,8 @@
 <meta name="theme-color" content="#0b0a08">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#0b0a08;--panel:#14120e;--panel2:#1b1812;--line:#2b2518;--gold:#d9ac3f;--gold2:#a8801f;--text:#f4efe3;--muted:#9a917c;--green:#34c77b;--red:#ef5a5a;--amber:#f0b429;--blue:#5aa9ef}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1444,10 +1445,19 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* مكتبات ثقيلة تُحمَّل عند الحاجة (وفي وقت الفراغ) حتى يفتح النظام أسرع */
+window.LIBS={scan:['https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',function(){return window.Html5Qrcode}],
+  xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',function(){return window.XLSX}],
+  canvas:['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',function(){return window.html2canvas}],
+  pdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',function(){return window.jspdf}]};
+window.loadLib=function(k){var L=LIBS[k];if(L[1]())return Promise.resolve(true);if(L.p)return L.p;
+  L.p=new Promise(function(ok,no){var s=document.createElement('script');s.src=L[0];s.onload=function(){ok(true)};s.onerror=function(){L.p=null;s.remove();no(new Error('lib'))};document.head.appendChild(s);});return L.p;};
+window.loadLibs=function(ks){return Promise.all(ks.map(loadLib));};
+addEventListener('load',function(){var go=function(){['scan','pdf','canvas','xlsx'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){setTimeout(function(){loadLib(k).then(r,r)},400)})})},Promise.resolve())};
+  if(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||'')))return;
+  (window.requestIdleCallback||function(f){setTimeout(f,2500)})(go,{timeout:6000});});
+</script>
 <script>
 /* =====================================================
    1) ضع بيانات مشروع Firebase هنا (Project settings > Your apps > Web)
@@ -2561,7 +2571,7 @@ function doPrintCards(){
   setTimeout(()=>{ try{ window.print(); }catch(e){ toast('تعذرت الطباعة — استخدم «تنزيل PDF»','err'); } },350);
 }
 async function cardsPdf(){
-  if(typeof html2canvas==='undefined'||!window.jspdf){ toast('مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة','err'); return; }
+  try{ await loadLibs(['canvas','pdf']); }catch(e){ toast('مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة','err'); return; }
   const btns=document.querySelectorAll('.cact button'); btns.forEach(b=>b.disabled=true); toast('جارٍ تجهيز ملف PDF…','ok');
   const {_sl,html}=buildCards(CARDS_LIST); const box=document.createElement('div'); box.id='pdfBox'; box.innerHTML=html; document.body.appendChild(box); fillQrFallback(box,_sl);
   try{
@@ -2663,6 +2673,7 @@ async function startScan(){
   starting=true; S.scan.camErr=''; updateCamUi();
   try{
     if(!window.isSecureContext) throw new Error('insecure');
+    await loadLib('scan');
     const cfg=typeof Html5QrcodeSupportedFormats!=='undefined'?{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false}:{verbose:false};
     scanner=new Html5Qrcode('reader',cfg);
     await scanner.start({facingMode:S.scan.facing},{fps:12,aspectRatio:1},txt=>onDecode(txt),()=>{});
@@ -2955,7 +2966,8 @@ function exportJSON(){
     data:{students:S.students.map(strip),attendance:Object.values(S.att).map(strip),payments:Object.values(S.pays).map(strip),groups:Object.values(S.groups).map(strip),plans:Object.values(S.plans).map(strip),teachers:Object.values(S.teachers).map(strip),teacherMonths:Object.values(S.tm).map(strip),settings:{...S.settings}}};
   dl(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),`centre-backup-${stamp()}.json`); markBackup(); toast('تم تنزيل النسخة الكاملة','ok');
 }
-function exportXLSX(){
+async function exportXLSX(){
+  try{ await loadLib('xlsx'); }catch(e){}
   if(typeof XLSX==='undefined'){ toast('مكتبة Excel لم تُحمَّل — تأكد من الاتصال بالإنترنت أو استخدم CSV','err'); return; }
   const r=dataSheets(), wb=XLSX.utils.book_new();
   [['الطلاب','students'],['الحضور','attendance'],['المدفوعات','payments'],['المستحقات','dues'],['المجاميع','groups'],['الأسعار','plans']].forEach(([name,k])=>{
@@ -3325,7 +3337,8 @@ function siScan(){
   openModal(`<h3>${ic('scan')} مسح كود الطالب</h3><div id="sqr" style="width:100%;border-radius:16px;overflow:hidden;background:#000;min-height:260px"></div><div id="sqerr" style="color:var(--muted);font-size:13px;margin-top:10px;text-align:center">وجّه الكاميرا نحو الـ QR الخاص بالطالب</div><div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`);
   setTimeout(async()=>{
     try{
-      if(!window.isSecureContext||typeof Html5Qrcode==='undefined') throw new Error('x');
+      if(!window.isSecureContext) throw new Error('x');
+      await loadLib('scan');
       siScanner=new Html5Qrcode('sqr',{verbose:false});
       await siScanner.start({facingMode:'environment'},{fps:12,aspectRatio:1},txt=>{
         const s=findByCode(normCode(String(txt).split('|')[0]));
@@ -3341,7 +3354,7 @@ function siPrint(){
   const s=siCur(); if(!s) return; const pa=$('#printArea'); pa.className='report'; pa.innerHTML=siReport(s); setTimeout(()=>window.print(),300);
 }
 async function siMakePdf(s){
-  if(typeof html2canvas==='undefined'||!window.jspdf) throw new Error('lib');
+  try{ await loadLibs(['canvas','pdf']); }catch(e){ throw new Error('lib'); }
   const host=document.createElement('div'); host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';
   host.innerHTML=typeof s==='string'?s:siReport(s); document.body.appendChild(host);
   try{
