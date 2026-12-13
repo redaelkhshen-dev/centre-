@@ -536,6 +536,18 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .top-actions .btn.ico.lo{color:#ef4444;border-color:rgba(239,68,68,.35);background:linear-gradient(180deg,rgba(239,68,68,.12),rgba(239,68,68,.04))}
 .top-actions .btn.ico.lo:hover{background:#ef4444;color:#fff;border-color:#ef4444}
 @media(max-width:700px){.top-actions .btn.ico{height:38px;padding:0 13px}.topbar .today{justify-content:center;padding:6px 14px}}
+/* الإعدادات */
+.sethead{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
+.sethead>i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#e7c55a,#b98a12);color:#fff;box-shadow:0 8px 18px -8px rgba(185,138,18,.8)}.sethead>i svg{width:24px;height:24px}
+.sethead h3{margin:0;font-size:20px}.sethead small{color:var(--muted);font-size:12.5px}
+.setsec{border-radius:20px;padding:16px;box-shadow:0 8px 24px -18px rgba(0,0,0,.6);transition:.2s}
+.setsec:hover{border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.setsec .sh{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.setsec .sh>i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}.setsec .sh>i svg{width:20px;height:20px}
+.setsec .sh h5{margin:2px 0 3px;font-size:16px}.setsec .sh .sub{margin:0}
+.setsec.dz .sh>i{background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.4)}
+.bkc .t{display:flex;align-items:center;gap:8px}.bkc .bki{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);flex:none}.bkc .bki svg{width:16px;height:16px}
+.bkc .btn svg.i{width:15px;height:15px}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -1726,6 +1738,14 @@ const ICONS={
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
  userx:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+ box:'<path d="m21 8-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+ home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
  check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
@@ -2854,34 +2874,34 @@ function openSettings(){
   if(isUser()) return;
   const c=backupCounts(), lb=S.settings.lastBackupAt;
   const age=lb?Math.floor((Date.now()-lb)/86400000):null;
-  openModal(`<h3>⚙️ الإعدادات</h3>
-    <div class="setsec"><h5>🖼️ صورة لوحة التحكم</h5><div class="sub">الصورة تظهر في شاشة الدخول وشاشة الافتتاح وأعلى اللوحة. اختر أي صورة وسيتم قصّها على شكل دائرة تلقائيًا.</div>
+  openModal(`<div class="sethead"><i>${ic('sliders')}</i><div><h3>الإعدادات</h3><small>إدارة الهوية والأمان والنسخ الاحتياطي</small></div></div>
+    <div class="setsec"><div class="sh"><i>${ic('camera')}</i><div><h5>صورة لوحة التحكم</h5><div class="sub">الصورة تظهر في شاشة الدخول وشاشة الافتتاح وأعلى اللوحة. اختر أي صورة وسيتم قصّها على شكل دائرة تلقائيًا.</div></div></div>
       <div class="av-row"><div class="av-prev"><img src="${esc(avSrc())}" alt=""></div>
         <div class="av-act"><label class="btn gold sm" for="avFile">${ic('camera')} اختيار صورة</label><input id="avFile" type="file" accept="image/*" hidden onchange="pickAvatar(this)">
         <button class="btn sm" id="avRm" style="${S.settings.avatar?'':'display:none'}" onclick="saveAvatar('')">استعادة الافتراضية</button></div></div></div>
-    <div class="setsec"><h5>🏫 إعدادات عامة</h5><div class="sub">اسم السنتر يظهر في اللوحة وكروت الطباعة. أسعار الاشتراك تُحدَّد من قسم «أسعار الشهور».</div>
+    <div class="setsec"><div class="sh"><i>${ic('home')}</i><div><h5>إعدادات عامة</h5><div class="sub">اسم السنتر يظهر في اللوحة وكروت الطباعة. أسعار الاشتراك تُحدَّد من قسم «أسعار الشهور».</div></div></div>
       <div class="fg"><div class="full"><label>اسم السنتر</label><input id="sName" value="${esc(S.settings.centerName)}"></div></div>
-      <div class="mfoot"><button class="btn gold" onclick="saveSettings()">حفظ الإعدادات</button></div></div>
-    <div class="setsec"><h5>🔐 تغيير الرقم السري</h5><div class="sub">أدخل الرقم الحالي ثم الرقم الجديد (أرقام فقط). يُفضَّل 6 أرقام أو أكثر.</div>
+      <div class="mfoot"><button class="btn gold" onclick="saveSettings()">${ic('check')} حفظ الإعدادات</button></div></div>
+    <div class="setsec"><div class="sh"><i>${ic('lock')}</i><div><h5>تغيير الرقم السري</h5><div class="sub">أدخل الرقم الحالي ثم الرقم الجديد (أرقام فقط). يُفضَّل 6 أرقام أو أكثر.</div></div></div>
       <div class="fg"><div class="full"><label>الرقم السري الحالي</label><input id="pinCur" type="password" inputmode="numeric" autocomplete="off" dir="ltr"></div>
       <div><label>الرقم السري الجديد</label><input id="pinNew" type="password" inputmode="numeric" autocomplete="off" dir="ltr"></div>
       <div><label>تأكيد الرقم الجديد</label><input id="pinCf" type="password" inputmode="numeric" autocomplete="off" dir="ltr" onkeydown="if(event.key==='Enter')changePin()"></div></div>
       <div class="mfoot"><button class="btn gold" onclick="changePin()">تغيير الرقم السري</button></div></div>
-    <div class="setsec"><h5>👤 حساب المستخدم</h5><div class="sub">مستخدم بصلاحيات محدودة: ماسح QR، الطلاب، الحضور والغياب، المدفوعات فقط — بدون الإيراد المحصّل أو إجمالي المستحقات. ${S.settings.userPin?'الرقم الحالي: <b dir="ltr">'+esc(S.settings.userPin)+'</b>':'لم يتم إنشاء حساب المستخدم بعد.'}</div>
+    <div class="setsec"><div class="sh"><i>${ic('user')}</i><div><h5>حساب المستخدم</h5><div class="sub">مستخدم بصلاحيات محدودة: ماسح QR، الطلاب، الحضور والغياب، المدفوعات فقط — بدون الإيراد المحصّل أو إجمالي المستحقات. ${S.settings.userPin?'الرقم الحالي: <b dir="ltr">'+esc(S.settings.userPin)+'</b>':'لم يتم إنشاء حساب المستخدم بعد.'}</div></div></div>
       <div class="fg"><div class="full"><label>الرقم السري للمستخدم (أرقام فقط، 4 على الأقل)</label><input id="uPin" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(S.settings.userPin||'5555')}"></div></div>
       <div class="mfoot"><button class="btn gold" onclick="saveUserPin()">${S.settings.userPin?'تغيير رقم المستخدم':'إنشاء حساب المستخدم'}</button></div></div>
-    <div class="setsec"><h5>💾 النسخ الاحتياطي</h5><div class="sub">نزّل نسخة من بياناتك بالصيغة التي تناسبك: ${c.students} طالب • ${c.attendance} سجل حضور • ${c.payments} دفعة • ${c.groups} مجموعة • ${c.plans} سعر.</div>
+    <div class="setsec"><div class="sh"><i>${ic('db')}</i><div><h5>النسخ الاحتياطي</h5><div class="sub">نزّل نسخة من بياناتك بالصيغة التي تناسبك: ${c.students} طالب • ${c.attendance} سجل حضور • ${c.payments} دفعة • ${c.groups} مجموعة • ${c.plans} سعر.</div></div></div>
       <div class="lastbk ${lb?(age>7?'b-amber':'b-green'):'b-red'}">${lb?'آخر نسخة احتياطية: '+new Date(lb).toLocaleString('ar-EG')+(age>7?' — مضى أكثر من أسبوع':''):'لم تُنزَّل نسخة احتياطية بعد'}</div>
       <div class="bk">
-        <div class="bkc"><div class="t">📦 نسخة كاملة JSON</div><small>كل البيانات بالتفصيل في ملف واحد. أفضل صيغة للحفظ والأرشفة والاسترجاع لاحقًا.</small><div class="row"><button class="btn sm gold" onclick="exportJSON()">⬇️ تنزيل</button></div></div>
-        <div class="bkc"><div class="t">📊 ملف Excel</div><small>ملف واحد بأوراق منفصلة: الطلاب، الحضور، المدفوعات، المستحقات، المجاميع، الأسعار.</small><div class="row"><button class="btn sm gold" onclick="exportXLSX()">⬇️ تنزيل</button></div></div>
-        <div class="bkc"><div class="t">📄 ملفات CSV</div><small>ملف لكل قسم، يفتح في Excel وGoogle Sheets.</small><div class="row"><button class="btn sm" onclick="exportCSV()">الطلاب</button><button class="btn sm" onclick="exportCSV(true)">المستحقات</button><button class="btn sm" onclick="exportCSVKind('attendance')">الحضور</button><button class="btn sm" onclick="exportCSVKind('payments')">المدفوعات</button><button class="btn sm" onclick="exportCSVKind('groups')">المجاميع</button></div></div>
-        <div class="bkc"><div class="t">🖨️ تقرير PDF / طباعة</div><small>قائمة الطلاب مجمعة حسب المرحلة والصف. اختر «حفظ كـ PDF» من نافذة الطباعة.</small><div class="row"><button class="btn sm gold" onclick="printReport()">🖨️ فتح التقرير</button></div></div>
+        <div class="bkc"><div class="t"><i class="bki">${ic('box')}</i>نسخة كاملة JSON</div><small>كل البيانات بالتفصيل في ملف واحد. أفضل صيغة للحفظ والأرشفة والاسترجاع لاحقًا.</small><div class="row"><button class="btn sm gold" onclick="exportJSON()">${ic('download')} تنزيل</button></div></div>
+        <div class="bkc"><div class="t"><i class="bki">${ic('table')}</i>ملف Excel</div><small>ملف واحد بأوراق منفصلة: الطلاب، الحضور، المدفوعات، المستحقات، المجاميع، الأسعار.</small><div class="row"><button class="btn sm gold" onclick="exportXLSX()">${ic('download')} تنزيل</button></div></div>
+        <div class="bkc"><div class="t"><i class="bki">${ic('file')}</i>ملفات CSV</div><small>ملف لكل قسم، يفتح في Excel وGoogle Sheets.</small><div class="row"><button class="btn sm" onclick="exportCSV()">الطلاب</button><button class="btn sm" onclick="exportCSV(true)">المستحقات</button><button class="btn sm" onclick="exportCSVKind('attendance')">الحضور</button><button class="btn sm" onclick="exportCSVKind('payments')">المدفوعات</button><button class="btn sm" onclick="exportCSVKind('groups')">المجاميع</button></div></div>
+        <div class="bkc"><div class="t"><i class="bki">${ic('printer')}</i>تقرير PDF / طباعة</div><small>قائمة الطلاب مجمعة حسب المرحلة والصف. اختر «حفظ كـ PDF» من نافذة الطباعة.</small><div class="row"><button class="btn sm gold" onclick="printReport()">${ic('printer')} فتح التقرير</button></div></div>
       </div></div>
-    <div class="setsec dz"><h5>⚠️ منطقة الخطر — مسح البيانات</h5><div class="sub">اختر ما تريد مسحه. العملية <b>نهائية ولا يمكن التراجع عنها</b>، فنزّل نسخة احتياطية قبلها. يلزم إدخال الرقم السري للتأكيد.</div>
+    <div class="setsec dz"><div class="sh"><i>${ic('alert')}</i><div><h5>منطقة الخطر — مسح البيانات</h5><div class="sub">اختر ما تريد مسحه. العملية <b>نهائية ولا يمكن التراجع عنها</b>، فنزّل نسخة احتياطية قبلها. يلزم إدخال الرقم السري للتأكيد.</div></div></div>
       <div class="wipeopts" id="wipeOpts">${WIPES.map(w=>`<button type="button" class="wopt ${w.k==='reset'?'rs':''}" data-k="${w.k}" onclick="pickWipe('${w.k}')"><span class="wr"></span><span><b>${w.t}</b><small>${w.d}</small></span></button>`).join('')}</div>
       <div class="fg"><div class="full"><label>الرقم السري للتأكيد</label><input id="wipePin" type="password" inputmode="numeric" autocomplete="off" dir="ltr" onkeydown="if(event.key==='Enter')doWipe()"></div></div>
-      <div class="mfoot"><button class="btn sm" onclick="exportJSON()">⬇️ نسخة احتياطية أولًا</button><button class="btn red" id="wipeBtn" onclick="doWipe()" disabled>${ic('trash')}مسح نهائي</button></div></div>
+      <div class="mfoot"><button class="btn sm" onclick="exportJSON()">${ic('download')} نسخة احتياطية أولًا</button><button class="btn red" id="wipeBtn" onclick="doWipe()" disabled>${ic('trash')}مسح نهائي</button></div></div>
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
   S.wipe='';
 }
