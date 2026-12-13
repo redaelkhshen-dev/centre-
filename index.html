@@ -510,6 +510,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .skipb.full{width:100%;margin-top:6px;padding:9px 12px}
 :root:not([data-theme=light]) .skipb{color:#cbd5e1;background:linear-gradient(180deg,#2a2f3a,#1d212a);border-color:#3d4452;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 2px 6px rgba(0,0,0,.35)}
 :root:not([data-theme=light]) .skipb:hover{color:#fff;border-color:#64748b}
+.pt-n{display:inline-block;min-width:22px;padding:0 7px;margin-inline-start:6px;border-radius:99px;background:#16a34a;color:#fff;font-size:12px;line-height:20px;text-align:center}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2215,7 +2216,7 @@ const V={
   },
   payments:{
     head:()=>banner('💰','المدفوعات','تسجيل دفع الشهور بالتاريخ واليوم',
-      `<input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||payCur();render()">${isUser()?'':`<button class="btn white prbtn" onclick="payRepOpen()">${ic('download')}تقارير وطباعة</button>`}`)+filterBar(false),
+      `<button class="btn white prbtn" onclick="showPaidToday()">${ic('check')}دفعوا اليوم <b class="pt-n">${nAr(paidToday().stu.length)}</b></button><input type="month" style="width:auto" value="${S.payMonth}" onchange="S.payMonth=this.value||payCur();render()">${isUser()?'':`<button class="btn white prbtn" onclick="payRepOpen()">${ic('download')}تقارير وطباعة</button>`}`)+filterBar(false),
     body:()=>{
       const m=S.payMonth; const base=filtered(S.students).filter(s=>s.status==='active'&&inMonth(s,m));
       const pay=s=>S.pays[s.id+'_'+m];
@@ -3199,6 +3200,24 @@ function gradeSecs(list,pfx,sumFn,rowFn){
 }
 
 /* ---------- قائمة الدافعين / غير الدافعين لكل مرحلة ---------- */
+function paidToday(){
+  const t=ymd(new Date()), by=new Map();
+  Object.values(S.pays).forEach(p=>{ if(p&&p.date===t){ const x=S.students.find(v=>v.id===p.studentId); if(!x) return; if(!by.has(x.id)) by.set(x.id,{s:x,ps:[]}); by.get(x.id).ps.push(p); } });
+  return {t,by,stu:[...by.values()].map(v=>v.s)};
+}
+function showPaidToday(){
+  const {t,by,stu}=paidToday(), list=sorted(stu), money_=ps=>ps.reduce((a,p)=>a+(+p.amount||0),0), total=[...by.values()].reduce((a,v)=>a+money_(v.ps),0);
+  const stages=new Set(list.map(x=>x.stage)), nMonths=[...by.values()].reduce((a,v)=>a+v.ps.length,0);
+  const secs=gradeSecs(list,'pt',items=>isUser()?'':'المحصّل '+money(items.reduce((a,x)=>a+money_(by.get(x.id).ps),0)),x=>{ const ps=by.get(x.id).ps.sort((a,b)=>(a.month||'').localeCompare(b.month||'')), gr=groupOf(x), gn=gr?gr.name:x.groupName;
+    return `<div class="urow ${stCls(x)}"><div class="av ${stCls(x)}">${avIn(x)}</div>
+      <div class="ur-main"><b>${nmLink(x,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${x.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(x.code)}${gn?' • '+esc(gn):''}${ps[0].time?' • '+esc(ps[0].time):''}</small></div>
+      ${isUser()?'':`<span class="mchip ok"><b>${money(money_(ps))}</b></span>`}
+      <span class="mon-tag ok">${mTag(ps.map(p=>p.month).filter(Boolean))}</span></div>`; });
+  openModal(`<h3>${ic('check')} دفعوا اليوم — ${dayOf(t)} ${dateAr(t)}</h3>
+    <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.size}</b><span>مرحلة</span></div>${isUser()?`<div><b>${nMonths}</b><span>شهر مسدد</span></div>`:`<div><b>${money(total)}</b><span>المحصّل اليوم</span></div>`}</div>
+    ${list.length?secs:'<div class="empty">لم يدفع أحد اليوم بعد</div>'}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
 function showPayList(paidMode){
   const m=S.payMonth, all=S.students.filter(s=>s.status==='active'&&inMonth(s,m)), pay=s=>S.pays[s.id+'_'+m];
   const list=all.filter(s=>paidMode?pay(s):!pay(s));
