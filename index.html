@@ -1772,7 +1772,7 @@ Object.assign(ICONS,{pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const EMO2ICON={'👥':'users','🗂️':'layers','✅':'check','💰':'wallet','⚠️':'alert','🏷️':'tag','📊':'chart','📷':'scan'};
 const bicon=e=>EMO2ICON[e]?ic(EMO2ICON[e]):e;
-const NAV=[['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['sinfo','idcard','بيانات طالب'],['teachers','cap','مدرسين السنتر'],['plans','tag','أسعار الشهور'],['overview','chart','نظرة عامة']];
+const NAV=[['overview','chart','نظرة عامة'],['scan','scan','ماسح QR'],['students','users','الطلاب'],['groups','layers','المجاميع'],['attendance','check','الحضور والغياب'],['payments','wallet','المدفوعات'],['dues','alert','المستحقات'],['sinfo','idcard','بيانات طالب'],['teachers','cap','مدرسين السنتر'],['plans','tag','أسعار الشهور']];
 const BNAV=[['students','users','الطلاب'],['attendance','check','الحضور'],['scan','scan','المسح'],['payments','wallet','الدفع']];
 function renderNav(){
   const NV=isUser()?NAV.filter(n=>USER_VIEWS.includes(n[0])):NAV;
