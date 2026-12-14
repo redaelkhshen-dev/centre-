@@ -590,6 +590,12 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .ovm2-t>i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent);border:1px solid color-mix(in srgb,var(--k) 30%,transparent)}.ovm2-t>i svg{width:18px;height:18px}
 .ovm2-t span{display:block;font-size:12px;color:var(--muted);font-weight:700}.ovm2-t b{display:block;font-size:17px;white-space:nowrap}.ovm2-t small{font-size:11.5px;color:var(--muted)}
 @media(max-width:760px){.ovm2{padding:14px}.ovm2-big b{font-size:32px}.ovm2-g.t3,.ovm2-g.t4{grid-template-columns:1fr 1fr}.ovm2-g.t3 .ovm2-t:last-child{grid-column:1/-1}.ovm2-rg{width:88px;height:88px}.ovm2-rg>div{width:66px;height:66px}.ovm2-rg b{font-size:16px}}
+.td-rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:13px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}.td-rk.top{background:linear-gradient(135deg,#e7c55a,#b98a12);color:#fff;border-color:transparent}
+.td-bar{height:5px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin-top:6px;overflow:hidden}.td-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.td-n{text-align:center;flex:none;min-width:42px}.td-n b{display:block;font-size:18px;color:var(--red)}.td-n small{font-size:11px;color:var(--muted)}.td-m{font-weight:800;white-space:nowrap;flex:none}
+.modal .urow:has(.td-rk){flex-wrap:nowrap;gap:10px;align-items:center}.modal .urow:has(.td-rk) .ur-main{flex:1;min-width:0}.modal .urow:has(.td-rk) .av{width:40px;height:40px;font-size:16px}
+.modal .gsec>.gtitle:not(.acc){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.td-m{font-size:13px}.td-n{min-width:34px}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2330,7 +2336,7 @@ const V={
     }
   },
   dues:{
-    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button><button class="btn dark" onclick="duesRepOpen()">${ic('idcard')}طباعة</button><button class="btn dark" onclick="showSkipList()">${ic('userx')}لم يحضروا${(n=>n?` <b style="background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px;margin-inline-start:4px">${nAr(n)}</b>`:'')(S.students.filter(x=>x.status==='active'&&(x.skipMonths||[]).some(m=>!S.pays[x.id+'_'+m])).length)}</button>`)+filterBar(false),
+    head:()=>banner('⚠️','المستحقات','الطلاب الذين لم يدفعوا الشهور المطلوبة',`<button class="btn dark" onclick="exportCSV(true)">${ic('chart')}تصدير Excel</button><button class="btn dark" onclick="topDues()">${ic('chart')}الأكثر مستحقات</button><button class="btn dark" onclick="duesRepOpen()">${ic('idcard')}طباعة</button><button class="btn dark" onclick="showSkipList()">${ic('userx')}لم يحضروا${(n=>n?` <b style="background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px;margin-inline-start:4px">${nAr(n)}</b>`:'')(S.students.filter(x=>x.status==='active'&&(x.skipMonths||[]).some(m=>!S.pays[x.id+'_'+m])).length)}</button>`)+filterBar(false),
     body:()=>{
       const list=filtered(S.students).filter(s=>duesOf(s).months.length);
       const total=list.reduce((a,s)=>a+duesOf(s).total,0);
@@ -2569,6 +2575,21 @@ async function skipMonth(id,m,on,after){
   const info={...(s.skipInfo||{})}; if(on) info[m]=ymd(new Date()); else delete info[m];
   try{ await db.collection('students').doc(id).set({skipMonths:arr,skipInfo:info},{merge:true}); s.skipMonths=arr; s.skipInfo=info; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>after==='pay'?showPayList(false):after==='dues'?showDuesList():openStudent(id),250); }
   catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
+}
+function topDues(){
+  const mine=S.students.filter(x=>x.status==='active').map(x=>({x,d:duesOf(x)})).filter(r=>r.d.months.length&&!r.d.special);
+  const stages=Object.keys(STAGES).filter(st=>mine.some(r=>r.x.stage===st));
+  const maxN=Math.max(1,...mine.map(r=>r.d.months.length));
+  const secs=stages.map(st=>{ const rows=mine.filter(r=>r.x.stage===st).sort((a,b)=>b.d.months.length-a.d.months.length||b.d.total-a.d.total||String(a.x.name).localeCompare(String(b.x.name),'ar'));
+    const tot=rows.reduce((a,r)=>a+r.d.total,0);
+    return `<div class="gsec open"><div class="gtitle"><span class="gt-name">${esc(st)}</span><small>${nAr(rows.length)} طالب • ${money(tot)}</small></div><div class="gbody" style="display:block"><div class="gin">${rows.map((r,i)=>{ const x=r.x, n=r.d.months.length, gr=groupOf(x), gn=gr?gr.name:x.groupName;
+      return `<div class="urow ${stCls(x)}"><div class="td-rk ${i<3?'top':''}">${nAr(i+1)}</div><div class="av ${stCls(x)}">${avIn(x)}</div>
+      <div class="ur-main"><b>${nmLink(x,'months')}</b><small>${esc(x.grade||'')}${gn?' • '+esc(gn):''} • <span dir="ltr">#${esc(x.code)}</span></small><div class="td-bar"><i style="width:${Math.round(n/maxN*100)}%"></i></div></div>
+      <div class="td-n"><b>${nAr(n)}</b><small>شهر</small></div><div class="td-m">${money(r.d.total)}</div></div>`; }).join('')}</div></div></div>`; }).join('');
+  openModal(`<h3>${ic('chart')} الأكثر مستحقات في كل مرحلة</h3>
+    <div class="pl-sum"><div><b>${nAr(mine.length)}</b><span>طالب عليهم مستحقات</span></div><div><b>${nAr(mine.reduce((a,r)=>a+r.d.months.length,0))}</b><span>شهر غير مسدد</span></div><div><b>${money(mine.reduce((a,r)=>a+r.d.total,0))}</b><span>إجمالي</span></div></div>
+    ${mine.length?secs:'<div class="empty">لا توجد مستحقات 🎉</div>'}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
 function showSkipList(){
   const rowsOf=x=>(x.skipMonths||[]).filter(m=>!S.pays[x.id+'_'+m]);
