@@ -596,6 +596,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .modal .urow:has(.td-rk){flex-wrap:nowrap;gap:10px;align-items:center}.modal .urow:has(.td-rk) .ur-main{flex:1;min-width:0}.modal .urow:has(.td-rk) .av{width:40px;height:40px;font-size:16px}
 .modal .gsec>.gtitle:not(.acc){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 @media(max-width:560px){.td-m{font-size:13px}.td-n{min-width:34px}}
+.td-in .gsec:not(.open) .gin{padding-top:0}.td-in .gsec{margin-bottom:8px}.td-g{background:var(--panel2)!important;padding:10px 14px!important}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2583,10 +2584,12 @@ function topDues(){
   const secs=stages.map(st=>{ const rows=mine.filter(r=>r.x.stage===st).sort((a,b)=>b.d.months.length-a.d.months.length||b.d.total-a.d.total||String(a.x.name).localeCompare(String(b.x.name),'ar'));
     const tot=rows.reduce((a,r)=>a+r.d.total,0);
     S.ui.open=S.ui.open||{}; const k='td|'+st, op=!!S.ui.open[k];
-    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${nAr(rows.length)} طالب • ${money(tot)}</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${rows.map((r,i)=>{ const x=r.x, n=r.d.months.length, gr=groupOf(x), gn=gr?gr.name:x.groupName;
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${nAr(rows.length)} طالب • ${money(tot)}</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin td-in">${(()=>{ const gl=[...new Set([...gradesOf(st),...rows.map(r=>r.x.grade)])].filter(g=>rows.some(r=>r.x.grade===g));
+      return gl.map(g=>{ const rs=rows.filter(r=>r.x.grade===g), k2='td|'+st+'|'+g, op2=!!S.ui.open[k2], t2=rs.reduce((a,r)=>a+r.d.total,0);
+        return `<div class="gsec ${op2?'open':''}" data-k="${esc(k2)}"><button type="button" class="gtitle acc td-g" aria-expanded="${op2}" onclick="toggleSec(this)"><span class="gt-name">${esc(g||'بدون صف')}</span><small>${nAr(rs.length)} طالب • ${money(t2)}</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${rs.map((r,i)=>{ const x=r.x, n=r.d.months.length, gr=groupOf(x), gn=gr?gr.name:x.groupName;
       return `<div class="urow ${stCls(x)}"><div class="td-rk ${i<3?'top':''}">${nAr(i+1)}</div><div class="av ${stCls(x)}">${avIn(x)}</div>
       <div class="ur-main"><b>${nmLink(x,'months')}</b><small>${esc(x.grade||'')}${gn?' • '+esc(gn):''} • <span dir="ltr">#${esc(x.code)}</span></small><div class="td-bar"><i style="width:${Math.round(n/maxN*100)}%"></i></div></div>
-      <div class="td-n"><b>${nAr(n)}</b><small>شهر</small></div><div class="td-m">${money(r.d.total)}</div></div>`; }).join('')}</div></div></div>`; }).join('');
+      <div class="td-n"><b>${nAr(n)}</b><small>شهر</small></div><div class="td-m">${money(r.d.total)}</div></div>`;}).join('')}</div></div></div>`; }).join(''); })()}</div></div></div>`; }).join('');
   openModal(`<h3>${ic('chart')} الأكثر مستحقات في كل مرحلة</h3>
     <div class="pl-sum"><div><b>${nAr(mine.length)}</b><span>طالب عليهم مستحقات</span></div><div><b>${nAr(mine.reduce((a,r)=>a+r.d.months.length,0))}</b><span>شهر غير مسدد</span></div><div><b>${money(mine.reduce((a,r)=>a+r.d.total,0))}</b><span>إجمالي</span></div></div>
     ${mine.length?secs:'<div class="empty">لا توجد مستحقات 🎉</div>'}
