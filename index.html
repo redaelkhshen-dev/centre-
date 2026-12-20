@@ -597,6 +597,20 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .modal .gsec>.gtitle:not(.acc){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 @media(max-width:560px){.td-m{font-size:13px}.td-n{min-width:34px}}
 .td-in .gsec:not(.open) .gin{padding-top:0}.td-in .gsec{margin-bottom:8px}.td-g{background:var(--panel2)!important;padding:10px 14px!important}
+.latea{margin-bottom:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--red) 11%,var(--panel)),var(--panel) 65%);border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-inline-start:5px solid var(--red)}
+.la-h{display:flex;align-items:center;gap:12px}.la-h>i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 8px 18px -8px rgba(220,38,38,.8);animation:laP 2.4s infinite}.la-h>i svg{width:21px;height:21px}
+@keyframes laP{0%,100%{box-shadow:0 8px 18px -8px rgba(220,38,38,.8)}50%{box-shadow:0 0 0 7px rgba(220,38,38,.12)}}
+.la-h>div{flex:1;min-width:0}.la-h b{display:block;font-size:16.5px}.la-h small{color:var(--muted);font-size:12.5px}
+.la-pill{padding:5px 13px;border-radius:99px;font-weight:800;font-size:12.5px;color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent);border:1px solid color-mix(in srgb,var(--red) 32%,transparent);white-space:nowrap}
+.la-k{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:14px 0 10px}.la-k>div{padding:9px 10px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);text-align:center}.la-k b{display:block;font-size:17px}.la-k span{font-size:11.5px;color:var(--muted)}
+.la-k .hi b{color:var(--red)}.la-k .mid b{color:#f59e0b}
+.la-list{display:grid;gap:7px}.la-r{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);border-inline-start:4px solid #f59e0b}.la-r.hi{border-inline-start-color:var(--red)}
+.la-rk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+.la-m{flex:1;min-width:0}.la-m b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.la-m small{color:var(--muted);font-size:11.5px}
+.la-n{text-align:center;flex:none;min-width:38px}.la-n b{display:block;font-size:17px;color:#f59e0b;line-height:1.1}.la-r.hi .la-n b{color:var(--red)}.la-n small{font-size:10.5px;color:var(--muted)}
+.la-t{font-weight:800;font-size:13px;white-space:nowrap;flex:none}
+.la-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+@media(max-width:560px){.latea{padding:13px}.la-k{grid-template-columns:1fr 1fr}.la-k .tt{grid-column:1/-1}.la-t{font-size:12px}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2324,12 +2338,13 @@ const V={
       const stats=progress+`<div class="stats pstats"><button type="button" class="stat click" onclick="showPayList(true)"><div><b>${paid.length}</b><span>دفعوا ${monthLabel(m)}</span><em>عرض الأسماء ‹</em></div><div class="si ok">${ic('check')}</div></button>
         <button type="button" class="stat click un" onclick="showPayList(false)"><div><b>${unpaid.length}</b><span>لم يدفعوا</span><em>عرض الأسماء ‹</em></div><div class="si wait">${ic('clock')}</div></button>
         ${isUser()?'':`<div class="stat dsk"><div><b>${money(sum)}</b><span>المحصّل من ${money(exp)}</span></div><div class="si gold">${ic('cash')}</div></div><div class="stat pcol mob"><div class="si gold">${ic('cash')}</div><span>المحصّل من اشتراك ${monthLabel(m)}</span><b>${money(sum)}</b><div class="pcbar"><s style="width:${exp?Math.min(100,Math.round(sum/exp*100)):0}%"></s></div><em>من أصل ${money(exp)} • ${nAr(exp?Math.round(sum/exp*100):0)}٪ تم تحصيله</em></div>${tNetStat(m)}`}</div>`;
-      if(!base.length) return stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
+      const late=lateAlertHtml();
+      if(!base.length) return late+stats+'<div class="card"><div class="empty">لا يوجد طلاب</div></div>';
       const F=S.payF||'all', pc=(k,l,n)=>`<button class="chip ${F===k?'on':''}" onclick="S.payF='${k}';refreshList()">${l}<span class="cnt">${nAr(n)}</span></button>`;
       const bar=`<div class="pfbar"><div class="chips">${pc('all','الكل',base.length)}${pc('paid','دفعوا',paid.length)}${pc('unpaid','لم يدفعوا',unpaid.length)}</div><div class="pfx"><button class="btn sm" onclick="toggleAllSecs(true)">فتح الكل</button><button class="btn sm" onclick="toggleAllSecs(false)">طي الكل</button></div></div>`;
       const list=F==='paid'?paid:F==='unpaid'?unpaid:base;
-      if(!list.length) return stats+bar+'<div class="card"><div class="empty">لا يوجد طلاب في هذا التصنيف</div></div>';
-      return stats+bar+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
+      if(!list.length) return late+stats+bar+'<div class="card"><div class="empty">لا يوجد طلاب في هذا التصنيف</div></div>';
+      return late+stats+bar+slistHtml(list,s=>{ const p=pay(s), pl=planOf(s);
         return srow(s,{status:`<span class="badge ${p?'b-green':'b-red'}">${p?'مدفوع':'غير مدفوع'} • ${mTag(p?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>`,
           meta:[['المبلغ',p?money(p.amount):(feeOf(s)?money(feeOf(s)):'بدون سعر'),p?'ok':(feeOf(s)?'':'warn')],['الصف الدراسي',esc(s.grade||'—')],...(p?[['تاريخ الدفع',payWhen(p),'pdt']]:[])],
           acts:p?`<button class="btn sm red" onclick="unpay('${s.id}','${m}')">${ic('undo')}إلغاء الدفع</button>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}')">${ic('wallet')}تسجيل دفع</button>`}); },
@@ -2576,6 +2591,19 @@ async function skipMonth(id,m,on,after){
   const info={...(s.skipInfo||{})}; if(on) info[m]=ymd(new Date()); else delete info[m];
   try{ await db.collection('students').doc(id).set({skipMonths:arr,skipInfo:info},{merge:true}); s.skipMonths=arr; s.skipInfo=info; toast(on?'تم تسجيل «لم يحضره»':'تم إلغاء العلامة','ok'); setTimeout(()=>after==='pay'?showPayList(false):after==='dues'?showDuesList():openStudent(id),250); }
   catch(e){ toast('تعذر الحفظ: '+e.code,'err'); }
+}
+function lateAlertHtml(){
+  const rows=S.students.filter(x=>x.status==='active').map(x=>({x,d:duesOf(x)})).filter(r=>!r.d.special&&r.d.months.length>=2).sort((a,b)=>b.d.months.length-a.d.months.length||b.d.total-a.d.total);
+  if(!rows.length) return '';
+  const c3=rows.filter(r=>r.d.months.length>=3).length, c2=rows.length-c3, tot=rows.reduce((a,r)=>a+r.d.total,0), mx=rows[0].d.months.length;
+  const top=rows.slice(0,5).map((r,i)=>{ const x=r.x, n=r.d.months.length, sev=n>=3?'hi':'mid', ph=x.parentPhone||x.phone;
+    return `<div class="la-r ${sev}"><span class="la-rk">${nAr(i+1)}</span><div class="la-m"><b>${nmLink(x,'months')}</b><small>${esc(x.stage||'')}${x.grade?' • '+esc(x.grade):''}</small></div>
+      <div class="la-n"><b>${nAr(n)}</b><small>${n===2?'شهران':'شهور'}</small></div><div class="la-t">${money(r.d.total)}</div>
+      ${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نفيدكم بأن على الطالب ${esc(x.name)} عدد ${n} شهور اشتراك غير مسددة بإجمالي ${r.d.total} ج. برجاء السداد. شكرًا لحضرتكم.')">${ic('msg')}</button>`:''}</div>`; }).join('');
+  return `<div class="latea"><div class="la-h"><i>${ic('alert')}</i><div><b>يحتاج انتباهك</b><small>طلاب متأخرون عن سداد شهرين أو أكثر</small></div><span class="la-pill">${nAr(rows.length)} طالب</span></div>
+    <div class="la-k"><div class="hi"><b>${nAr(c3)}</b><span>٣ شهور فأكثر</span></div><div class="mid"><b>${nAr(c2)}</b><span>شهران</span></div><div class="tt"><b>${money(tot)}</b><span>إجمالي متأخراتهم</span></div></div>
+    <div class="la-list">${top}</div>
+    <div class="la-f"><span>الأكثر تأخرًا: ${nAr(mx)} شهور</span><button class="btn sm" onclick="topDues()">عرض الكل حسب المرحلة ‹</button></div></div>`;
 }
 function topDues(){
   const mine=S.students.filter(x=>x.status==='active').map(x=>({x,d:duesOf(x)})).filter(r=>r.d.months.length&&!r.d.special);
