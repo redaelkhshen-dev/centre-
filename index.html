@@ -614,6 +614,17 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .lateb{color:#b91c1c!important;position:relative}.lateb svg{color:#dc2626}.lateb .lb-n{background:#dc2626!important;color:#fff!important;animation:laB 2s infinite}
 @keyframes laB{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
 .late-md .latea{margin:0;border-inline-start-width:1px}.late-md .la-list{max-height:52vh;overflow:auto;padding:2px}
+.ovx-qa button.qa{--k:var(--gold);position:relative;overflow:hidden;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:start}
+.ovx-qa button.qa::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--k) 16%,transparent),transparent 60%);pointer-events:none}
+.ovx-qa button.q-gr{--k:#22c55e}.ovx-qa button.q-b{--k:#38bdf8}.ovx-qa button.q-r{--k:#ef4444}
+.qa-i{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff;position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 78%,#fff),color-mix(in srgb,var(--k) 85%,#000));box-shadow:0 8px 16px -8px var(--k),inset 0 1px 0 rgba(255,255,255,.35);transition:.2s}
+.ovx-qa button.qa .qa-i svg{width:23px;height:23px;color:#fff}
+.qa:hover .qa-i{transform:scale(1.08) rotate(-4deg)}
+.qa-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;position:relative}.qa-t b{font-size:14.5px;line-height:1.2}.qa-t small{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-ar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;flex:none;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);font-style:normal;transition:.2s;position:relative}.ovx-qa button.qa .qa-ar svg{width:14px;height:14px;color:var(--k);transform:rotate(90deg)}
+.qa:hover .qa-ar{transform:translateX(-3px)}
+.ovx-qa button.qa:nth-child(4) svg{color:#fff}
+@media(max-width:760px){.ovx-qa button.qa{padding:11px 10px;gap:9px}.qa-i{width:40px;height:40px;border-radius:13px}.ovx-qa button.qa .qa-i svg{width:20px;height:20px}.qa-ar{display:none}.qa-t b{font-size:13.5px}.qa-t small{font-size:10.5px}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2221,7 +2232,9 @@ const V={
       const gRow=g=>{ const n=groupCount(g.id), cap=Number(g.capacity)||0; return `<div class="ovx-g"><i>${ic('layers')}</i><div><b>${esc(g.name)}</b><small>${esc(g.grade||'')}${g.teacherName?' • '+esc(g.teacherName):''}</small></div><span class="ovx-t">${ic('clock')}${esc(groupTime(g))}</span><em>${nAr(n)}${cap?' / '+nAr(cap):''}</em></div>`; };
       return `<div class="ovx-hero"><div class="ovx-hl"><small>${greet} 👋</small><h2>${esc(S.settings.centerName||'سنتر مسيو رضا')}</h2><p>${ic('cal')}${dn} — ${dateAr(t)}</p></div>
         <div class="ovx-hc"><div><b>${nAr(gToday.length)}</b><span>مجموعة اليوم</span></div><div><b>${nAr(pres)}</b><span>حضور</span></div><div><b>${nAr(abs)}</b><span>غياب</span></div></div></div>
-      <div class="ovx-qa"><button onclick="go('scan')">${ic('scan')}<span>تسجيل حضور</span></button><button onclick="go('payments')">${ic('wallet')}<span>تسجيل دفع</span></button><button onclick="go('students');setTimeout(()=>studentForm(),150)">${ic('users')}<span>إضافة طالب</span></button><button onclick="go('dues')">${ic('alert')}<span>المستحقات</span></button></div>
+      <div class="ovx-qa">${(()=>{ const td=ymd(new Date()), na=Object.values(S.att).filter(a=>a&&a.date===td&&a.status!=='absent').length, np=paidToday().stu.length, nd=S.students.filter(x=>x.status==='active'&&duesOf(x).months.length).length;
+        const q=(c,ico,t,sub,fn)=>`<button class="qa ${c}" onclick="${fn}"><i class="qa-i">${ic(ico)}</i><span class="qa-t"><b>${t}</b><small>${sub}</small></span><em class="qa-ar">${ic('chev')}</em></button>`;
+        return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')"); })()}</div>
       <div class="ovg">
         ${oc('c-st','users',nAr(S.students.length),'إجمالي الطلاب',nAr(act.length)+' نشط')}
         ${oc('c-gp','layers',nAr(gAll.length),'عدد المجاميع',gToday.length?nAr(gToday.length)+' اليوم':'لا مجاميع اليوم')}
