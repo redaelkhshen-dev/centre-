@@ -2498,10 +2498,29 @@ function labelTables(){
     t.querySelectorAll('tbody tr').forEach(tr=>{ if(tr.classList.contains('ghead')) return; [...tr.children].forEach((td,i)=>td.setAttribute('data-label',heads[i]||'')); });
   });
 }
+/* عدّاد متحرك لأرقام نظرة عامة */
+let __ovSig='';
+function ovCountUp(){
+  const root=$('#main'); if(!root) return;
+  const els=[...root.querySelectorAll('.qa-t small,.ovc b,.ovc small,.ovx-hc b')];
+  const sig=els.map(e=>e.textContent).join('|'); if(sig===__ovSig) return; __ovSig=sig;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&false) return;
+  const AR='٠١٢٣٤٥٦٧٨٩', re=/[0-9٠-٩][0-9٠-٩,٬]*/g, items=[];
+  els.forEach(e=>{ const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const t=n.nodeValue; if(!/[0-9٠-٩]/.test(t)) continue;
+    const parts=[]; let last=0, m; re.lastIndex=0; while((m=re.exec(t))){ const raw=m[0], ar=/[٠-٩]/.test(raw), val=parseInt(raw.replace(/[,٬]/g,'').replace(/[٠-٩]/g,d=>AR.indexOf(d)),10); if(isNaN(val)) continue; parts.push({pre:t.slice(last,m.index),val,ar,comma:/[,٬]/.test(raw)}); last=m.index+raw.length; }
+    if(!parts.length) continue; items.push({n,parts,tail:t.slice(last),orig:t}); } });
+  if(!items.length) return;
+  const fmt=(v,p)=>{ let x=String(Math.round(v)); if(p.comma) x=x.replace(/\B(?=(\d{3})+(?!\d))/g,','); return p.ar?x.replace(/\d/g,d=>AR[d]):x; };
+  const D=1000, t0=performance.now(), ease=t=>1-Math.pow(1-t,3);
+  const step=now=>{ let k=Math.min(1,(now-t0)/D), e=ease(k);
+    items.forEach(it=>{ if(!it.n.isConnected) return; it.n.nodeValue=it.parts.map(p=>p.pre+fmt(p.val*e,p)).join('')+it.tail; });
+    if(k<1) requestAnimationFrame(step); else items.forEach(it=>{ if(it.n.isConnected) it.n.nodeValue=it.orig; }); };
+  requestAnimationFrame(step);
+}
 function render(){
   renderNav(); const v=V[S.view];
   if(S.view==='scan'){ if(!(scanning&&$('#reader'))) $('#main').innerHTML=v.head(); scanAfterRender(); return; }
-  $('#main').innerHTML=v.head()+`<div id="list">${v.body()}</div>`; labelTables();
+  $('#main').innerHTML=v.head()+`<div id="list">${v.body()}</div>`; labelTables(); if(S.view==='overview') ovCountUp();
 }
 function refreshList(){ if(S.view==='scan') return; const el=$('#list'); if(el){ el.innerHTML=V[S.view].body(); labelTables(); } }
 function refresh(){ if(S.view==='scan'){ renderScanList(); return; } if(S.view==='overview') render(); else refreshList(); }
