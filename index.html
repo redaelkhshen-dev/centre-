@@ -3634,8 +3634,8 @@ addEventListener('popstate',()=>{
   if(!Back.ready) return;
   if(!(auth&&auth.currentUser)){ Back.ready=false; return; }
   const ov=$('#overlay');
-  if(ov&&ov.style.display==='flex'){ const prof=!!document.querySelector('#modal .phero'); closeModal(); if(prof&&S.view!=='scan') go('scan'); backGuard(); return; }
-  if(S.view!=='scan'){ go('scan'); backGuard(); return; }
+  if(ov&&ov.style.display==='flex'){ const prof=!!document.querySelector('#modal .phero'); closeModal(); if(prof&&S.view!=='overview') go('overview'); backGuard(); return; }
+  if(S.view!=='overview'){ go('overview'); backGuard(); return; }
   const now=Date.now();
   if(now-Back.last<2500){ Back.ready=false; history.back(); return; }
   Back.last=now; toast('اضغط رجوع مرة أخرى للخروج'); backGuard();
