@@ -1709,6 +1709,17 @@ function undoChime(){
     setTimeout(()=>{ try{c.close();}catch(e){} },2000);
     if(navigator.vibrate) navigator.vibrate([40,40,70]); }catch(e){}
 }
+/* رنين «الطالب مسدد»: ثلاث نغمات صاعدة */
+function settledChime(){
+  try{ const AC=window.AudioContext||window.webkitAudioContext; const c=new AC(); if(c.state==='suspended') c.resume();
+    const out=c.createGain(); out.gain.value=.5; out.connect(c.destination);
+    const bell=(f,t0,dur,vol)=>{ [[1,1],[2,.35],[3.01,.18],[4.2,.07]].forEach(([m,a])=>{ const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f*m;
+      g.gain.setValueAtTime(0,c.currentTime+t0); g.gain.linearRampToValueAtTime(vol*a,c.currentTime+t0+.006); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur/(m>1?m*.6:1));
+      o.connect(g); g.connect(out); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+.05); }); };
+    bell(1046.5,0,.7,.3); bell(1318.5,.13,.7,.3); bell(1568,.26,1.5,.34);
+    setTimeout(()=>{ try{c.close();}catch(e){} },2400);
+    if(navigator.vibrate) navigator.vibrate([30,30,30,30,80]); }catch(e){}
+}
 function wa(phone,msg){
   let p=String(phone||'').replace(/\D/g,''); if(!p){toast('لا يوجد رقم','err');return;}
   if(p.startsWith('0')) p='20'+p.slice(1);
@@ -2962,7 +2973,7 @@ async function handleStudent(s){
       const list=monthsFrom(s.startMonth); let m=S.scan.month;
       if(m==='auto'){
         m=list.find(x=>!S.pays[s.id+'_'+x]);
-        if(!m){ showResult('info',s,'✅ لا توجد شهور غير مدفوعة','الطالب مسدد حتى '+monthLabel(list[list.length-1]||ym(new Date()))); return; }
+        if(!m){ settledChime(); showResult('info',s,'✅ لا توجد شهور غير مدفوعة','الطالب مسدد حتى '+monthLabel(list[list.length-1]||ym(new Date()))); return; }
       } else {
         if(m<(s.startMonth||'0000-00')){ showResult('err',s,'⛔ الشهر قبل بداية اشتراك الطالب','بداية الاشتراك: '+monthLabel(s.startMonth)); return; }
         const pv=S.pays[s.id+'_'+m];
