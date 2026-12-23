@@ -2306,7 +2306,7 @@ const V={
         <div class="oh-top"><div class="oh-logo"><img src="logo.jpg" alt=""></div>
           <div class="ovx-hl"><span class="oh-greet">${ic(hr>=5&&hr<17?'sun':'moon')}${greet}</span><h2>${esc(S.settings.centerName||'سنتر مسيو رضا')}</h2><p>${ic('cal')}${dn} — ${dateAr(t)}</p></div></div>
         <div class="ovx-hc"><div class="hc-g"><i>${ic('layers')}</i><b>${nAr(gToday.length)}</b><span>مجاميع اليوم</span></div><div class="hc-p"><i>${ic('check')}</i><b>${nAr(pres)}</b><span>حضور</span></div><div class="hc-a"><i>${ic('userx')}</i><b>${nAr(abs)}</b><span>غياب</span></div></div>
-        ${tot?`<div class="oh-rate"><div class="oh-rt"><span>نسبة الحضور اليوم</span><b>${nAr(prate)}٪</b></div><div class="oh-bar"><i style="width:${prate}%"></i></div></div>`:''}</div>
+        <div class="oh-rate"><div class="oh-rt"><span>${tot?'نسبة الحضور اليوم':'نسبة الحضور اليوم — لم يُسجَّل حضور أو غياب بعد'}</span><b>${nAr(prate)}٪</b></div><div class="oh-bar"><i style="width:${prate}%"></i></div></div></div>
       <div class="ovx-qa n4">${(()=>{ const td=ymd(new Date()), na=Object.values(S.att).filter(a=>a&&a.date===td&&a.status!=='absent').length, np=paidToday().stu.length, nd=S.students.filter(x=>x.status==='active'&&duesOf(x).months.length).length;
         const q=(c,ico,t,sub,fn)=>`<button class="qa ${c}" onclick="${fn}"><i class="qa-i">${ic(ico)}</i><span class="qa-t"><b>${t}</b><small>${sub}</small></span><em class="qa-ar">${ic('chev')}</em></button>`;
         return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')"); })()}</div>
@@ -4151,7 +4151,7 @@ const Net=(()=>{
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
-else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if(window.innerWidth<=760&&!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
+else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if((window.innerWidth<=1100||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))&&!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
 </script>
 </body>
 </html>
