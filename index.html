@@ -1698,6 +1698,17 @@ function beep(ok=true){
     o.connect(g); g.connect(c.destination); o.frequency.value=ok?880:220; g.gain.value=.15; o.start(); o.stop(c.currentTime+(ok?.15:.35));
     if(navigator.vibrate) navigator.vibrate(ok?80:[120,60,120]); }catch(e){}
 }
+/* كرنين التراجع: جرس بنغمتين هابطتين */
+function undoChime(){
+  try{ const AC=window.AudioContext||window.webkitAudioContext; const c=new AC(); if(c.state==='suspended') c.resume();
+    const out=c.createGain(); out.gain.value=.5; out.connect(c.destination);
+    const bell=(f,t0,dur,vol)=>{ [[1,1],[2.76,.45],[5.4,.2],[8.93,.08]].forEach(([m,a])=>{ const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f*m;
+      g.gain.setValueAtTime(0,c.currentTime+t0); g.gain.linearRampToValueAtTime(vol*a,c.currentTime+t0+.008); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur/(m>1?m*.55:1));
+      o.connect(g); g.connect(out); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+.05); }); };
+    bell(1318.5,0,1.1,.32); bell(987.8,.16,1.4,.3);
+    setTimeout(()=>{ try{c.close();}catch(e){} },2000);
+    if(navigator.vibrate) navigator.vibrate([40,40,70]); }catch(e){}
+}
 function wa(phone,msg){
   let p=String(phone||'').replace(/\D/g,''); if(!p){toast('لا يوجد رقم','err');return;}
   if(p.startsWith('0')) p='20'+p.slice(1);
@@ -2812,10 +2823,10 @@ async function markAtt(sid,date,status,silent){
 }
 const attUndo={};
 function attRemember(sid,date){ const k=sid+'_'+date, r=S.att[k]; attUndo[k]=r?(()=>{ const c={...r}; delete c.id; return c; })():null; }
-async function clearAtt(sid,date){ attRemember(sid,date); await db.collection('attendance').doc(sid+'_'+date).delete(); toast('تم مسح التسجيل — يمكنك التراجع','ok'); }
+async function clearAtt(sid,date){ attRemember(sid,date); await db.collection('attendance').doc(sid+'_'+date).delete(); undoChime(); toast('تم مسح التسجيل — يمكنك التراجع','ok'); }
 async function undoAtt(sid,date){
   const k=sid+'_'+date; if(!(k in attUndo)) return; const prev=attUndo[k]; delete attUndo[k];
-  try{ if(prev) await db.collection('attendance').doc(k).set(prev); else await db.collection('attendance').doc(k).delete(); toast('تم التراجع عن آخر تعديل','ok'); }
+  try{ if(prev) await db.collection('attendance').doc(k).set(prev); else await db.collection('attendance').doc(k).delete(); undoChime(); toast('تم التراجع عن آخر تعديل','ok'); }
   catch(e){ toast('تعذر التراجع','err'); }
 }
 async function bulkMark(status,onlyUnmarked){
@@ -2846,7 +2857,7 @@ async function confirmPay(sid,month,reopen){
 }
 async function unpay(sid,month,reopen){
   if(!confirm('إلغاء دفع هذا الشهر؟')) return;
-  await db.collection('payments').doc(sid+'_'+month).delete(); toast('تم الإلغاء'); if(reopen) setTimeout(()=>openStudent(sid),300);
+  await db.collection('payments').doc(sid+'_'+month).delete(); undoChime(); toast('تم الإلغاء'); if(reopen) setTimeout(()=>openStudent(sid),300);
 }
 
 /* ---------- الماسح ---------- */
@@ -2929,7 +2940,7 @@ async function undoLast(){
   try{
     const ref=db.collection(l.kind==='att'?'attendance':'payments').doc(l.id);
     await withTimeout(l.prev?ref.set(plain(l.prev)):ref.delete(),8000);
-    S.scan.last=null; showResult('info',S.students.find(x=>x.id===l.sid),'تم التراجع عن التسجيل','');
+    S.scan.last=null; undoChime(); showResult('info',S.students.find(x=>x.id===l.sid),'تم التراجع عن التسجيل','');
   }catch(e){ toast('تعذر التراجع: '+(e.code||''),'err'); }
   S.scan.busy=false;
 }
