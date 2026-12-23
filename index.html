@@ -616,7 +616,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .late-md .latea{margin:0;border-inline-start-width:1px}.late-md .la-list{max-height:52vh;overflow:auto;padding:2px}
 .ovx-qa button.qa{--k:var(--gold);position:relative;overflow:hidden;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:start}
 .ovx-qa button.qa::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--k) 16%,transparent),transparent 60%);pointer-events:none}
-.ovx-qa button.q-gr{--k:#22c55e}.ovx-qa button.q-b{--k:#38bdf8}.ovx-qa button.q-r{--k:#ef4444}
+.ovx-qa button.q-o{--k:#f59e0b}.ovx-qa button.q-p{--k:#a78bfa}.ovx-qa button.q-t{--k:#14b8a6}.ovx-qa button.q-s{--k:#94a3b8}.ovx-qa button.q-gr{--k:#22c55e}.ovx-qa button.q-b{--k:#38bdf8}.ovx-qa button.q-r{--k:#ef4444}
 .qa-i{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff;position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 78%,#fff),color-mix(in srgb,var(--k) 85%,#000));box-shadow:0 8px 16px -8px var(--k),inset 0 1px 0 rgba(255,255,255,.35);transition:.2s}
 .ovx-qa button.qa .qa-i svg{width:23px;height:23px;color:#fff}
 .qa:hover .qa-i{transform:scale(1.08) rotate(-4deg)}
@@ -675,6 +675,7 @@ div.ovx-hero{position:relative;overflow:hidden;display:grid;grid-template-column
 .oh-rate{position:relative;grid-column:1/-1}.oh-rt{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:700}.oh-rt b{color:var(--green)}
 .oh-bar{height:7px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden}.oh-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .6s}
 @media(max-width:760px){div.ovx-hero{grid-template-columns:1fr;padding:18px}.oh-logo{width:58px;height:58px}.ovx-hl h2{font-size:20px}.ovx-hc{width:100%}.ovx-hc>div{flex:1;min-width:0;padding:10px 6px}.ovx-hc b{font-size:21px}}
+@media(max-width:760px){.ovx-qa>button:last-child:nth-child(odd){grid-column:1/-1}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2309,7 +2310,9 @@ const V={
         <div class="oh-rate"><div class="oh-rt"><span>${tot?'نسبة الحضور اليوم':'نسبة الحضور اليوم — لم يُسجَّل حضور أو غياب بعد'}</span><b>${nAr(prate)}٪</b></div><div class="oh-bar"><i style="width:${prate}%"></i></div></div></div>
       <div class="ovx-qa n4">${(()=>{ const td=ymd(new Date()), na=Object.values(S.att).filter(a=>a&&a.date===td&&a.status!=='absent').length, np=paidToday().stu.length, nd=S.students.filter(x=>x.status==='active'&&duesOf(x).months.length).length;
         const q=(c,ico,t,sub,fn)=>`<button class="qa ${c}" onclick="${fn}"><i class="qa-i">${ic(ico)}</i><span class="qa-t"><b>${t}</b><small>${sub}</small></span><em class="qa-ar">${ic('chev')}</em></button>`;
-        return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')"); })()}</div>
+        return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')")
+          +q('q-o','cash','دفعوا اليوم',np?nAr(np)+' طالب دفعوا':'لا أحد بعد',"showPaidToday()")
+          +(isUser()?'':q('q-p','idcard','بيانات طالب','تقرير وواتساب',"go('sinfo')")+q('q-t','tag','أسعار الشهور','تحديد الاشتراكات',"go('plans')")+q('q-s','sliders','الإعدادات','الأمان والنسخ',"openSettings()")); })()}</div>
       <div class="ovg">
         ${oc('c-st','users',nAr(S.students.length),'إجمالي الطلاب',nAr(act.length)+' نشط')}
         ${isUser()?'':oc('c-gp','layers',nAr(gAll.length),'عدد المجاميع',gToday.length?nAr(gToday.length)+' اليوم':'لا مجاميع اليوم')}
@@ -4151,7 +4154,7 @@ const Net=(()=>{
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
-else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if((window.innerWidth<=1100||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))&&!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
+else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if(!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
 </script>
 </body>
 </html>
