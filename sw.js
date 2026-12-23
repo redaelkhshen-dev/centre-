@@ -1,7 +1,7 @@
 /* Service worker — يجعل لوحة التحكم تعمل بدون إنترنت.
    - الصفحة نفسها: الشبكة أولًا (حتى لا تظهر نسخة قديمة) ثم المخزّن عند انقطاع الاتصال.
    - مكتبات CDN والخطوط: من المخزّن أولًا ثم تحديثها بالخلفية. */
-const CACHE = 'centre-shell-v151';
+const CACHE = 'centre-shell-v152';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.jpg'];
 const CDN = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -19,7 +19,7 @@ const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'unpkg.com', 'font
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
     await Promise.allSettled(SHELL.map(u => c.add(u)));
-    await Promise.allSettled(CDN.map(u => { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 10000); return fetch(new Request(u, { mode: 'no-cors', signal: ac.signal })).then(r => c.put(u, r)).finally(() => clearTimeout(t)); }));
+    await Promise.allSettled(CDN.map(u => { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 30000); return fetch(new Request(u, { mode: 'no-cors', signal: ac.signal })).then(r => c.put(u, r)).finally(() => clearTimeout(t)); }));
   }));
   self.skipWaiting();
 });
@@ -46,4 +46,16 @@ self.addEventListener('fetch', e => {
       return hit || (await net) || Response.error();
     }));
   }
+});
+
+/* تسخين المخزّن: بعد أول فتح، نعيد تنزيل أي مكتبة ناقصة حتى يعمل التطبيق بدون إنترنت */
+self.addEventListener('message', e => {
+  if (e.data !== 'warm') return;
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await Promise.allSettled([...SHELL.map(u => c.match(u).then(h => h || c.add(u))), ...CDN.map(async u => {
+      if (await c.match(u)) return;
+      const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 45000);
+      try { const r = await fetch(new Request(u, { mode: 'no-cors', signal: ac.signal })); await c.put(u, r); } finally { clearTimeout(t); }
+    })]);
+  }));
 });

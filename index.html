@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0a08">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
-<script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+<script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(r){ if(r.active&&navigator.onLine!==false) setTimeout(function(){ r.active.postMessage('warm'); },4000); }).catch(function(){}); }); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -695,6 +695,25 @@ div.ovx-hero{position:relative;overflow:hidden;display:grid;grid-template-column
 .syncchip .sc-d{width:8px;height:8px;border-radius:50%;background:var(--k);box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 60%,transparent);animation:scPulse 2s infinite;font-style:normal}
 @keyframes scPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
 @media(max-width:760px){.syncchip{height:40px;padding:0 10px;gap:5px}.syncchip .sc-t{display:none}}
+/* الموبايل: شريط علوي منظّم + بطاقات متناسقة */
+@media(max-width:700px){
+  .topbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 8px;flex-wrap:nowrap}
+  .topbar .brand{grid-column:1/-1;min-width:0}
+  .topbar .today{order:0!important;flex:none!important;grid-column:1;grid-row:2;margin:0!important;min-width:0;justify-content:flex-start;padding:5px 12px 5px 8px;gap:8px}
+  .topbar .today small{display:none}
+  .topbar .today b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{grid-column:2;grid-row:2;gap:6px}
+  .top-actions .btn.ico,.syncchip{width:40px;height:40px;padding:0!important;justify-content:center;border-radius:50%}
+  .top-actions .btn.ico svg.i{margin:0}
+  .syncchip{gap:0;position:relative}.syncchip .sc-d{position:absolute;top:5px;inset-inline-start:5px;width:8px;height:8px}
+}
+@media(max-width:760px){
+  .ovg .ovc{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px 10px}
+  .ovg .ovc>div{width:100%;display:flex;flex-direction:column;align-items:center}
+  .ovg .ovc .ovi{margin:0 auto}.ovg .ovc b{font-size:22px}
+  .ovg .ovc.click small.ovh{margin-inline:auto}
+  .ovx-qa button.qa{padding:16px 10px}
+}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -1671,7 +1690,9 @@ if (CONFIGURED) {
   firebase.initializeApp(firebaseConfig); db = firebase.firestore(); auth = firebase.auth();
   try{ db.settings({cacheSizeBytes:firebase.firestore.CACHE_SIZE_UNLIMITED,merge:true}); }catch(e){}
   /* العمل بدون إنترنت: تخزين البيانات على الجهاز، والتسجيلات تُحفظ محليًا وتُرسل تلقائيًا عند عودة الاتصال */
-  try{ db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('offline persistence:',e.code)); }catch(e){ console.warn(e); }
+  window.__persist='pending';
+  try{ db.enablePersistence({synchronizeTabs:true}).then(()=>{ window.__persist='ok'; try{Net.chip();}catch(e){} }).catch(e=>{ window.__persist=e&&e.code||'fail'; console.warn('offline persistence:',e&&e.code); try{Net.chip();}catch(_){} }); }catch(e){ window.__persist='fail'; console.warn(e); }
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 }
 
 /* =====================================================
@@ -4163,6 +4184,7 @@ const Net=(()=>{
     let cls='ok', ico='☁️', t='متصل ومتزامن', sub='';
     if(!online()){ cls='off'; ico='📴'; t='غير متصل'; sub=queued?nAr(queued)+' بانتظار المزامنة':'يعمل على الجهاز'; }
     else if(syncing||queued){ cls='sync'; ico='🔄'; t='جارٍ المزامنة'; sub=queued?nAr(queued)+' تسجيل':''; }
+    if(window.__persist&&window.__persist!=='ok'&&window.__persist!=='pending'&&cls==='ok'){ sub='تنبيه: الحفظ بدون إنترنت غير متاح في هذا المتصفح'; }
     c.className='syncchip '+cls; c.title=t+(sub?' — '+sub:'');
     c.innerHTML='<i class="sc-ico">'+ico+'</i><span class="sc-t">'+t+'</span><em class="sc-d"></em>';
   }
