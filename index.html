@@ -4076,7 +4076,7 @@ const Net=(()=>{
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
-else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
+else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if(!isUser()&&window.innerWidth<=760&&!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
 </script>
 </body>
 </html>
