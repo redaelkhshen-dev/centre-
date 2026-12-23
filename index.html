@@ -1593,7 +1593,7 @@ const CONFIGURED = firebaseConfig.apiKey !== "YOUR_API_KEY";
 const ADMIN_EMAIL = "admin@example.com";
 const PIN_PREFIX = "centre-";
 const USER_EMAIL = "user@example.com";
-const USER_VIEWS = ['scan','students','attendance','payments','sinfo'];
+const USER_VIEWS = ['scan','students','attendance','payments','sinfo','overview'];
 const isUser = () => (window.ROLE||'admin')==='user';
 let db, auth;
 if (CONFIGURED) {
@@ -1860,7 +1860,7 @@ function renderNav(){
 function openMore(){
   let i=0;
   const b=(act,ic_,l,d,c)=>`<button class="mt ${c||''}" style="--i:${i++}" onclick="${act}"><span class="mi">${ic(ic_)}</span><span class="mx"><b>${l}</b><small>${d}</small></span></button>`;
-  if(isUser()){ openModal(`<div class="mgrab"></div><div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div><div class="moregrid">${b("closeModal();go('sinfo')",'idcard','بيانات طالب','تقرير PDF وواتساب')}${b('closeModal();doLogout()','logout','تسجيل الخروج','إنهاء الجلسة','danger wide2')}</div>`,false,'more'); return; }
+  if(isUser()){ openModal(`<div class="mgrab"></div><div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div><div class="moregrid">${b("closeModal();go('overview')",'chart','نظرة عامة','ملخص اليوم')}${b("closeModal();go('sinfo')",'idcard','بيانات طالب','تقرير PDF وواتساب')}${b('closeModal();doLogout()','logout','تسجيل الخروج','إنهاء الجلسة','danger wide2')}</div>`,false,'more'); return; }
   openModal(`<div class="mgrab"></div>
     <div class="mhead"><h3>المزيد</h3><button class="mclose" onclick="closeModal()" aria-label="إغلاق">${ic('close')}</button></div>
     <div class="moregrid">
@@ -2234,12 +2234,12 @@ const V={
         <div class="ovx-hc"><div><b>${nAr(gToday.length)}</b><span>مجموعة اليوم</span></div><div><b>${nAr(pres)}</b><span>حضور</span></div><div><b>${nAr(abs)}</b><span>غياب</span></div></div></div>
       <div class="ovx-qa">${(()=>{ const td=ymd(new Date()), na=Object.values(S.att).filter(a=>a&&a.date===td&&a.status!=='absent').length, np=paidToday().stu.length, nd=S.students.filter(x=>x.status==='active'&&duesOf(x).months.length).length;
         const q=(c,ico,t,sub,fn)=>`<button class="qa ${c}" onclick="${fn}"><i class="qa-i">${ic(ico)}</i><span class="qa-t"><b>${t}</b><small>${sub}</small></span><em class="qa-ar">${ic('chev')}</em></button>`;
-        return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')"); })()}</div>
+        return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+(isUser()?'':q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')")); })()}</div>
       <div class="ovg">
         ${oc('c-st','users',nAr(S.students.length),'إجمالي الطلاب',nAr(act.length)+' نشط')}
-        ${oc('c-gp','layers',nAr(gAll.length),'عدد المجاميع',gToday.length?nAr(gToday.length)+' اليوم':'لا مجاميع اليوم')}
-        ${oc('c-tc','cap',nAr(nT),'عدد المدرسين',nT?'مسجلون بالسنتر':'لم يُضف مدرسون')}
-        ${oc('c-wr','alert',money(owed),'إجمالي المستحقات',nAr(owing)+' طالب')}</div>
+        ${isUser()?'':oc('c-gp','layers',nAr(gAll.length),'عدد المجاميع',gToday.length?nAr(gToday.length)+' اليوم':'لا مجاميع اليوم')}
+        ${isUser()?'':oc('c-tc','cap',nAr(nT),'عدد المدرسين',nT?'مسجلون بالسنتر':'لم يُضف مدرسون')}
+        ${isUser()?'':oc('c-wr','alert',money(owed),'إجمالي المستحقات',nAr(owing)+' طالب')}</div>
       <div class="ovx-row">
         <div class="card ovx-c"><h5>${ic('check')}حضور اليوم</h5>
           <div class="ovx-ring"><div class="ovx-rg" style="--p:${prate}"><div><b>${tot?nAr(prate)+'٪':'—'}</b><small>نسبة الحضور</small></div></div>
@@ -4076,7 +4076,7 @@ const Net=(()=>{
 
 /* ---------- تشغيل ---------- */
 if(!CONFIGURED){ showLogin(); }
-else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if(!isUser()&&window.innerWidth<=760&&!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
+else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if(window.innerWidth<=760&&!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
 </script>
 </body>
 </html>
