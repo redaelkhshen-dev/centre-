@@ -625,6 +625,33 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .qa:hover .qa-ar{transform:translateX(-3px)}
 .ovx-qa button.qa:nth-child(4) svg{color:#fff}
 @media(max-width:760px){.ovx-qa button.qa{padding:11px 10px;gap:9px}.qa-i{width:40px;height:40px;border-radius:13px}.ovx-qa button.qa .qa-i svg{width:20px;height:20px}.qa-ar{display:none}.qa-t b{font-size:13.5px}.qa-t small{font-size:10.5px}}
+/* أزرار الإجراءات السريعة: تصميم أكبر وهادئ */
+.qa-i{width:54px;height:54px;border-radius:18px;animation:qaBreath 4.2s ease-in-out infinite}
+.ovx-qa button.qa .qa-i svg{width:26px;height:26px}
+.qa-i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.38),transparent 45%);pointer-events:none}
+@keyframes qaBreath{0%,100%{box-shadow:0 8px 16px -8px var(--k),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 0 color-mix(in srgb,var(--k) 28%,transparent)}50%{box-shadow:0 10px 20px -8px var(--k),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 7px color-mix(in srgb,var(--k) 0%,transparent)}}
+.ovx-qa button.qa:nth-child(2) .qa-i{animation-delay:.5s}.ovx-qa button.qa:nth-child(3) .qa-i{animation-delay:1s}.ovx-qa button.qa:nth-child(4) .qa-i{animation-delay:1.5s}
+@media(prefers-reduced-motion:reduce){.qa-i{animation:none}}
+@media(max-width:760px){
+ .ovx-qa.n4{grid-template-columns:1fr 1fr}.ovx-qa.n3{grid-template-columns:repeat(3,1fr)}
+ .ovx-qa button.qa{flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:16px 8px 14px;min-height:128px}
+ .qa-i{width:58px;height:58px;border-radius:19px}.ovx-qa button.qa .qa-i svg{width:28px;height:28px}
+ .qa-t{align-items:center;gap:4px;flex:none;width:100%}.qa-t b{font-size:14px}.qa-t small{font-size:10.5px;max-width:100%}
+ .ovx-qa.n3 .qa-t b{font-size:13px}.ovx-qa.n3 .qa-t small{font-size:10px}
+ .ovx-qa button.qa::before{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--k) 18%,transparent),transparent 65%)}
+}
+@media(max-width:900px){.ovg:has(.ovc:only-child){grid-template-columns:1fr}}
+/* أيقونات نظرة عامة — نظام موحّد */
+.ovg .ovc .ovi,.ovx-qa .qa-i{background:linear-gradient(145deg,color-mix(in srgb,var(--c,var(--k)) 80%,#fff),color-mix(in srgb,var(--c,var(--k)) 88%,#000));color:#fff;border:0;box-shadow:0 10px 20px -10px var(--c,var(--k)),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -6px 10px rgba(0,0,0,.12);position:relative;animation:oviBr 5s ease-in-out infinite;transition:transform .3s}
+.ovg .ovc .ovi::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 45%);pointer-events:none}
+.ovg .ovc .ovi{width:60px;height:60px;border-radius:19px}.ovg .ovc .ovi svg.i{width:29px;height:29px;color:#fff;position:relative;z-index:1}
+.ovx-qa button.qa .qa-i{width:58px;height:58px;border-radius:19px}
+@keyframes oviBr{0%,100%{box-shadow:0 10px 20px -10px var(--c,var(--k)),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -6px 10px rgba(0,0,0,.12)}50%{box-shadow:0 14px 26px -8px var(--c,var(--k)),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 10px rgba(0,0,0,.1)}}
+.ovg .ovc{padding:20px;transition:transform .25s,border-color .25s,box-shadow .25s}.ovg .ovc:hover{transform:translateY(-2px)}.ovg .ovc:hover .ovi,.qa:hover .qa-i{transform:translateY(-2px) scale(1.05)}
+.ovg>.ovc:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:760px){.ovg .ovc{padding:14px;gap:12px}.ovg .ovc .ovi{width:52px;height:52px;border-radius:17px}.ovg .ovc .ovi svg.i{width:26px;height:26px}}
+@media(min-width:761px){.ovx-qa button.qa{padding:14px 16px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.ovg .ovc .ovi,.ovx-qa .qa-i{animation:none}}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
@@ -2232,7 +2259,7 @@ const V={
       const gRow=g=>{ const n=groupCount(g.id), cap=Number(g.capacity)||0; return `<div class="ovx-g"><i>${ic('layers')}</i><div><b>${esc(g.name)}</b><small>${esc(g.grade||'')}${g.teacherName?' • '+esc(g.teacherName):''}</small></div><span class="ovx-t">${ic('clock')}${esc(groupTime(g))}</span><em>${nAr(n)}${cap?' / '+nAr(cap):''}</em></div>`; };
       return `<div class="ovx-hero"><div class="ovx-hl"><small>${greet} 👋</small><h2>${esc(S.settings.centerName||'سنتر مسيو رضا')}</h2><p>${ic('cal')}${dn} — ${dateAr(t)}</p></div>
         <div class="ovx-hc"><div><b>${nAr(gToday.length)}</b><span>مجموعة اليوم</span></div><div><b>${nAr(pres)}</b><span>حضور</span></div><div><b>${nAr(abs)}</b><span>غياب</span></div></div></div>
-      <div class="ovx-qa">${(()=>{ const td=ymd(new Date()), na=Object.values(S.att).filter(a=>a&&a.date===td&&a.status!=='absent').length, np=paidToday().stu.length, nd=S.students.filter(x=>x.status==='active'&&duesOf(x).months.length).length;
+      <div class="ovx-qa ${isUser()?'n3':'n4'}">${(()=>{ const td=ymd(new Date()), na=Object.values(S.att).filter(a=>a&&a.date===td&&a.status!=='absent').length, np=paidToday().stu.length, nd=S.students.filter(x=>x.status==='active'&&duesOf(x).months.length).length;
         const q=(c,ico,t,sub,fn)=>`<button class="qa ${c}" onclick="${fn}"><i class="qa-i">${ic(ico)}</i><span class="qa-t"><b>${t}</b><small>${sub}</small></span><em class="qa-ar">${ic('chev')}</em></button>`;
         return q('q-g','scan','تسجيل حضور','حاضرون اليوم: '+nAr(na),"go('scan')")+q('q-gr','wallet','تسجيل دفع','دفعوا اليوم: '+nAr(np),"go('payments')")+q('q-b','users','إضافة طالب','تسجيل طالب جديد',"go('students');setTimeout(()=>studentForm(),150)")+(isUser()?'':q('q-r','alert','المستحقات',nd?nAr(nd)+' طالب متأخر':'لا توجد مستحقات',"go('dues')")); })()}</div>
       <div class="ovg">
