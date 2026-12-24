@@ -734,6 +734,21 @@ div.ovx-hero{position:relative;overflow:hidden;display:grid;grid-template-column
   .topbar .today svg.i{width:28px;height:28px;padding:6px}
   .topbar .today b{font-size:13px}
 }
+/* أزرار الشريط العلوي: وضع/خروج متناسقة */
+.top-actions .btn.ico{box-shadow:0 6px 14px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .2s,border-color .2s,background .2s}
+#themeBtn{color:var(--gold)}
+#themeBtn svg.i{color:var(--gold)}
+.top-actions .btn.ico.lo{color:#ef4444}
+@media(max-width:700px){
+  .topbar{grid-template-columns:auto auto minmax(0,1fr)!important}
+  .topbar .today{grid-column:1!important;min-height:42px}
+  .top-actions{grid-column:2!important;justify-self:start;margin-inline-start:2px;gap:8px}
+  .top-actions .btn.ico{width:42px!important;height:42px!important;border-radius:50%!important;border-width:1.5px}
+  .top-actions .btn.ico svg.i{width:20px;height:20px}
+  #themeBtn{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))!important;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 14%,var(--panel)),var(--panel))!important}
+  .top-actions .btn.ico.lo{border-color:rgba(239,68,68,.5)!important;background:linear-gradient(180deg,rgba(239,68,68,.16),rgba(239,68,68,.05))!important}
+}
+:root[data-theme=light] #themeBtn,:root[data-theme=light] #themeBtn svg.i{color:#a77a0e}
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
 .srp-t tr.grp td span{float:right}.srp-t tr.grp td em{float:left;font-style:normal;font-weight:700;color:#8a6508}
