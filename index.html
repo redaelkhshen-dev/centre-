@@ -1629,6 +1629,24 @@ details.grp .line{padding:9px 4px;font-size:13.5px}.ln{display:flex;align-items:
 .gx-nm h4{text-wrap:balance}
 @media(max-width:520px){.gx{padding:14px 12px}.gx-top{gap:9px}.gx-ic{width:40px;height:40px;border-radius:13px}.gx-ic svg.i{width:20px;height:20px}.gx-cnt{width:54px;height:54px}.gx-cnt b{font-size:17px}.gx-nm h4{font-size:15.5px;line-height:1.4}}
 @media(max-width:360px){.gx-days span{font-size:8.5px!important}}
+
+/* ===== أداء التمرير ===== */
+.ovg .ovc .ovi,.ovx-qa .qa-i,.qa-i,.lateb .lb-n,.syncchip .sc-d,.stat.click .si{animation:none!important}
+.rg-f{filter:none!important}
+.ovx-hero::before,.ovx-hero::after,.oh-glow{will-change:transform;backface-visibility:hidden}
+#bnav,#netbar,#overlay.sheet,#loginScreen .login-box,.camctl button,.prayer,.lg-install{will-change:auto}
+@media(hover:none),(pointer:coarse),(max-width:1100px){
+#bnav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,18,13,.97)!important;transform:translateZ(0)}
+:root[data-theme=light] #bnav,body.light #bnav,[data-theme=light] #bnav{background:rgba(255,255,255,.98)!important}
+#netbar,#overlay.sheet,#loginScreen .login-box,.camctl button,.prayer,.lg-install{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.ovx-hero::before{animation:none!important}
+.ovx-c,.ovr,.ovm2,.latea{content-visibility:auto;contain-intrinsic-size:auto 220px}
+html{-webkit-tap-highlight-color:transparent}
+body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:none}
+button,a,.qa,.ovc,[onclick]{touch-action:manipulation}
+}
+body.scrolling *,body.scrolling *::before,body.scrolling *::after{animation-play-state:paused!important}
+body.scrolling{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -4262,5 +4280,6 @@ const Net=(()=>{
 if(!CONFIGURED){ showLogin(); }
 else auth.onAuthStateChanged(u=>{ if(u){ window.ROLE=(u.email===USER_EMAIL)?'user':'admin'; document.body.classList.toggle('role-user',isUser()); if(isUser()&&!USER_VIEWS.includes(S.view)) S.view='scan'; else if(!S.__landed){ S.view='overview'; } S.__landed=1; showApp(); render(); listen(); } else { stopListen(); showLogin(); } });
 </script>
+<script>(function(){var t,b=document.body,on=false;function f(){if(!on){on=true;b.classList.add('scrolling')}clearTimeout(t);t=setTimeout(function(){on=false;b.classList.remove('scrolling')},160)}window.addEventListener('scroll',f,{passive:true,capture:true});window.addEventListener('touchmove',f,{passive:true})})();</script>
 </body>
 </html>
