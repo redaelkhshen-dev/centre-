@@ -684,7 +684,7 @@ div.ovx-hero{position:relative;overflow:hidden;display:grid;grid-template-column
 .rg-f{stroke:var(--c,var(--k));stroke-linecap:round;stroke-dasharray:0 100;filter:drop-shadow(0 0 3px var(--c,var(--k)));animation:rgFill 1.1s cubic-bezier(.2,.7,.2,1) .1s forwards}
 @keyframes rgFill{from{stroke-dasharray:0 100}to{stroke-dasharray:var(--p) 100}}
 .rg-still .rg-f{animation:none;stroke-dasharray:var(--p) 100}
-.ovx-qa button.qa,.ovg .ovc{overflow:visible}
+.ovx-qa button.qa,.ovg .ovc{overflow:hidden}
 .ovx-qa button.qa .qa-i svg.rg,.ovg .ovc .ovi svg.rg{width:calc(100% + 16px)!important;height:calc(100% + 16px)!important;color:inherit}
 /* شارة الاتصال */
 .syncchip{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 12px;border-radius:99px;font:800 12.5px/1 inherit;white-space:nowrap;border:1px solid color-mix(in srgb,var(--k) 38%,var(--line));background:color-mix(in srgb,var(--k) 12%,var(--panel));color:var(--text);--k:#22c55e}
@@ -713,6 +713,19 @@ div.ovx-hero{position:relative;overflow:hidden;display:grid;grid-template-column
   .ovg .ovc .ovi{margin:0 auto}.ovg .ovc b{font-size:22px}
   .ovg .ovc.click small.ovh{margin-inline:auto}
   .ovx-qa button.qa{padding:16px 10px}
+}
+/* شارة الاتصال داخل مربع التاريخ */
+.today .td-main{display:inline-flex;align-items:center;gap:inherit;min-width:0}
+.today .syncchip{height:30px!important;width:auto!important;border-radius:99px!important;padding:0 11px 0 9px!important;margin-inline-start:6px;gap:6px!important;font-size:12px;box-shadow:none}
+.today .syncchip::before{content:"";width:1px;height:18px;background:var(--line);position:absolute;inset-inline-end:calc(100% + 4px);top:6px}
+.today .syncchip{position:relative}
+@media(max-width:700px){
+  .topbar .today{flex-wrap:nowrap}
+  .topbar .today .td-main{flex:1;min-width:0}
+  .today .syncchip{width:32px!important;padding:0!important;justify-content:center;gap:0!important;margin-inline-start:auto}
+  .today .syncchip .sc-t{display:none}
+  .today .syncchip .sc-d{position:absolute;top:2px;inset-inline-start:2px}
+  .today .syncchip::before{display:none}
 }
 .srp-mn{font-size:.82em;font-weight:800;color:#b45309;white-space:nowrap;margin-inline-start:4px}
 .srp-t tr.grp td{background:#f3ead0;color:#6b4e07;font-weight:800;font-size:12.5px;border-top:2px solid #c9a227;padding:7px 10px}
@@ -1628,9 +1641,8 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
 <div id="app">
   <div class="topbar">
     <div class="brand"><div class="logo"><img src="logo.jpg" alt=""></div><div><b id="centerName">إدارة سنتر مسيو رضا الخشن</b><small>لوحة تحكم المدرس</small></div></div>
-    <div class="today" id="todayChip" aria-label="تاريخ اليوم"></div>
+    <div class="today" id="todayChip" aria-label="تاريخ اليوم"><span class="td-main" id="todayMain"></span><span class="syncchip ok" id="syncChip" role="status" aria-live="polite"></span></div>
     <div class="top-actions">
-      <span class="syncchip ok" id="syncChip" role="status" aria-live="polite"></span>
       <button class="btn ico" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
       <button class="btn ico lo" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
     </div>
@@ -3424,7 +3436,7 @@ function applyTheme(t,save){
 }
 function toggleTheme(){ const r=document.documentElement; r.classList.add('theming'); applyTheme(r.dataset.theme==='light'?'dark':'light',true); setTimeout(()=>r.classList.remove('theming'),450); }
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
-function updToday(){ const el=document.getElementById('todayChip'); if(!el) return; let t=''; try{ t=new Date().toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ t=new Date().toLocaleDateString('ar-EG'); } const h=ic('cal')+'<small>اليوم</small><b>'+esc(t)+'</b>'; if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=h; } }
+function updToday(){ const el=document.getElementById('todayChip'), mn=document.getElementById('todayMain'); if(!el||!mn) return; let t=''; try{ t=new Date().toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ t=new Date().toLocaleDateString('ar-EG'); } const h=ic('cal')+'<small>اليوم</small><b>'+esc(t)+'</b>'; if(el.dataset.t!==t){ el.dataset.t=t; mn.innerHTML=h; } }
 updToday(); setInterval(updToday,60000);
 
 /* ---------- نجوم متحركة لشاشة الدخول ---------- */
