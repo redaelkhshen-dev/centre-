@@ -1647,6 +1647,11 @@ button,a,.qa,.ovc,[onclick]{touch-action:manipulation}
 }
 body.scrolling *,body.scrolling *::before,body.scrolling *::after{animation-play-state:paused!important}
 body.scrolling{pointer-events:auto}
+
+@media(max-width:900px){.ovg.g3{grid-template-columns:1fr 1fr}.ovg.g3>:first-child{grid-column:1/-1}.ovg.g3>:last-child{grid-column:auto}.ovg.g3 .ovc{min-width:0}}
+@media(max-width:520px){.ovg.g3 .ovc{padding:12px;gap:10px}.ovg.g3 .ovc .ovi{width:44px;height:44px;border-radius:15px}.ovg.g3 .ovc .ovi svg.i{width:22px;height:22px}.ovg.g3 .ovc b{font-size:22px}.ovg.g3 .ovc small,.ovg.g3 .ovc em{font-size:11px}}
+.ovg.g3>.ovc:last-child:nth-child(odd){grid-column:auto}.ovg.g3>.ovc:first-child{grid-column:1/-1}
+@media(min-width:901px){.ovg.g3>.ovc:first-child{grid-column:auto}}
 </style>
 </head>
 <body>
