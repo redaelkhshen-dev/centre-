@@ -3083,6 +3083,23 @@ async function undoLast(){
   }catch(e){ toast('تعذر التراجع: '+(e.code||''),'err'); }
   S.scan.busy=false;
 }
+function aheadMonth(s,list){
+  let [y,m]=(list.length?list[list.length-1]:payCur()).split('-').map(Number);
+  for(let g=0;g<24;g++){ m++; if(m>12){m=1;y++;} const k=y+'-'+pad(m); if(!S.pays[s.id+'_'+k]) return k; }
+  return payCur();
+}
+async function payAhead(sid,m){
+  const s=S.students.find(x=>x.id===sid); if(!s||S.scan.busy) return; S.scan.busy=true;
+  try{
+    const raw=S.scan.amount, amt=raw!==''?Number(raw):feeOf(s), t=ymd(new Date());
+    if(!isFinite(amt)||amt<0||(raw===''&&!amt)){ showResult('err',s,'⛔ لا يوجد سعر لهذا الطالب','اختر له سعرًا أو اكتب المبلغ يدويًا.'); return; }
+    const r=await withTimeout(payMonth(sid,m,amt),8000);
+    S.scan.last={kind:'pay',id:sid+'_'+m,sid,prev:null};
+    const rows=[['الشهر',monthLabel(m)+' (مقدّم)'],['المبلغ',money(amt)],['التاريخ',dayOf(t)+' '+dateAr(t)+' • '+nAr(nowTime())]];
+    showResult(r==='timeout'?'info':'ok',s,r==='timeout'?'📡 لا يوجد اتصال — تم الحفظ على الجهاز':'✅ تم تسجيل دفع '+monthLabel(m)+' مقدمًا',r==='timeout'?'سيُرفع تلقائيًا عند عودة الإنترنت':'',rows,true);
+  }catch(e){ showResult('err',s,'❌ تعذر الحفظ',esc(e.code||e.message||'')); }
+  finally{ S.scan.busy=false; renderScanList(); }
+}
 async function handleStudent(s){
   if(S.scan.busy){ return; }
   S.scan.busy=true; S.scan.open[grpKey(s)]=true;
@@ -3101,7 +3118,7 @@ async function handleStudent(s){
       const list=monthsFrom(s.startMonth); let m=S.scan.month;
       if(m==='auto'){
         m=list.find(x=>!S.pays[s.id+'_'+x]);
-        if(!m){ settledChime(); showResult('info',s,'✅ لا توجد شهور غير مدفوعة','الطالب مسدد حتى '+monthLabel(list[list.length-1]||ym(new Date()))); return; }
+        if(!m){ settledChime(); const nx=aheadMonth(s,list); showResult('info',s,'✅ لا توجد شهور غير مدفوعة','الطالب مسدد حتى '+monthLabel(list[list.length-1]||ym(new Date()))+`<div style="margin-top:12px"><button class="btn gold sm" onclick="payAhead('${s.id}','${nx}')">${ic('cash')} دفع الشهر القادم مقدمًا (شهر ${nAr(+nx.slice(5))})</button></div>`); return; }
       } else {
         if(m<(s.startMonth||'0000-00')){ showResult('err',s,'⛔ الشهر قبل بداية اشتراك الطالب','بداية الاشتراك: '+monthLabel(s.startMonth)); return; }
         const pv=S.pays[s.id+'_'+m];
