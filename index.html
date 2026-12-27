@@ -1679,6 +1679,8 @@ body.scrolling{pointer-events:auto}
 .ta-s{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:11.5px;font-weight:700}.ta-s span{padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}.ta-s .ab{background:rgba(239,68,68,.14);color:#f87171}.ta-s .ap{background:rgba(16,185,129,.14);color:#34d399}
 :root[data-theme=light] .ta-s .ab{color:#b91c1c}:root[data-theme=light] .ta-s .ap{color:#047857}
 @media(max-width:700px){.banner .btn.dark{flex:1 1 calc(50% - 8px);justify-content:center}}
+.lpm{display:block!important;margin-top:2px}.ac2 b{white-space:nowrap}
+.ac2 b{direction:rtl!important}
 </style>
 </head>
 <body>
@@ -2106,13 +2108,13 @@ function gsSearch(){
   el.innerHTML=all.length?`<div class="sg-h">${nAr(all.length)} ${all.length===1?'نتيجة':'نتائج'}</div>`+all.slice(0,8).map(x=>{
     const c=attCnt(x.id), d=duesOf(x);
     const due=x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${ic('alert')}كله مسدد ماعدا ${mTag(d.months)}${d.total?' • '+money(d.total):''}</em>`:'<em class="sg-s ok">كل الشهور مسددة</em>';
-    return `<button type="button" class="sg-i gs-it ${stCls(x)}" onmousedown="event.preventDefault()" onclick="gsPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small><div class="gs-ch"><span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i></b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i></b></span>${due}</div></div><i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>8?`<div class="sg-f">+${nAr(all.length-8)} آخرين — اكتب أكثر لتضييق البحث</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
+    return `<button type="button" class="sg-i gs-it ${stCls(x)}" onmousedown="event.preventDefault()" onclick="gsPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small><div class="gs-ch"><span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i> غياب</b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i> حضور</b></span>${due}</div></div><i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>8?`<div class="sg-f">+${nAr(all.length-8)} آخرين — اكتب أكثر لتضييق البحث</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
   el.hidden=false;
 }
 document.addEventListener('mousedown',e=>{ const g=$('#gs'); if(g&&!g.contains(e.target)&&!(e.target.closest&&e.target.closest('#gsBtn'))) gsHide(); });
 document.addEventListener('DOMContentLoaded',gsInit);
 function attCnt(id){ let p=0,a=0; for(const k in S.att){ const r=S.att[k]; if(r.studentId===id){ if(r.status==='present')p++; else if(r.status==='absent')a++; } } return {p,a}; }
-const attChips=id=>{ const c=attCnt(id); return `<span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i></b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i></b></span>`; };
+const attChips=id=>{ const c=attCnt(id); return `<span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i> غياب</b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i> حضور</b></span>`; };
 function sbxSug(i){
   const el=$('#sbxSug'); if(!el) return; const q=(i.value||'').trim().toLowerCase();
   if(!q||S.view==='groups'){ el.hidden=true; return; }
