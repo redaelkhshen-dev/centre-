@@ -1659,6 +1659,7 @@ body.scrolling{pointer-events:auto}
 .ahb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,#f6dd8f,var(--gold));color:#1a1405;cursor:pointer;white-space:nowrap}.ahb svg.i{width:14px;height:14px}
 .msug-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}.lpm{color:var(--muted)}.lpm b{color:var(--green,#34d399)}
 @media(max-width:900px){.msug{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}.msug>span:first-child{width:100%;line-height:1.5}.msug>span:first-child b{font-size:15px;line-height:1.5}.msug>span:first-child small{line-height:1.6;font-size:12px}.msug .lpm{display:block;margin-top:2px}.msug .lpm b{font-size:12px;white-space:nowrap}.msug-r{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}.msug-r>small{order:3;margin-inline-start:auto}.msug-row{order:1;justify-content:flex-start;flex:1 1 auto}.msug-r .owc{order:2}}
+@media(max-width:900px){.msug-row .owc{margin:0;font-size:12px;padding:5px 10px;white-space:nowrap}.msug-row .owc svg.i{width:14px;height:14px}.msug-row>*{flex:none}}
 </style>
 </head>
 <body>
@@ -3153,7 +3154,7 @@ function manualSearch(v){
   const q=normCode(v).toLowerCase(), el=$('#msug'); if(!el) return;
   if(!q){ el.innerHTML=''; return; }
   const res=sorted(S.students).filter(s=>(s.name||'').toLowerCase().includes(q)||String(s.code).startsWith(q)||(s.phone||'').includes(q)).slice(0,6);
-  el.innerHTML=res.length?res.map(s=>`<button class="msug" onclick="manualPick('${s.id}')"><span><b>${esc(s.name)}</b><br><small>${esc(s.stage)} — ${esc(s.grade)}</small>${lastPaidLine(s)}</span><span class="msug-r"><small dir="ltr">#${esc(s.code)}</small><span class="msug-row">${attChips(s.id)}${aheadBtn(s)}</span>${owChip(s)}</span></button>`).join(''):'<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">لا توجد نتائج</div>';
+  el.innerHTML=res.length?res.map(s=>`<button class="msug" onclick="manualPick('${s.id}')"><span><b>${esc(s.name)}</b><br><small>${esc(s.stage)} — ${esc(s.grade)}</small>${lastPaidLine(s)}</span><span class="msug-r"><small dir="ltr">#${esc(s.code)}</small><span class="msug-row">${attChips(s.id)}${owChip(s)||aheadBtn(s)}</span></span></button>`).join(''):'<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">لا توجد نتائج</div>';
 }
 function manualPick(id){ const s=S.students.find(x=>x.id===id); if(!s) return; $('#manual').value=''; $('#msug').innerHTML=''; handleStudent(s); }
 function manualEnter(){ const s=findByCode(normCode($('#manual').value)); if(s) return manualPick(s.id); const b=$('#msug button'); if(b) b.click(); }
