@@ -2100,7 +2100,7 @@ function gsSearch(){
   const hl=t=>{ const e=esc(t), k=String(t).toLowerCase().indexOf(q); if(k<0) return e; return esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>'+esc(t.slice(k+q.length)); };
   el.innerHTML=all.length?`<div class="sg-h">${nAr(all.length)} ${all.length===1?'نتيجة':'نتائج'}</div>`+all.slice(0,8).map(x=>{
     const c=attCnt(x.id), d=duesOf(x);
-    const due=x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${ic('alert')}${mTag(d.months)}${d.total?' • '+money(d.total):''}</em>`:'<em class="sg-s ok">مسدد</em>';
+    const due=x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${ic('alert')}كله مسدد ماعدا ${mTag(d.months)}${d.total?' • '+money(d.total):''}</em>`:'<em class="sg-s ok">كل الشهور مسددة</em>';
     return `<button type="button" class="sg-i gs-it ${stCls(x)}" onmousedown="event.preventDefault()" onclick="gsPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small><div class="gs-ch"><span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i></b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i></b></span>${due}</div></div><i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>8?`<div class="sg-f">+${nAr(all.length-8)} آخرين — اكتب أكثر لتضييق البحث</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
   el.hidden=false;
 }
