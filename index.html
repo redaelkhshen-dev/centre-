@@ -1652,6 +1652,10 @@ body.scrolling{pointer-events:auto}
 @media(max-width:520px){.ovg.g3 .ovc{padding:12px;gap:10px}.ovg.g3 .ovc .ovi{width:44px;height:44px;border-radius:15px}.ovg.g3 .ovc .ovi svg.i{width:22px;height:22px}.ovg.g3 .ovc b{font-size:22px}.ovg.g3 .ovc small,.ovg.g3 .ovc em{font-size:11px}}
 .ovg.g3>.ovc:last-child:nth-child(odd){grid-column:auto}.ovg.g3>.ovc:first-child{grid-column:1/-1}
 @media(min-width:901px){.ovg.g3>.ovc:first-child{grid-column:auto}}
+.ac2{display:inline-flex;gap:6px;flex:none;align-items:center}.ac2 b{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;direction:ltr}.ac2 i{font-style:normal;font-weight:900}.ac2 .ab{color:#f87171;background:rgba(239,68,68,.14)}.ac2 .ap{color:#34d399;background:rgba(16,185,129,.14)}
+:root[data-theme=light] .ac2 .ab{color:#b91c1c}:root[data-theme=light] .ac2 .ap{color:#047857}
+@media(max-width:520px){.sg-i{gap:8px}.ac2{gap:4px}.ac2 b{padding:2px 6px;font-size:11px}}
+@media(max-width:520px){.sg-i .sg-m{flex:1;min-width:0}.sg-i .sg-m b,.sg-i .sg-m small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.sg-i .sg-m b{font-size:14px;line-height:1.3}.sg-i .sg-m small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -2060,12 +2064,14 @@ function banner(icon,title,sub,acts=''){
 const searchBox=ph=>`<div class="sbx"><i>${ic('search')}</i><input class="search" id="fq" type="search" placeholder="${ph}" value="${esc(S.f.q)}" oninput="S.f.q=this.value;sbxSync(this);refreshList();sbxSug(this)" onfocus="sbxSug(this)" onblur="setTimeout(sbxHide,180)" onkeydown="if(event.key==='Escape')sbxHide()" autocomplete="off" enterkeyhint="search"><button type="button" class="sbx-x" style="${S.f.q?'':'display:none'}" onclick="sbxClear()" aria-label="مسح البحث">${ic('close')}</button><div class="sbx-sug" id="sbxSug" hidden></div></div>`;
 function sbxSync(i){ const b=i.parentNode.querySelector('.sbx-x'); if(b) b.style.display=i.value?'':'none'; }
 function sbxHide(){ const e=$('#sbxSug'); if(e) e.hidden=true; }
+function attCnt(id){ let p=0,a=0; for(const k in S.att){ const r=S.att[k]; if(r.studentId===id){ if(r.status==='present')p++; else if(r.status==='absent')a++; } } return {p,a}; }
+const attChips=id=>{ const c=attCnt(id); return `<span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i></b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i></b></span>`; };
 function sbxSug(i){
   const el=$('#sbxSug'); if(!el) return; const q=(i.value||'').trim().toLowerCase();
   if(!q||S.view==='groups'){ el.hidden=true; return; }
   const all=S.students.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.phone||'').includes(q)||(x.parentPhone||'').includes(q)||String(x.code||'').includes(q));
   const hl=t=>{ const e=esc(t), k=String(t).toLowerCase().indexOf(q); if(k<0) return e; return esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>'+esc(t.slice(k+q.length)); };
-  el.innerHTML=all.length?`<div class="sg-h">${nAr(all.length)} ${all.length===1?'نتيجة':'نتائج'}</div>`+all.slice(0,7).map(x=>{ const d=duesOf(x); return `<button type="button" class="sg-i ${stCls(x)}" onmousedown="event.preventDefault();sbxPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small></div>${x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${mTag(d.months)}</em>`:'<em class="sg-s ok">مسدد</em>'}<i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>7?`<div class="sg-f">+${nAr(all.length-7)} آخرين — تظهر في القائمة بالأسفل</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
+  el.innerHTML=all.length?`<div class="sg-h">${nAr(all.length)} ${all.length===1?'نتيجة':'نتائج'}</div>`+all.slice(0,7).map(x=>{ const d=duesOf(x); return `<button type="button" class="sg-i ${stCls(x)}" onmousedown="event.preventDefault();sbxPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small></div>${attChips(x.id)}${x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${mTag(d.months)}</em>`:'<em class="sg-s ok">مسدد</em>'}<i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>7?`<div class="sg-f">+${nAr(all.length-7)} آخرين — تظهر في القائمة بالأسفل</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
   el.hidden=false;
 }
 function sbxPick(id){ sbxHide(); openStudent(id); }
@@ -3141,7 +3147,7 @@ function manualSearch(v){
   const q=normCode(v).toLowerCase(), el=$('#msug'); if(!el) return;
   if(!q){ el.innerHTML=''; return; }
   const res=sorted(S.students).filter(s=>(s.name||'').toLowerCase().includes(q)||String(s.code).startsWith(q)||(s.phone||'').includes(q)).slice(0,6);
-  el.innerHTML=res.length?res.map(s=>`<button class="msug" onclick="manualPick('${s.id}')"><span><b>${esc(s.name)}</b><br><small>${esc(s.stage)} — ${esc(s.grade)}</small></span><span class="msug-r"><small dir="ltr">#${esc(s.code)}</small>${owChip(s)}</span></button>`).join(''):'<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">لا توجد نتائج</div>';
+  el.innerHTML=res.length?res.map(s=>`<button class="msug" onclick="manualPick('${s.id}')"><span><b>${esc(s.name)}</b><br><small>${esc(s.stage)} — ${esc(s.grade)}</small></span><span class="msug-r"><small dir="ltr">#${esc(s.code)}</small>${attChips(s.id)}${owChip(s)}</span></button>`).join(''):'<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">لا توجد نتائج</div>';
 }
 function manualPick(id){ const s=S.students.find(x=>x.id===id); if(!s) return; $('#manual').value=''; $('#msug').innerHTML=''; handleStudent(s); }
 function manualEnter(){ const s=findByCode(normCode($('#manual').value)); if(s) return manualPick(s.id); const b=$('#msug button'); if(b) b.click(); }
