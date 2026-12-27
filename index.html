@@ -3145,7 +3145,7 @@ async function handleStudent(s){
   finally{ S.scan.busy=false; renderScanList(); }
 }
 const owChip=s=>{ if(s.status!=='active') return ''; const d=duesOf(s); return d.months.length?`<span class="owc bad">${ic('alert')}${mTag(d.months)}${d.total?' • '+money(d.total):''}</span>`:''; };
-const lastPaidLine=s=>{ let l=''; for(const k in S.pays){ const r=S.pays[k]; if(r.studentId===s.id&&r.month>l) l=r.month; } return l?`<br><small class="lpm">آخر شهر مسدد: <b>${monthLabel(l)}</b></small>`:''; };
+const lastPaidLine=s=>{ let l=''; for(const k in S.pays){ const r=S.pays[k]; if(r.studentId===s.id&&r.month>l) l=r.month; } return l?`<br><small class="lpm">آخر شهر مسدد: <b>(شهر ${nAr(+l.slice(5))}) ${monthLabel(l)}</b></small>`:''; };
 const aheadBtn=s=>{ if(S.scan.mode!=='pay'||s.status!=='active') return ''; const list=monthsFrom(s.startMonth); if(list.some(x=>!S.pays[s.id+'_'+x])) return ''; const nx=aheadMonth(s,list); return `<span class="ahb" role="button" onclick="event.stopPropagation();payAheadFromSearch('${s.id}','${nx}')">${ic('cash')} دفع شهر ${nAr(+nx.slice(5))} مقدمًا</span>`; };
 function payAheadFromSearch(id,m){ const i=$('#manual'); if(i) i.value=''; const e=$('#msug'); if(e) e.innerHTML=''; payAhead(id,m); }
 function manualSearch(v){
