@@ -1675,6 +1675,10 @@ body.scrolling{pointer-events:auto}
 @media(max-width:700px){#gsBtn{display:inline-flex}.topbar .gs{display:none;grid-column:1/-1!important;grid-row:3;max-width:none;margin:0;min-width:0}.topbar .gs.open{display:flex}.gs-sug{min-width:0}.gs input{font-size:16px}#gsBtn{color:var(--gold)}#gsBtn svg.i{color:var(--gold)}}
 @media(max-width:700px){#gsBtn{position:absolute!important;left:14px;top:calc(8px + env(safe-area-inset-top));width:44px!important;height:44px!important;border-radius:50%!important;z-index:2}.topbar .brand{padding-left:56px}}
 @media(min-width:701px){.topbar .brand{order:0}.topbar .gs{order:1}.topbar .today{order:2}.topbar .top-actions{order:3}}
+.ta-bar i{background:linear-gradient(90deg,#ef4444,#f87171)!important}.td-n.ta-n b{color:#ef4444}
+.ta-s{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:11.5px;font-weight:700}.ta-s span{padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}.ta-s .ab{background:rgba(239,68,68,.14);color:#f87171}.ta-s .ap{background:rgba(16,185,129,.14);color:#34d399}
+:root[data-theme=light] .ta-s .ab{color:#b91c1c}:root[data-theme=light] .ta-s .ap{color:#047857}
+@media(max-width:700px){.banner .btn.dark{flex:1 1 calc(50% - 8px);justify-content:center}}
 </style>
 </head>
 <body>
@@ -2549,7 +2553,7 @@ const V={
   },
   attendance:{
     head:()=>banner('✅','الحضور والغياب','تسجيل حضور وغياب الطلاب بالتاريخ واليوم',
-      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="attRepOpen()">${ic('idcard')}طباعة</button><button class="btn dark" onclick="S.attAll=!S.attAll;render()">${ic('users')}${S.attAll?'طلاب اليوم فقط':'عرض كل الطلاب'}</button><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
+      `<input type="date" style="width:auto" value="${S.attDate}" onchange="S.attDate=this.value||ymd(new Date());render()"><button class="btn dark" onclick="attRepOpen()">${ic('idcard')}طباعة</button><button class="btn dark" onclick="S.attAll=!S.attAll;render()">${ic('users')}${S.attAll?'طلاب اليوم فقط':'عرض كل الطلاب'}</button><button class="btn dark" onclick="topAbsent()">${ic('chart')}الأكثر غيابًا</button><button class="btn dark" onclick="bulkAbsent()">${ic('close')}الباقي غياب</button><button class="btn dark" onclick="bulkPresent()">${ic('check')}الكل حاضر</button>`)+filterBar(false),
     body:()=>{
       const d=S.attDate; const all=attScope(filtered(S.students),d);
       const rec=s=>S.att[s.id+'_'+d];
@@ -2869,6 +2873,24 @@ function lateAlertHtml(full){
     <div class="la-k"><div class="hi"><b>${nAr(c3)}</b><span>٣ شهور فأكثر</span></div><div class="mid"><b>${nAr(c2)}</b><span>شهران</span></div><div class="tt"><b>${money(tot)}</b><span>إجمالي متأخراتهم</span></div></div>
     <div class="la-list">${top}</div>
     <div class="la-f"><span>الأكثر تأخرًا: ${nAr(mx)} شهور</span><button class="btn sm" onclick="topDues()">عرض حسب المرحلة والصف ‹</button></div></div>`;
+}
+function topAbsent(){
+  const cnt={}; for(const k in S.att){ const r=S.att[k]; if(!r.studentId) continue; const c=cnt[r.studentId]||(cnt[r.studentId]={a:0,p:0}); if(r.status==='absent')c.a++; else if(r.status==='present')c.p++; }
+  const mine=S.students.filter(x=>x.status==='active'&&cnt[x.id]&&cnt[x.id].a>0).map(x=>({x,a:cnt[x.id].a,p:cnt[x.id].p}));
+  const stages=Object.keys(STAGES).filter(st=>mine.some(r=>r.x.stage===st));
+  const maxN=Math.max(1,...mine.map(r=>r.a));
+  S.ui.open=S.ui.open||{};
+  const secs=stages.map((st,si)=>{ const rows=mine.filter(r=>r.x.stage===st).sort((a,b)=>b.a-a.a||a.p-b.p||String(a.x.name).localeCompare(String(b.x.name),'ar'));
+    const k='ta|'+st; if(S.ui.open[k]===undefined) S.ui.open[k]=si===0; const op=!!S.ui.open[k];
+    const tot=rows.reduce((t,r)=>t+r.a,0);
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${nAr(rows.length)} طالب • ${nAr(tot)} غياب</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${rows.map((r,i)=>{ const x=r.x, gr=groupOf(x), gn=gr?gr.name:x.groupName, tt=r.a+r.p, pc=tt?Math.round(r.a/tt*100):0;
+      return `<div class="urow ${stCls(x)}"><div class="td-rk ${i<3?'top':''}">${nAr(i+1)}</div><div class="av ${stCls(x)}">${avIn(x)}</div>
+      <div class="ur-main"><b>${nmLink(x,'att')}</b><small>${esc(x.grade||'')}${gn?' • '+esc(gn):''} • <span dir="ltr">#${esc(x.code)}</span></small><div class="td-bar ta-bar"><i style="width:${Math.round(r.a/maxN*100)}%"></i></div><div class="ta-s"><span class="ab">${nAr(r.a)} ✕ غياب</span><span class="ap">${nAr(r.p)} ✓ حضور</span><span class="am">${nAr(pc)}٪ نسبة الغياب</span></div></div>
+      <div class="td-n ta-n"><b>${nAr(r.a)}</b><small>غياب</small></div></div>`; }).join('')}</div></div></div>`; }).join('');
+  openModal(`<h3>${ic('chart')} الأكثر غيابًا في كل مرحلة</h3>
+    <div class="pl-sum"><div><b>${nAr(mine.length)}</b><span>طالب سبق غيابهم</span></div><div><b>${nAr(mine.reduce((t,r)=>t+r.a,0))}</b><span>إجمالي مرات الغياب</span></div><div><b>${nAr(mine.length?Math.max(...mine.map(r=>r.a)):0)}</b><span>أعلى غياب لطالب</span></div></div>
+    ${mine.length?secs:'<div class="empty">لا توجد غيابات مسجّلة 🎉</div>'}
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
 function topDues(){
   const mine=S.students.filter(x=>x.status==='active').map(x=>({x,d:duesOf(x)})).filter(r=>r.d.months.length&&!r.d.special);
