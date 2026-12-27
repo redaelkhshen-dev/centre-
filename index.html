@@ -2880,14 +2880,18 @@ function topAbsent(){
   const stages=Object.keys(STAGES).filter(st=>mine.some(r=>r.x.stage===st));
   const maxN=Math.max(1,...mine.map(r=>r.a));
   S.ui.open=S.ui.open||{};
-  const secs=stages.map((st,si)=>{ const rows=mine.filter(r=>r.x.stage===st).sort((a,b)=>b.a-a.a||a.p-b.p||String(a.x.name).localeCompare(String(b.x.name),'ar'));
+  const rowHtml=(r,i)=>{ const x=r.x, gr=groupOf(x), gn=gr?gr.name:x.groupName, tt=r.a+r.p, pc=tt?Math.round(r.a/tt*100):0;
+    return `<div class="urow ${stCls(x)}"><div class="td-rk ${i<3?'top':''}">${nAr(i+1)}</div><div class="av ${stCls(x)}">${avIn(x)}</div>
+      <div class="ur-main"><b>${nmLink(x,'att')}</b><small>${gn?esc(gn)+' • ':''}<span dir="ltr">#${esc(x.code)}</span></small><div class="td-bar ta-bar"><i style="width:${Math.round(r.a/maxN*100)}%"></i></div><div class="ta-s"><span class="ab">${nAr(r.a)} ✕ غياب</span><span class="ap">${nAr(r.p)} ✓ حضور</span><span class="am">${nAr(pc)}٪ نسبة الغياب</span></div></div>
+      <div class="td-n ta-n"><b>${nAr(r.a)}</b><small>غياب</small></div></div>`; };
+  const cmp=(a,b)=>b.a-a.a||a.p-b.p||String(a.x.name).localeCompare(String(b.x.name),'ar');
+  const secs=stages.map((st,si)=>{ const rows=mine.filter(r=>r.x.stage===st);
     const k='ta|'+st; if(S.ui.open[k]===undefined) S.ui.open[k]=si===0; const op=!!S.ui.open[k];
-    const tot=rows.reduce((t,r)=>t+r.a,0);
-    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${nAr(rows.length)} طالب • ${nAr(tot)} غياب</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${rows.map((r,i)=>{ const x=r.x, gr=groupOf(x), gn=gr?gr.name:x.groupName, tt=r.a+r.p, pc=tt?Math.round(r.a/tt*100):0;
-      return `<div class="urow ${stCls(x)}"><div class="td-rk ${i<3?'top':''}">${nAr(i+1)}</div><div class="av ${stCls(x)}">${avIn(x)}</div>
-      <div class="ur-main"><b>${nmLink(x,'att')}</b><small>${esc(x.grade||'')}${gn?' • '+esc(gn):''} • <span dir="ltr">#${esc(x.code)}</span></small><div class="td-bar ta-bar"><i style="width:${Math.round(r.a/maxN*100)}%"></i></div><div class="ta-s"><span class="ab">${nAr(r.a)} ✕ غياب</span><span class="ap">${nAr(r.p)} ✓ حضور</span><span class="am">${nAr(pc)}٪ نسبة الغياب</span></div></div>
-      <div class="td-n ta-n"><b>${nAr(r.a)}</b><small>غياب</small></div></div>`; }).join('')}</div></div></div>`; }).join('');
-  openModal(`<h3>${ic('chart')} الأكثر غيابًا في كل مرحلة</h3>
+    const gl=[...new Set([...gradesOf(st),...rows.map(r=>r.x.grade)])].filter(g=>rows.some(r=>r.x.grade===g));
+    const inner=gl.map((g,gi)=>{ const rs=rows.filter(r=>r.x.grade===g).sort(cmp), k2='ta|'+st+'|'+g; if(S.ui.open[k2]===undefined) S.ui.open[k2]=si===0&&gi===0; const op2=!!S.ui.open[k2];
+      return `<div class="gsec ${op2?'open':''}" data-k="${esc(k2)}"><button type="button" class="gtitle acc td-g" aria-expanded="${op2}" onclick="toggleSec(this)"><span class="gt-name">${esc(g||'بدون صف')}</span><small>${nAr(rs.length)} طالب • ${nAr(rs.reduce((t,r)=>t+r.a,0))} غياب</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin">${rs.map(rowHtml).join('')}</div></div></div>`; }).join('');
+    return `<div class="gsec ${op?'open':''}" data-k="${esc(k)}"><button type="button" class="gtitle acc" aria-expanded="${op}" onclick="toggleSec(this)"><span class="gt-name">${esc(st)}</span><small>${nAr(rows.length)} طالب • ${nAr(rows.reduce((t,r)=>t+r.a,0))} غياب</small><i class="gt-chev">${ic('chev')}</i></button><div class="gbody"><div class="gin td-in">${inner}</div></div></div>`; }).join('');
+  openModal(`<h3>${ic('chart')} الأكثر غيابًا في كل صف</h3>
     <div class="pl-sum"><div><b>${nAr(mine.length)}</b><span>طالب سبق غيابهم</span></div><div><b>${nAr(mine.reduce((t,r)=>t+r.a,0))}</b><span>إجمالي مرات الغياب</span></div><div><b>${nAr(mine.length?Math.max(...mine.map(r=>r.a)):0)}</b><span>أعلى غياب لطالب</span></div></div>
     ${mine.length?secs:'<div class="empty">لا توجد غيابات مسجّلة 🎉</div>'}
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
