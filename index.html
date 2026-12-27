@@ -1660,6 +1660,20 @@ body.scrolling{pointer-events:auto}
 .msug-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}.lpm{color:var(--muted)}.lpm b{color:var(--green,#34d399)}
 @media(max-width:900px){.msug{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}.msug>span:first-child{width:100%;line-height:1.5}.msug>span:first-child b{font-size:15px;line-height:1.5}.msug>span:first-child small{line-height:1.6;font-size:12px}.msug .lpm{display:block;margin-top:2px}.msug .lpm b{font-size:12px;white-space:nowrap}.msug-r{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}.msug-r>small{order:3;margin-inline-start:auto}.msug-row{order:1;justify-content:flex-start;flex:1 1 auto}.msug-r .owc{order:2}}
 @media(max-width:900px){.msug-row .owc{margin:0;font-size:12px;padding:5px 10px;white-space:nowrap}.msug-row .owc svg.i{width:14px;height:14px}.msug-row>*{flex:none}}
+
+.gs{position:relative;flex:1;max-width:400px;min-width:180px;margin-inline:14px;display:flex;align-items:center}
+.gs-i0{position:absolute;inset-inline-start:14px;color:var(--gold);display:grid;pointer-events:none}.gs-i0 svg.i{width:19px;height:19px}
+.gs input{width:100%;height:44px;padding-inline:44px 42px;font-size:14.5px;border-radius:99px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 7%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));color:var(--text);transition:border-color .2s,box-shadow .25s}
+.gs input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 16%,transparent)}
+.gs input::-webkit-search-cancel-button{display:none}
+.gs-x{position:absolute;inset-inline-end:8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--panel2);color:var(--muted);display:grid;place-items:center;padding:0}.gs-x[hidden]{display:none}.gs-x svg.i{width:14px;height:14px}
+.gs-sug{position:absolute;top:calc(100% + 8px);inset-inline:0;min-width:min(380px,92vw);z-index:70;max-height:70vh;overflow:auto;padding:8px;border-radius:18px;background:var(--panel);border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));box-shadow:0 22px 50px -14px rgba(0,0,0,.6)}.gs-sug[hidden]{display:none}
+.gs-ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}.gs-ch .sg-s{display:inline-flex;align-items:center;gap:4px}.gs-ch .sg-s svg.i{width:12px;height:12px}
+.gs-it .sg-m small{white-space:normal}
+#gsBtn{display:none}
+@media(max-width:1100px){.gs{max-width:260px;margin-inline:8px}}
+@media(max-width:700px){#gsBtn{display:inline-flex}.topbar .gs{display:none;grid-column:1/-1!important;grid-row:3;max-width:none;margin:0;min-width:0}.topbar .gs.open{display:flex}.gs-sug{min-width:0}.gs input{font-size:16px}#gsBtn{color:var(--gold)}#gsBtn svg.i{color:var(--gold)}}
+@media(max-width:700px){#gsBtn{position:absolute!important;left:14px;top:calc(8px + env(safe-area-inset-top));width:44px!important;height:44px!important;border-radius:50%!important;z-index:2}.topbar .brand{padding-left:56px}}
 </style>
 </head>
 <body>
@@ -1695,7 +1709,9 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
   <div class="topbar">
     <div class="brand"><div class="logo"><img src="logo.jpg" alt=""></div><div><b id="centerName">إدارة سنتر مسيو رضا الخشن</b><small>لوحة تحكم المدرس</small></div></div>
     <div class="today" id="todayChip" aria-label="تاريخ اليوم"><span class="td-main" id="todayMain"></span><span class="syncchip ok" id="syncChip" role="status" aria-live="polite"></span></div>
+    <div class="gs" id="gs"><i class="gs-i0"></i><input id="gsq" type="search" placeholder="ابحث عن طالب بالاسم أو الكود أو الهاتف" autocomplete="off" enterkeyhint="search" oninput="gsSearch()" onfocus="gsSearch()" onkeydown="gsKey(event)"><button type="button" class="gs-x" id="gsx" onclick="gsClear()" aria-label="مسح" hidden></button><div class="gs-sug" id="gsSug" hidden></div></div>
     <div class="top-actions">
+      <button class="btn ico" id="gsBtn" onclick="gsToggle()" aria-label="بحث عن طالب"></button>
       <button class="btn ico" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
       <button class="btn ico lo" onclick="doLogout()" aria-label="خروج"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>خروج</span></button>
     </div>
@@ -2068,6 +2084,28 @@ function banner(icon,title,sub,acts=''){
 const searchBox=ph=>`<div class="sbx"><i>${ic('search')}</i><input class="search" id="fq" type="search" placeholder="${ph}" value="${esc(S.f.q)}" oninput="S.f.q=this.value;sbxSync(this);refreshList();sbxSug(this)" onfocus="sbxSug(this)" onblur="setTimeout(sbxHide,180)" onkeydown="if(event.key==='Escape')sbxHide()" autocomplete="off" enterkeyhint="search"><button type="button" class="sbx-x" style="${S.f.q?'':'display:none'}" onclick="sbxClear()" aria-label="مسح البحث">${ic('close')}</button><div class="sbx-sug" id="sbxSug" hidden></div></div>`;
 function sbxSync(i){ const b=i.parentNode.querySelector('.sbx-x'); if(b) b.style.display=i.value?'':'none'; }
 function sbxHide(){ const e=$('#sbxSug'); if(e) e.hidden=true; }
+
+/* ===== بحث الطلاب في الشريط العلوي ===== */
+function gsInit(){ const a=document.querySelector('#gs .gs-i0'), b=$('#gsBtn'), x=$('#gsx'); if(a&&!a.innerHTML) a.innerHTML=ic('search'); if(b&&!b.innerHTML) b.innerHTML=ic('search'); if(x&&!x.innerHTML) x.innerHTML=ic('close'); }
+function gsHide(){ const e=$('#gsSug'); if(e) e.hidden=true; }
+function gsToggle(){ const g=$('#gs'); const on=g.classList.toggle('open'); if(on){ setTimeout(()=>$('#gsq').focus(),30); } else { gsHide(); } }
+function gsClear(){ const i=$('#gsq'); i.value=''; $('#gsx').hidden=true; gsHide(); i.focus(); }
+function gsKey(e){ if(e.key==='Escape'){ gsHide(); e.target.blur(); } else if(e.key==='Enter'){ const b=$('#gsSug .gs-it'); if(b) b.click(); } }
+function gsPick(id){ gsHide(); const i=$('#gsq'); if(i){ i.value=''; i.blur(); } $('#gsx').hidden=true; $('#gs').classList.remove('open'); openStudent(id); }
+function gsSearch(){
+  gsInit(); const i=$('#gsq'), el=$('#gsSug'); if(!i||!el) return; const raw=i.value.trim(); $('#gsx').hidden=!raw;
+  const q=normCode(raw).toLowerCase(); if(!q){ el.hidden=true; return; }
+  const all=S.students.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.phone||'').includes(q)||(x.parentPhone||'').includes(q)||String(x.code||'').includes(q));
+  all.sort((a,b)=>((b.name||'').toLowerCase().startsWith(q)-(a.name||'').toLowerCase().startsWith(q))||(a.name||'').localeCompare(b.name||'','ar'));
+  const hl=t=>{ const e=esc(t), k=String(t).toLowerCase().indexOf(q); if(k<0) return e; return esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>'+esc(t.slice(k+q.length)); };
+  el.innerHTML=all.length?`<div class="sg-h">${nAr(all.length)} ${all.length===1?'نتيجة':'نتائج'}</div>`+all.slice(0,8).map(x=>{
+    const c=attCnt(x.id), d=duesOf(x);
+    const due=x.status!=='active'?'<em class="sg-s">موقوف</em>':d.months.length?`<em class="sg-s bad">${ic('alert')}${mTag(d.months)}${d.total?' • '+money(d.total):''}</em>`:'<em class="sg-s ok">مسدد</em>';
+    return `<button type="button" class="sg-i gs-it ${stCls(x)}" onmousedown="event.preventDefault()" onclick="gsPick('${x.id}')"><div class="av ${stCls(x)}">${avIn(x)}</div><div class="sg-m"><b>${hl(x.name||'')}</b><small>${esc(x.stage||'')} — ${esc(x.grade||'')} • #${hl(String(x.code||''))}</small><div class="gs-ch"><span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i></b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i></b></span>${due}</div></div><i class="sg-go">${ic('chev')}</i></button>`; }).join('')+(all.length>8?`<div class="sg-f">+${nAr(all.length-8)} آخرين — اكتب أكثر لتضييق البحث</div>`:''):`<div class="sg-e">${ic('search')}لا يوجد طالب بهذا الاسم</div>`;
+  el.hidden=false;
+}
+document.addEventListener('mousedown',e=>{ const g=$('#gs'); if(g&&!g.contains(e.target)&&!(e.target.closest&&e.target.closest('#gsBtn'))) gsHide(); });
+document.addEventListener('DOMContentLoaded',gsInit);
 function attCnt(id){ let p=0,a=0; for(const k in S.att){ const r=S.att[k]; if(r.studentId===id){ if(r.status==='present')p++; else if(r.status==='absent')a++; } } return {p,a}; }
 const attChips=id=>{ const c=attCnt(id); return `<span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i></b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i></b></span>`; };
 function sbxSug(i){
