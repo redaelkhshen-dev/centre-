@@ -1681,6 +1681,19 @@ body.scrolling{pointer-events:auto}
 @media(max-width:700px){.banner .btn.dark{flex:1 1 calc(50% - 8px);justify-content:center}}
 .lpm{display:block!important;margin-top:2px}.ac2 b{white-space:nowrap}
 .ac2 b{direction:rtl!important}
+
+.gs-k{display:none}
+@media(min-width:701px){
+.topbar .gs{flex:0 1 340px;width:340px;max-width:340px;min-width:220px;margin-inline:18px;height:44px;}
+.topbar .gs input{height:44px;padding-inline:44px 54px;font-size:14px;font-weight:500;border-radius:99px;background:color-mix(in srgb,var(--gold) 5%,var(--panel));border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.topbar .gs input::placeholder{font-size:13.5px;color:var(--muted);opacity:.85}
+.topbar .gs:hover input{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.topbar .gs .gs-i0{inset-inline-start:15px}
+.topbar .gs .gs-k{display:grid;place-items:center;position:absolute;inset-inline-end:12px;min-width:24px;height:24px;padding:0 7px;border-radius:8px;font:700 12px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--panel2);border:1px solid var(--line);pointer-events:none}
+.topbar .gs:focus-within .gs-k,.topbar .gs.has .gs-k{display:none}
+.topbar .gs .gs-x{inset-inline-end:8px;width:28px;height:28px}
+.topbar .gs-sug{top:calc(100% + 10px);inset-inline:auto;inset-inline-start:0;width:440px;max-width:90vw;border-radius:20px}
+}
 </style>
 </head>
 <body>
@@ -1716,7 +1729,7 @@ if(document.readyState==='complete')hide();else addEventListener('load',hide);se
   <div class="topbar">
     <div class="brand"><div class="logo"><img src="logo.jpg" alt=""></div><div><b id="centerName">إدارة سنتر مسيو رضا الخشن</b><small>لوحة تحكم المدرس</small></div></div>
     <div class="today" id="todayChip" aria-label="تاريخ اليوم"><span class="td-main" id="todayMain"></span><span class="syncchip ok" id="syncChip" role="status" aria-live="polite"></span></div>
-    <div class="gs" id="gs"><i class="gs-i0"></i><input id="gsq" type="search" placeholder="ابحث عن طالب بالاسم أو الكود أو الهاتف" autocomplete="off" enterkeyhint="search" oninput="gsSearch()" onfocus="gsSearch()" onkeydown="gsKey(event)"><button type="button" class="gs-x" id="gsx" onclick="gsClear()" aria-label="مسح" hidden></button><div class="gs-sug" id="gsSug" hidden></div></div>
+    <div class="gs" id="gs"><i class="gs-i0"></i><input id="gsq" type="search" placeholder="ابحث عن طالب بالاسم أو الكود أو الهاتف" autocomplete="off" enterkeyhint="search" oninput="gsSearch()" onfocus="gsSearch()" onkeydown="gsKey(event)"><kbd class="gs-k" id="gsk">/</kbd><button type="button" class="gs-x" id="gsx" onclick="gsClear()" aria-label="مسح" hidden></button><div class="gs-sug" id="gsSug" hidden></div></div>
     <div class="top-actions">
       <button class="btn ico" id="gsBtn" onclick="gsToggle()" aria-label="بحث عن طالب"></button>
       <button class="btn ico" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع"></button>
@@ -2100,7 +2113,7 @@ function gsClear(){ const i=$('#gsq'); i.value=''; $('#gsx').hidden=true; gsHide
 function gsKey(e){ if(e.key==='Escape'){ gsHide(); e.target.blur(); } else if(e.key==='Enter'){ const b=$('#gsSug .gs-it'); if(b) b.click(); } }
 function gsPick(id){ gsHide(); const i=$('#gsq'); if(i){ i.value=''; i.blur(); } $('#gsx').hidden=true; $('#gs').classList.remove('open'); openStudent(id); }
 function gsSearch(){
-  gsInit(); const i=$('#gsq'), el=$('#gsSug'); if(!i||!el) return; const raw=i.value.trim(); $('#gsx').hidden=!raw;
+  gsInit(); const i=$('#gsq'), el=$('#gsSug'); if(!i||!el) return; const raw=i.value.trim(); $('#gsx').hidden=!raw; $('#gs').classList.toggle('has',!!raw);
   const q=normCode(raw).toLowerCase(); if(!q){ el.hidden=true; return; }
   const all=S.students.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.phone||'').includes(q)||(x.parentPhone||'').includes(q)||String(x.code||'').includes(q));
   all.sort((a,b)=>((b.name||'').toLowerCase().startsWith(q)-(a.name||'').toLowerCase().startsWith(q))||(a.name||'').localeCompare(b.name||'','ar'));
@@ -2112,6 +2125,7 @@ function gsSearch(){
   el.hidden=false;
 }
 document.addEventListener('mousedown',e=>{ const g=$('#gs'); if(g&&!g.contains(e.target)&&!(e.target.closest&&e.target.closest('#gsBtn'))) gsHide(); });
+document.addEventListener('keydown',e=>{ if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))&&!e.ctrlKey&&!e.metaKey){ const i=$('#gsq'); if(i&&i.offsetParent){ e.preventDefault(); i.focus(); i.select(); } } });
 document.addEventListener('DOMContentLoaded',gsInit);
 function attCnt(id){ let p=0,a=0; for(const k in S.att){ const r=S.att[k]; if(r.studentId===id){ if(r.status==='present')p++; else if(r.status==='absent')a++; } } return {p,a}; }
 const attChips=id=>{ const c=attCnt(id); return `<span class="ac2"><b class="ab" title="غياب">${nAr(c.a)}<i>✕</i> غياب</b><b class="ap" title="حضور">${nAr(c.p)}<i>✓</i> حضور</b></span>`; };
