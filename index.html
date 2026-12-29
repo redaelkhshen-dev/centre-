@@ -1710,6 +1710,22 @@ body.scrolling{pointer-events:auto}
 .ovx-qa button.qa .qa-ar{display:none}
 .ovx-qa button.qa::before{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--k) 18%,transparent),transparent 65%)}
 }
+
+div.ovx-hero .ovx-hc{gap:12px}
+div.ovx-hero .ovx-hc>div{position:relative;overflow:hidden;min-width:104px;padding:14px 14px 12px;border-radius:20px;color:var(--text);
+ background:linear-gradient(160deg,color-mix(in srgb,var(--k) 22%,var(--panel)),color-mix(in srgb,var(--k) 6%,var(--panel)) 70%);
+ border:1px solid color-mix(in srgb,var(--k) 55%,var(--line));
+ box-shadow:0 10px 24px -14px var(--k),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .25s,box-shadow .25s}
+div.ovx-hero .ovx-hc>div::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--k),transparent);opacity:.95}
+div.ovx-hero .ovx-hc>div::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;inset-inline-end:-30px;top:-34px;background:radial-gradient(circle,color-mix(in srgb,var(--k) 38%,transparent),transparent 70%);pointer-events:none}
+div.ovx-hero .ovx-hc>div:hover{transform:translateY(-3px);box-shadow:0 16px 30px -14px var(--k),inset 0 1px 0 rgba(255,255,255,.16)}
+div.ovx-hero .ovx-hc>div i{position:relative;z-index:1;width:40px;height:40px;border-radius:13px;margin:0 auto 8px;color:#fff;border:0;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--k) 80%,#fff),color-mix(in srgb,var(--k) 90%,#000));box-shadow:0 8px 16px -8px var(--k),inset 0 1px 0 rgba(255,255,255,.35)}
+div.ovx-hero .ovx-hc>div i svg{width:21px;height:21px;color:#fff}
+div.ovx-hero .ovx-hc b{position:relative;z-index:1;font-size:30px;line-height:1.05;font-weight:900;color:var(--text);text-shadow:0 0 18px color-mix(in srgb,var(--k) 55%,transparent)}
+div.ovx-hero .ovx-hc span{position:relative;z-index:1;display:block;margin-top:3px;font-size:12.5px;font-weight:800;color:color-mix(in srgb,var(--k) 70%,var(--text))}
+:root[data-theme=light] div.ovx-hero .ovx-hc span{color:color-mix(in srgb,var(--k) 85%,#000)}
+@media(max-width:760px){div.ovx-hero .ovx-hc{gap:8px}div.ovx-hero .ovx-hc>div{min-width:0;padding:12px 6px 10px}div.ovx-hero .ovx-hc b{font-size:26px}div.ovx-hero .ovx-hc>div i{width:36px;height:36px}}
 </style>
 </head>
 <body>
