@@ -1726,6 +1726,25 @@ div.ovx-hero .ovx-hc b{position:relative;z-index:1;font-size:30px;line-height:1.
 div.ovx-hero .ovx-hc span{position:relative;z-index:1;display:block;margin-top:3px;font-size:12.5px;font-weight:800;color:color-mix(in srgb,var(--k) 70%,var(--text))}
 :root[data-theme=light] div.ovx-hero .ovx-hc span{color:color-mix(in srgb,var(--k) 85%,#000)}
 @media(max-width:760px){div.ovx-hero .ovx-hc{gap:8px}div.ovx-hero .ovx-hc>div{min-width:0;padding:12px 6px 10px}div.ovx-hero .ovx-hc b{font-size:26px}div.ovx-hero .ovx-hc>div i{width:36px;height:36px}}
+
+.gx-st{margin:12px 0 4px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 28%,var(--line));background:color-mix(in srgb,var(--text) 3%,transparent);overflow:hidden}
+.gx-sh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;cursor:pointer;font-weight:800;font-size:14px;color:var(--text)}
+.gx-sh:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.gx-si{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;flex:none;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}.gx-si svg{width:18px;height:18px}
+.gx-sh>b{flex:1;min-width:0}
+.gx-av{display:inline-flex;direction:ltr}.gx-av i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 inherit;font-style:normal;color:#fff;background:linear-gradient(135deg,#14b8a6,#0e7490);border:2px solid var(--panel);margin-inline-start:-5px}.gx-av i:first-child{margin-inline-start:0}
+.gx-sh em{font-style:normal;font-size:12px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);white-space:nowrap}
+.gx-ch{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;flex:none;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);transition:transform .25s}.gx-ch svg{width:16px;height:16px}
+.gx-st.open .gx-ch{transform:rotate(180deg)}
+.gx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.gx-st.open .gx-sb{grid-template-rows:1fr}
+.gx-sl{overflow:hidden;min-height:0;padding:0 10px;display:flex;flex-direction:column;gap:6px}.gx-st.open .gx-sl{padding:4px 10px 12px;border-top:1px dashed var(--line)}
+.gx-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;cursor:pointer;background:var(--panel);border:1px solid var(--line);font-size:14px;transition:border-color .2s,transform .2s}
+.gx-r:hover{border-color:var(--gold);transform:translateX(-2px)}
+.gx-r>b{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-a{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font:800 13px/1 inherit;font-style:normal;color:#fff;background:linear-gradient(135deg,#14b8a6,#0e7490)}
+.gx-r small{font-size:11px;color:var(--muted);padding:2px 8px;border-radius:99px;background:var(--panel2)}
+.gx-b{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}.gx-b.new{background:rgba(16,185,129,.16);color:#34d399}.gx-b.off{background:rgba(148,163,184,.18);color:var(--muted)}
+.gx-e{padding:12px;text-align:center;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -2361,6 +2380,14 @@ function groupSelect(fn){
   return `<select onchange="${fn||"S.f.group=this.value;refreshList()"}"><option value="">كل المجموعات</option>${gs.map(g=>`<option value="${g.id}" ${S.f.group===g.id?'selected':''}>${esc(g.name)}${S.f.grade?'':' — '+esc(g.grade)}</option>`).join('')}<option value="none" ${S.f.group==='none'?'selected':''}>بدون مجموعة</option></select>`;
 }
 const gMatch=g=>(!S.f.stage||g.stage===S.f.stage)&&(!S.f.grade||g.grade===S.f.grade)&&(!S.f.q||(g.name||'').toLowerCase().includes(S.f.q.trim().toLowerCase()));
+function gStudentsHtml(g,si){
+  const L=S.students.filter(x=>{ const o=groupOf(x); return o&&o.id===g.id; }).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  S.ui.gs=S.ui.gs||{}; const op=!!S.ui.gs[g.id];
+  const av=L.slice(0,3).map(x=>`<i>${esc((x.name||'؟').trim().charAt(0))}</i>`).join('');
+  return `<div class="gx-st ${op?'open':''}" data-g="${g.id}"><button type="button" class="gx-sh" aria-expanded="${op}" onclick="gStToggle(this,'${g.id}')"><span class="gx-si">${ic('users')}</span><b>الطلاب المسجلون</b><span class="gx-av">${av}</span><em>${nAr(L.length)} ${L.length===1?'طالب':L.length===2?'طالبان':'طلاب'}</em><span class="gx-ch">${ic('chev')}</span></button>
+    <div class="gx-sb"><div class="gx-sl">${L.length?L.map(x=>`<button type="button" class="gx-r" onclick="openStudent('${x.id}')"><i class="gx-a">${esc((x.name||'؟').trim().charAt(0))}</i><b>${esc(x.name)}</b>${x.status!=='active'?'<em class="gx-b off">موقوف</em>':(typeof newBadge==='function'&&newBadge(x))?'<em class="gx-b new">طالب جديد</em>':''}<small dir="ltr">#${esc(x.code)}</small></button>`).join(''):'<div class="gx-e">لا يوجد طلاب في هذه المجموعة</div>'}</div></div></div>`;
+}
+function gStToggle(btn,id){ const el=btn.closest('.gx-st'); const on=el.classList.toggle('open'); btn.setAttribute('aria-expanded',on); S.ui.gs=S.ui.gs||{}; S.ui.gs[id]=on; }
 function gcard(g){
   const n=groupCount(g.id), cap=Number(g.capacity)||0, si=Math.max(0,stageIdx(g.stage))%3;
   const pct=cap?Math.min(100,Math.round(n*100/cap)):100, full=cap&&n>=cap, days=g.days||[];
@@ -2374,6 +2401,7 @@ function gcard(g){
     <div class="gx-days">${WEEK.map(d=>`<span class="${days.includes(d)?'on':''}">${shortDay(d)}</span>`).join('')}</div>
     ${a!==null?`<div class="gx-time"><span class="gx-ti">${ic('clock')}</span><b>${esc(groupTime(g))}</b>${dur?`<em>${dur}</em>`:''}</div>`:''}
     ${g.place||g.notes?`<div class="gx-ex">${g.place?`<span>${ic('pin')}${esc(g.place)}</span>`:''}${g.notes?`<span>${ic('edit')}${esc(g.notes)}</span>`:''}</div>`:''}
+    ${gStudentsHtml(g,si)}
     <div class="gx-acts"><button class="btn sm gold" onclick="viewGroupStudents('${g.id}')">${ic('users')}الطلاب</button><button class="btn sm" onclick="groupForm('${g.id}')">${ic('edit')}تعديل</button><button class="btn sm red" onclick="delGroup('${g.id}')" aria-label="حذف">${ic('trash')}حذف</button></div></div>`;
 }
 
