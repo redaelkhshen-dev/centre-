@@ -1751,6 +1751,25 @@ div.ovx-hero .ovx-hc span{position:relative;z-index:1;display:block;margin-top:3
 .gx-av{flex:none}.gx-sh em{flex:none}
 @container (max-width:440px){.gx-av{display:none}.gx-sh{gap:8px;padding:10px}.gx-sh>b{font-size:13.5px}}
 @container (max-width:330px){.gx-sh em{font-size:11px;padding:3px 8px}.gx-si{width:30px;height:30px}}
+
+.rcb{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,#25d366 55%,var(--line));background:color-mix(in srgb,#25d366 14%,transparent);color:#25d366;font:800 12.5px/1 inherit;cursor:pointer;white-space:nowrap}.rcb svg.i{width:15px;height:15px}.rcb:hover{background:#25d366;color:#fff}
+.rcpv{margin:10px 0 14px;background:#e9e5da;border-radius:18px;padding:14px;overflow:auto}
+.rcpw{padding:18px;background:#fff;display:flex;justify-content:center}.rcpv .rcpw{background:transparent;padding:0}
+.rcp{width:100%;max-width:520px;border-radius:18px;overflow:hidden;background:#fff;color:#14303a;border:1px solid #cfe5e8;direction:rtl;font-family:inherit;box-shadow:0 10px 26px -16px rgba(0,0,0,.4)}
+.rcp-h{display:flex;align-items:center;gap:12px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#0b5565,#14a0b5)}
+.rcp-h img{width:48px;height:48px;border-radius:12px;object-fit:cover;border:2px solid rgba(255,255,255,.55);flex:none}
+.rcp-h div{flex:1;min-width:0}.rcp-h b{display:block;font-size:18px;line-height:1.3}.rcp-h small{display:block;font-size:12px;opacity:.9;margin-top:3px}
+.rcp-h em{font-style:normal;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);white-space:nowrap}
+.rcp-b{padding:16px 18px 18px}
+.rcp-amt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-radius:14px;background:#ecf8f0;border:1px solid #bfe6cd;margin-bottom:8px}
+.rcp-amt span{font-weight:800;color:#1c5a3a}.rcp-amt b{font-size:30px;color:#12803f;font-weight:900}
+.rcp-r{display:flex;align-items:baseline;gap:8px;padding:11px 2px;border-bottom:1px dashed #dde6e8;font-size:14.5px;flex-wrap:wrap}.rcp-r span{color:#5b7580}.rcp-r b{color:#10262e;font-weight:800}
+.rcp-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:4px}
+.rcp-sg b{display:block;color:#0b5565;font-size:14px}.rcp-sg small{color:#5b7580;font-size:12px}
+.rcp-q{display:flex;align-items:center;gap:8px;text-align:right}.rcp-q img{width:62px;height:62px;border:1px solid #dde6e8;border-radius:8px;padding:3px;background:#fff}.rcp-q small{color:#5b7580;font-size:11.5px;line-height:1.5}
+.rcp-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.rcp-acts .btn{justify-content:center}.btn.wag{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border-color:transparent}
+@media(max-width:520px){.rcp-amt b{font-size:26px}.rcp-acts{grid-template-columns:1fr}.rcp-h b{font-size:16px}}
+@media print{#printArea.report .rcpw{padding:0}#printArea.report .rcp{box-shadow:none;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -3767,6 +3786,53 @@ function showPaidToday(){
     ${list.length?secs:'<div class="empty">لم يدفع أحد اليوم بعد</div>'}
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
+
+/* ---------- وصل الدفع ---------- */
+function rcpTime(p){ const en=String(p.time||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)), mt=en.match(/(\d{1,2}):(\d{2})/); if(!mt) return p.time?nAr(p.time):''; let h=+mt[1]; const ap=h>=12?'م':'ص'; h=h%12||12; return nAr(h)+':'+nAr(mt[2])+' '+ap; }
+function rcpData(sid,m){
+  const s=S.students.find(x=>x.id===sid), p=S.pays[sid+'_'+m]; if(!s||!p) return null;
+  const gr=groupOf(s), t=gr&&gTeacher(gr), d=new Date((p.date||ymd(new Date()))+'T00:00:00');
+  const no='RCP-'+m.slice(2,4)+m.slice(5,7)+'-'+s.code;
+  const subj=t?((t.subject||'')+(t.name?' ('+t.name+')':'')).trim():'';
+  const when=DAYS[d.getDay()]+'، '+dateAr(p.date)+(p.time?' • '+rcpTime(p):'');
+  return {s,p,gr,t,no,subj,when,mon:monthLabel(m)+' ( شهر '+nAr(+m.slice(5))+' )'};
+}
+function rcpHtml(sid,m){
+  const r=rcpData(sid,m); if(!r) return '';
+  const {s,p}=r, row=(k,v)=>`<div class="rcp-r"><span>${k} :</span><b>${v}</b></div>`;
+  const q=qrDataUrl(String(s.code),110);
+  return `<div class="rcpw"><div class="rcp blk">
+    <div class="rcp-h"><img src="${avSrc()}" alt=""><div><b>${esc(S.settings.centerName||'')}</b><small>إيصال سداد اشتراك شهري • ${esc(r.no)}</small></div><em>✓ مدفوع</em></div>
+    <div class="rcp-b"><div class="rcp-amt"><span>المبلغ المسدّد</span><b>${money(p.amount)}</b></div>
+      ${row('اسم الطالب',esc(s.name))}${row('كود الطالب','<span dir="ltr">'+esc(s.code)+'</span>')}${row('المرحلة / الصف',esc(s.stage||'—')+' / '+esc(s.grade||'—'))}
+      ${r.subj?row('المواد / المدرس',esc(r.subj)):''}${row('اشتراك شهر',r.mon)}${row('تاريخ السداد',r.when)}
+      <div class="rcp-f"><div class="rcp-sg"><b>توقيع / ختم الإدارة</b><small>شكراً لثقتكم بنا</small></div><div class="rcp-q">${q?`<img src="${q}" alt="">`:''}<small>إيصال معتمد<br>كود: ${esc(s.code)}</small></div></div></div></div></div>`;
+}
+function rcpMsg(sid,m){ const r=rcpData(sid,m); if(!r) return ''; return `السلام عليكم ورحمة الله\nوصل سداد اشتراك ${r.mon}\n${S.settings.centerName||''}\n\nالطالب/ـة: ${r.s.name}\nكود الطالب: ${r.s.code}\nالمبلغ المسدّد: ${money(r.p.amount)}\nتاريخ السداد: ${r.when.replace(/<[^>]*>/g,'')}\nرقم الوصل: ${r.no}\n\nشكراً لثقتكم بنا 🌷`; }
+function payReceipt(sid,m){
+  if(!rcpData(sid,m)){ toast('لا يوجد دفع مسجَّل','err'); return; }
+  openModal(`<h3>🧾 وصل دفع الشهر</h3><div class="rcpv">${rcpHtml(sid,m)}</div>
+    <div class="rcp-acts"><button class="btn gold" onclick="rcpPrint('${sid}','${m}')">${ic('printer')} طباعة الوصل</button><button class="btn wag" onclick="rcpSend('${sid}','${m}')">${ic('msg')} إرسال PDF واتساب</button></div>
+    <div class="rcp-acts"><button class="btn" onclick="rcpText('${sid}','${m}')">${ic('msg')} إرسال الوصل كنص على واتساب</button><button class="btn" onclick="rcpPdf('${sid}','${m}')">${ic('download')} تنزيل PDF</button></div>
+    <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
+}
+const rcpPhone=sid=>{ const s=S.students.find(x=>x.id===sid)||{}; return s.parentPhone||s.phone||''; };
+const rcpName=(sid,m)=>{ const s=S.students.find(x=>x.id===sid)||{}; return 'وصل دفع '+String(s.name||'').replace(/[^؀-ۿa-zA-Z0-9 ]/g,'').trim()+' '+m+'.pdf'; };
+function rcpPrint(sid,m){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=rcpHtml(sid,m); setTimeout(()=>window.print(),300); }
+function rcpText(sid,m){ const ph=rcpPhone(sid); if(!ph){ toast('لا يوجد رقم واتساب لولي الأمر','err'); return; } wa(ph,rcpMsg(sid,m)); }
+async function rcpPdf(sid,m){ toast('جارٍ تجهيز ملف PDF…'); try{ siSave(await siMakePdf(rcpHtml(sid,m)),rcpName(sid,m)); toast('تم تنزيل الملف','ok'); }catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); } }
+async function rcpSend(sid,m){
+  const msg=rcpMsg(sid,m), phone=rcpPhone(sid); toast('جارٍ تجهيز الوصل…');
+  try{
+    const blob=await siMakePdf(rcpHtml(sid,m)), name=rcpName(sid,m), file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:'وصل دفع',text:msg}); toast('اختر واتساب ثم محادثة ولي الأمر'+(phone?' ('+phone+')':''),'ok'); return; }
+      catch(e){ if(e&&e.name==='AbortError') return; }
+    }
+    siSave(blob,name); toast('تم تنزيل الوصل — أرفقه في محادثة واتساب','ok');
+    if(phone) setTimeout(()=>wa(phone,msg),600);
+  }catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر تجهيز الوصل','err'); }
+}
 function showPayList(paidMode){
   const m=S.payMonth, all=S.students.filter(s=>s.status==='active'&&inMonth(s,m)), pay=s=>S.pays[s.id+'_'+m];
   const list=all.filter(s=>paidMode?pay(s):!pay(s));
@@ -3781,7 +3847,7 @@ function showPayList(paidMode){
           <div class="ur-main"><b>${nmLink(s,'months')}<button type="button" class="sinfo" aria-label="بيانات الطالب" onclick="openStudent('${s.id}','months')">${ic('idcard')}</button></b><small dir="ltr">#${esc(s.code)}${gn?' • '+esc(gn):''}</small></div>
           ${isUser()&&paidMode?'':`<span class="mchip ${paidMode?'ok':(amt(s)?'':'warn')}">${!paidMode&&duesOf(s).months.length>1&&amt(s)?'<small class="mch-m" style="color:var(--muted)">المجموع</small>':''}<b>${amt(s)?money(amt(s)):'بدون سعر'}</b></span>`}
           <span class="mon-tag ${paidMode?'ok':'bad'}">${mTag(paidMode?[m]:(()=>{const dm=duesOf(s).months; return dm.length?dm:[m];})())}</span>
-          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button><button class="skipb" onclick="skipMonth('${s.id}','${m}',true,'pay')">${ic('userx')}لم يحضره</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
+          <div class="ur-act">${paidMode?`<span class="badge b-green">${ic('check')}${p?dateAr(p.date):''}</span>${p?`<button type="button" class="rcb" onclick="payReceipt('${s.id}','${m}')" title="إرسال وصل الدفع">${ic('msg')}<span>وصل</span></button>`:''}`:`<button class="btn sm gold" onclick="askPay('${s.id}','${m}','un')">${ic('wallet')}دفع</button><button class="skipb" onclick="skipMonth('${s.id}','${m}',true,'pay')">${ic('userx')}لم يحضره</button>${ph?`<button class="ib" title="تذكير ولي الأمر" onclick="wa('${esc(ph)}','السلام عليكم، نذكّركم بسداد اشتراك شهر ${monthLabel(m)} للطالب ${esc(s.name)}.')">${ic('msg')}</button>`:''}`}</div></div>`;});
   openModal(`<h3>${ic(paidMode?'check':'alert')} ${title} — ${monthLabel(m)}</h3>
     <div class="pl-sum"><div><b>${list.length}</b><span>طالب</span></div><div><b>${stages.length}</b><span>مرحلة</span></div>${isUser()?'':`<div><b>${money(total)}</b><span>${paidMode?'المحصّل':'المطلوب تحصيله'}</span></div>`}</div>
     ${list.length?secs:`<div class="empty">${paidMode?'لم يدفع أحد بعد':'🎉 الجميع دفع هذا الشهر'}</div>`}
