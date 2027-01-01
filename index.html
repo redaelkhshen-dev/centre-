@@ -3812,7 +3812,7 @@ function rcpMsg(sid,m){ const r=rcpData(sid,m); if(!r) return ''; return `الس
 function payReceipt(sid,m){
   if(!rcpData(sid,m)){ toast('لا يوجد دفع مسجَّل','err'); return; }
   openModal(`<h3>🧾 وصل دفع الشهر</h3><div class="rcpv">${rcpHtml(sid,m)}</div>
-    <div class="rcp-acts"><button class="btn gold" onclick="rcpPrint('${sid}','${m}')">${ic('printer')} طباعة الوصل</button><button class="btn wag" onclick="rcpSend('${sid}','${m}')">${ic('msg')} إرسال PDF واتساب</button></div>
+    <div class="rcp-acts"><button class="btn gold" onclick="rcpPrint('${sid}','${m}')">${ic('printer')} طباعة الوصل</button><button class="btn wag" onclick="rcpSend('${sid}','${m}')">${ic('msg')} إرسال صورة الوصل واتساب</button></div>
     <div class="rcp-acts"><button class="btn" onclick="rcpText('${sid}','${m}')">${ic('msg')} إرسال الوصل كنص على واتساب</button><button class="btn" onclick="rcpPdf('${sid}','${m}')">${ic('download')} تنزيل PDF</button></div>
     <div class="mfoot"><button class="btn" onclick="closeModal()">إغلاق</button></div>`,true);
 }
@@ -3821,17 +3821,31 @@ const rcpName=(sid,m)=>{ const s=S.students.find(x=>x.id===sid)||{}; return 'و�
 function rcpPrint(sid,m){ const pa=$('#printArea'); pa.className='report'; pa.innerHTML=rcpHtml(sid,m); setTimeout(()=>window.print(),300); }
 function rcpText(sid,m){ const ph=rcpPhone(sid); if(!ph){ toast('لا يوجد رقم واتساب لولي الأمر','err'); return; } wa(ph,rcpMsg(sid,m)); }
 async function rcpPdf(sid,m){ toast('جارٍ تجهيز ملف PDF…'); try{ siSave(await siMakePdf(rcpHtml(sid,m)),rcpName(sid,m)); toast('تم تنزيل الملف','ok'); }catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر إنشاء الملف','err'); } }
-async function rcpSend(sid,m){
-  const msg=rcpMsg(sid,m), phone=rcpPhone(sid); toast('جارٍ تجهيز الوصل…');
+async function rcpBlob(sid,m){
+  try{ await loadLibs(['canvas']); }catch(e){ throw new Error('lib'); }
+  const host=document.createElement('div'); host.style.cssText='position:fixed;left:-10000px;top:0;width:600px;background:#fff;z-index:-1'; host.innerHTML=rcpHtml(sid,m); document.body.appendChild(host);
   try{
-    const blob=await siMakePdf(rcpHtml(sid,m)), name=rcpName(sid,m), file=new File([blob],name,{type:'application/pdf'});
+    await Promise.all([...host.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;})));
+    const cv=await html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:600});
+    return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('img')),'image/png'));
+  } finally { host.remove(); }
+}
+async function rcpSend(sid,m){
+  const msg=rcpMsg(sid,m), phone=rcpPhone(sid);
+  if(!phone){ toast('لا يوجد رقم واتساب لولي الأمر أو الطالب','err'); return; }
+  toast('جارٍ تجهيز صورة الوصل…');
+  try{
+    const blob=await rcpBlob(sid,m), name=rcpName(sid,m).replace('.pdf','.png'), file=new File([blob],name,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file],title:'وصل دفع',text:msg}); toast('اختر واتساب ثم محادثة ولي الأمر'+(phone?' ('+phone+')':''),'ok'); return; }
+      try{ await navigator.share({files:[file],title:'وصل دفع',text:msg}); toast('اختر واتساب ثم محادثة ولي الأمر ('+phone+')','ok'); return; }
       catch(e){ if(e&&e.name==='AbortError') return; }
     }
-    siSave(blob,name); toast('تم تنزيل الوصل — أرفقه في محادثة واتساب','ok');
-    if(phone) setTimeout(()=>wa(phone,msg),600);
-  }catch(e){ toast(e.message==='lib'?'مكتبة PDF غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر تجهيز الوصل','err'); }
+    let copied=false;
+    try{ if(navigator.clipboard&&window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); copied=true; } }catch(e){}
+    if(!copied) siSave(blob,name);
+    toast(copied?'تم نسخ صورة الوصل — الصقها في المحادثة (Ctrl+V)':'تم تنزيل صورة الوصل — أرفقها في المحادثة','ok');
+    setTimeout(()=>wa(phone,msg),500);
+  }catch(e){ toast(e.message==='lib'?'المكتبة غير محمّلة — تحتاج إنترنت لأول مرة':'تعذر تجهيز صورة الوصل','err'); }
 }
 function showPayList(paidMode){
   const m=S.payMonth, all=S.students.filter(s=>s.status==='active'&&inMonth(s,m)), pay=s=>S.pays[s.id+'_'+m];
